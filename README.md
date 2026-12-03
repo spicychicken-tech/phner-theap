@@ -37,6 +37,7 @@ The full list of must-have features, and what we leave out, is in [PRODUCT_SCOPE
 | [plan.md](plan.md) | Team, schedule, milestones, 56 tasks with owners and dates, risks, estimates, dependencies and done conditions | Read first to know what we promised |
 | [docs/PRODUCT_SCOPE.md](docs/PRODUCT_SCOPE.md) | What is in and out of the project | Check a feature against it |
 | [docs/TEAM_CHARTER.md](docs/TEAM_CHARTER.md) | Purpose, goal, roles and how we work together | Read for the big picture |
+| [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) | Frontend (`web`, `admin`) & Backend (`NestJS`) folder layout | Read before adding new files or modules |
 | [GitHub Issues](https://github.com/spicychicken-tech/phner-theap/issues) | Tasks in progress and what blocks them | Search the task ID, like `PT-009` |
 | [Pull requests](https://github.com/spicychicken-tech/phner-theap/pulls) | Changes, comments and reviews | Each one names its task ID |
 | [Commits](https://github.com/spicychicken-tech/phner-theap/commits) | Every change to code and documents | Read together with the pull request and tests |
@@ -80,20 +81,39 @@ A milestone needs something we can show. A list of ticked boxes is not enough.
 
 ## How to run
 
-This is a **Next.js web app that uses MongoDB**.
+This project uses **Next.js** (`frontend/web`, `frontend/admin`) and **NestJS + MongoDB (Mongoose)** (`backend/`).
 
-1. Install the current LTS version of [Node.js](https://nodejs.org/).
-2. Prepare a MongoDB database, local or online.
-3. Clone the repository:
+1. Install **Node.js 22 LTS** ([nodejs.org](https://nodejs.org/)).
+2. Clone the repository and install dependencies in each app:
 
    ```bash
    git clone https://github.com/spicychicken-tech/phner-theap.git
    cd phner-theap
+   cd backend && npm install && cd ..
+   cd frontend/web && npm install && cd ../..
+   cd frontend/admin && npm install && cd ../..
    ```
 
-4. When task `PT-002` creates the project, we will add the install steps, the environment file and the commands to start the main site and the admin site.
+3. Create your local environment file from `.env.example` and set `MONGODB_URI` (MongoDB Atlas or local MongoDB via `docker compose up -d`):
 
-Before `PT-002` is done, there is nothing to run yet.
+   ```bash
+   cp .env.example .env
+   ```
+
+4. Start each app in its own terminal tab:
+
+   ```bash
+   # Terminal 1 — Backend API (http://localhost:4000/api/v1 · Swagger: /api/docs)
+   cd backend && npm run dev
+
+   # Terminal 2 — Main site: Host & Guest (http://localhost:3000)
+   cd frontend/web && npm run dev
+
+   # Terminal 3 — Admin site: separate subdomain (http://localhost:3001)
+   cd frontend/admin && npm run dev
+   ```
+
+5. Check `http://localhost:4000/api/v1/health` to confirm `"database": { "status": "connected" }`.
 
 ## Working with Git
 
