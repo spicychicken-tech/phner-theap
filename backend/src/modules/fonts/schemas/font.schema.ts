@@ -22,6 +22,9 @@ export class Font {
   @Prop({ required: true })
   category: string;
 
+  @Prop({ type: [Number], default: undefined })
+  weights?: number[];
+
   @Prop({ type: [String], default: [] })
   variants: string[];
 
@@ -50,3 +53,4 @@ export class Font {
 export const FontSchema = SchemaFactory.createForClass(Font);
 
 FontSchema.index({ isActive: 1, sortOrder: 1 });
+FontSchema.index({ category: 1, sortOrder: 1, family: 1 });

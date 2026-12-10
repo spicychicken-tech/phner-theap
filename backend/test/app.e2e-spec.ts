@@ -1,29 +1,45 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import { INestApplication } from "@nestjs/common";
+import { getConnectionToken } from "@nestjs/mongoose";
+import { Test } from "@nestjs/testing";
+import request from "supertest";
+import type { App } from "supertest/types";
+import { HealthController } from "../src/modules/health/health.controller";
 
-describe('AppController (e2e)', () => {
+describe("Health endpoint", () => {
   let app: INestApplication<App>;
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
+  beforeAll(async () => {
+    const module = await Test.createTestingModule({
+      controllers: [HealthController],
+      providers: [
+        {
+          provide: getConnectionToken(),
+          useValue: {
+            readyState: 1,
+            name: "test",
+            db: { admin: () => ({ command: () => Promise.resolve({ ok: 1 }) }) },
+          },
+        },
+      ],
     }).compile();
-
-    app = moduleFixture.createNestApplication();
+    app = module.createNestApplication();
+    app.setGlobalPrefix("api/v1");
     await app.init();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  afterAll(async () => {
+    await app?.close();
   });
 
-  afterEach(async () => {
-    await app.close();
+  it("reports the database connection", async () => {
+    await request(app.getHttpServer())
+      .get("/api/v1/health")
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({
+          status: "ok",
+          database: { name: "test", status: "connected" },
+        });
+      });
   });
 });
