@@ -4,6 +4,7 @@ import { ConfigModule } from "@nestjs/config";
 import { ThrottlerModule } from "@nestjs/throttler";
 import { validateEnv } from "./config/env.validation";
 import { DatabaseModule } from "./database/database.module";
+import { CategoriesModule } from "./modules/categories/categories.module";
 import { HealthModule } from "./modules/health/health.module";
 
 @Module({
@@ -26,6 +27,7 @@ import { HealthModule } from "./modules/health/health.module";
     ]),
     DatabaseModule,
     HealthModule,
+    CategoriesModule,
   ],
 })
 export class AppModule {}

@@ -6,3 +6,25 @@ Digital invitation platform.
 
 Designed with [dbdiagram.io](https://github.com/spicychicken-tech/phner-theap.git).
 
+### `categories` Collection (MongoDB — `PT-005` / `PT-008`)
+
+Stores bilingual ceremony and event categories displayed across the Admin Console and Host/Guest template catalog.
+
+| Field | Type | Constraints / Defaults | Description |
+| :--- | :--- | :--- | :--- |
+| `_id` | `ObjectId` | Primary Key | Auto-generated MongoDB identifier |
+| `slug` | `string` | `required`, `unique`, lowercase kebab-case | URL-safe identifier (e.g. `wedding`, `khmer-new-year`) |
+| `name.en` | `string` | `required`, `maxlength: 100` | English category display title |
+| `name.km` | `string` | `required`, `maxlength: 100` | Khmer (`ភាសាខ្មែរ`) category display title |
+| `description.en` | `string` | `default: ""`, `maxlength: 300` | English short summary |
+| `description.km` | `string` | `default: ""`, `maxlength: 300` | Khmer short summary |
+| `icon` | `string` | `default: "sparkles"`, `maxlength: 50` | Lucide icon name used in UI badges |
+| `sortOrder` | `number` | `required`, `default: 0`, `min: 0` | Display order (`1, 2, 3...`) |
+| `isActive` | `boolean` | `required`, `default: true` | `true` = visible to Hosts/Guests; `false` = hidden/draft |
+| `createdAt` | `Date` | Mongoose `timestamps` | Record creation timestamp |
+| `updatedAt` | `Date` | Mongoose `timestamps` | Last update timestamp |
+
+**Indexes:**
+- `{ slug: 1 }` (`unique: true`)
+- `{ isActive: 1, sortOrder: 1 }`
+- `{ sortOrder: 1, createdAt: 1 }`
