@@ -2,5 +2,10 @@
 @import "../../../shared/styles/theme.css";
 
 body {
-  font-family: "Playfair Display", "Kantumruy Pro", Georgia, serif;
+  background: #f4f4f4;
+  font-family: var(--font-en, "Playfair Display"), Georgia, serif;
+}
+
+:lang(km) {
+  font-family: var(--font-khmer, "Kantumruy Pro"), sans-serif;
 }

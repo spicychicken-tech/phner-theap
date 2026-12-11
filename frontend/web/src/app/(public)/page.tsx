@@ -1,7 +1,13 @@
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen items-center justify-center p-8">
-      <h1 className="text-2xl font-semibold text-foreground">Phner Theap</h1>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="flex-1">
+        <SiteFooter />
+      </main>
+    </>
   );
 }
