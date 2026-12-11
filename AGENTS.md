@@ -79,3 +79,15 @@ or architecture without explicit approval.
 - Working software before unnecessary refactoring.
 - Security and reliability before visual polish.
 - Preserve Khmer and English support.
+
+## Graphify Synchronization
+
+- Consult the existing Graphify graph before exploring
+  the codebase.
+- Verify graph information against current source files.
+- After successful implementation and testing, refresh
+  the graph if relevant source files have changed.
+- Prefer incremental updates when supported.
+- Avoid unnecessary full graph rebuilds.
+- Use the installed Graphify version's documented commands.
+- Do not modify the graph during preview-only mode.

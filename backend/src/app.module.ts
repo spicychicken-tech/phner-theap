@@ -6,6 +6,8 @@ import { validateEnv } from "./config/env.validation";
 import { DatabaseModule } from "./database/database.module";
 import { CategoriesModule } from "./modules/categories/categories.module";
 import { HealthModule } from "./modules/health/health.module";
+import { FontsModule } from "./modules/fonts/fonts.module";
+import googleFontsConfig from "./config/google-fonts.config";
 
 @Module({
   imports: [
@@ -17,6 +19,7 @@ import { HealthModule } from "./modules/health/health.module";
         join(process.cwd(), "..", ".env.local"),
         join(process.cwd(), "..", ".env"),
       ],
+      load: [googleFontsConfig],
       validate: validateEnv,
     }),
     ThrottlerModule.forRoot([
@@ -27,6 +30,7 @@ import { HealthModule } from "./modules/health/health.module";
     ]),
     DatabaseModule,
     HealthModule,
+    FontsModule,
     CategoriesModule,
   ],
 })
