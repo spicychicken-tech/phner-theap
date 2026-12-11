@@ -32,10 +32,10 @@
     "semantic_hash": "474ebc85148247ab35316d8de2abac98"
   },
   "backend/src/app.module.ts": {
-    "mtime": 1796695040.8966873,
-    "seen": 1796704718.0762947,
-    "ast_hash": "f51b888302cf8d3c2b0db00975eff082",
-    "semantic_hash": "f51b888302cf8d3c2b0db00975eff082"
+    "mtime": 1796727026.2316134,
+    "seen": 1796907701.1061213,
+    "ast_hash": "d71a75c59936d053c18f9a14ff9dc15c",
+    "semantic_hash": ""
   },
   "backend/src/common/decorators/roles.decorator.ts": {
     "mtime": 1796695040.897673,
@@ -68,10 +68,10 @@
     "semantic_hash": "b3a30519067931e9b96678a99d920b7b"
   },
   "backend/src/config/env.validation.ts": {
-    "mtime": 1796695040.897673,
-    "seen": 1796704718.0766418,
-    "ast_hash": "c10172a7593a4a0cfbdfc7c277fccfd4",
-    "semantic_hash": "c10172a7593a4a0cfbdfc7c277fccfd4"
+    "mtime": 1796907585.3355155,
+    "seen": 1796907701.1061285,
+    "ast_hash": "5d7490b98f4ef07619a086a1895a7c95",
+    "semantic_hash": ""
   },
   "backend/src/database/database.module.ts": {
     "mtime": 1796695040.898674,
@@ -80,10 +80,10 @@
     "semantic_hash": "bac676f3a89cf817c5624e957599c97e"
   },
   "backend/src/main.ts": {
-    "mtime": 1796695040.898674,
-    "seen": 1796704718.076738,
-    "ast_hash": "9b261ebedb90a6a4e8a6681a217ebb2d",
-    "semantic_hash": "9b261ebedb90a6a4e8a6681a217ebb2d"
+    "mtime": 1796726685.8558948,
+    "seen": 1796907701.1061325,
+    "ast_hash": "206b6d8bf0cf61b009e6eed96ceb1301",
+    "semantic_hash": ""
   },
   "backend/src/modules/health/health.controller.ts": {
     "mtime": 1796695040.898674,
@@ -98,10 +98,10 @@
     "semantic_hash": "5361513cb67dd30602f8de4087f64b0e"
   },
   "backend/test/app.e2e-spec.ts": {
-    "mtime": 1796695040.8996747,
-    "seen": 1796704718.076891,
-    "ast_hash": "668094bf268e0395763312620e5638e8",
-    "semantic_hash": "668094bf268e0395763312620e5638e8"
+    "mtime": 1796907539.1805296,
+    "seen": 1796907701.106153,
+    "ast_hash": "5964a8bea91c65acea08b9ca629b7f8e",
+    "semantic_hash": ""
   },
   "backend/test/jest-e2e.json": {
     "mtime": 1796695040.8996747,
@@ -123,10 +123,10 @@
     "semantic_hash": "e99b998156dc99eda85378413a794718"
   },
   "docker-compose.yml": {
-    "mtime": 1796695040.8996747,
-    "seen": 1796704718.0770314,
-    "ast_hash": "ccc2958a2b97e60dfc122027f160809e",
-    "semantic_hash": "ccc2958a2b97e60dfc122027f160809e"
+    "mtime": 1796907412.0953927,
+    "seen": 1796907701.1061585,
+    "ast_hash": "b1e831427430eceaaba93ee242fc2aad",
+    "semantic_hash": ""
   },
   "frontend/admin/eslint.config.mjs": {
     "mtime": 1796695040.9006734,
@@ -258,10 +258,10 @@
     "semantic_hash": "0a2f4ed9289b65cd3feb4fb4ab3a4fcd"
   },
   "AGENTS.md": {
-    "mtime": 1796701493.5072546,
-    "seen": 1796704718.0779607,
-    "ast_hash": "608fa4eafdb27bebc6854f620c58a211",
-    "semantic_hash": "608fa4eafdb27bebc6854f620c58a211"
+    "mtime": 1796721303.6773436,
+    "seen": 1796907701.1061814,
+    "ast_hash": "019012923795b26c0a450971fa2cdf23",
+    "semantic_hash": ""
   },
   "README.md": {
     "mtime": 1796695040.8936737,
@@ -304,5 +304,155 @@
     "seen": 1796704718.0783074,
     "ast_hash": "c832da10f7c35a85312e310ebb635f4b",
     "semantic_hash": "c832da10f7c35a85312e310ebb635f4b"
+  },
+  "backend/src/config/google-fonts.config.ts": {
+    "mtime": 1796907412.090384,
+    "seen": 1796907701.10613,
+    "ast_hash": "807527727f8d75a5122ec73399efab8d",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/dto/browse-fonts.dto.ts": {
+    "mtime": 1796907231.1261344,
+    "seen": 1796907701.1061332,
+    "ast_hash": "dfd6cf31184c26af1dd0acc6fef2718b",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/dto/create-font.dto.ts": {
+    "mtime": 1796907568.7648253,
+    "seen": 1796907701.1061344,
+    "ast_hash": "4a4a7c3ffd873c102b336d88cf567aba",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/dto/font-selection.dto.ts": {
+    "mtime": 1796907539.0239575,
+    "seen": 1796907701.1061354,
+    "ast_hash": "354bce003326296905ba21ec052a7d38",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/dto/query-font.dto.ts": {
+    "mtime": 1796726440.8548577,
+    "seen": 1796907701.1061363,
+    "ast_hash": "5c86238237aaa94b4fae57ae7be0ab38",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/dto/update-font-assignments.dto.ts": {
+    "mtime": 1796907539.033958,
+    "seen": 1796907701.1061373,
+    "ast_hash": "2c30f03c94ce3a3ff7cca1790312d72f",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/dto/update-font-status.dto.ts": {
+    "mtime": 1796726426.2950923,
+    "seen": 1796907701.1061382,
+    "ast_hash": "cbb54836aeea46c03e309d90697bfcf5",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/dto/update-font.dto.ts": {
+    "mtime": 1796907568.766112,
+    "seen": 1796907701.1061392,
+    "ast_hash": "7af6bc6dd378bb8919a2e4df55e32e74",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/font-admin.guard.ts": {
+    "mtime": 1796907539.053958,
+    "seen": 1796907701.10614,
+    "ast_hash": "f33a7dbaeb7a24467b863e32df5e730e",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/font-cache.service.ts": {
+    "mtime": 1796907585.3575118,
+    "seen": 1796907701.1061406,
+    "ast_hash": "76c588b840a28d7113d27e280e5609c3",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/fonts.controller.ts": {
+    "mtime": 1796907539.0735285,
+    "seen": 1796907701.1061418,
+    "ast_hash": "13af7c0017278cf8ab8f347ab5959336",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/fonts.module.ts": {
+    "mtime": 1796907539.0765302,
+    "seen": 1796907701.1061428,
+    "ast_hash": "0317dbf38ba1c400ed0a2f34d4b8e1dd",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/fonts.service.ts": {
+    "mtime": 1796907568.7681348,
+    "seen": 1796907701.1061435,
+    "ast_hash": "85680553bfda2edec2a1c5a44f84c9b5",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/google-fonts.service.spec.ts": {
+    "mtime": 1796907585.3705182,
+    "seen": 1796907701.1061444,
+    "ast_hash": "af6d5dff886b593a9719e6612dce706a",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/google-fonts.service.ts": {
+    "mtime": 1796907539.1175292,
+    "seen": 1796907701.1061454,
+    "ast_hash": "240f67e5a2b0092a42acfe38d6271df8",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/interfaces/google-font.interfaces.ts": {
+    "mtime": 1796726018.8584063,
+    "seen": 1796907701.1061463,
+    "ast_hash": "7e8d97e68d8436763e0861e083ccfa55",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/schemas/font-assignment.schema.ts": {
+    "mtime": 1796907568.7638235,
+    "seen": 1796907701.106147,
+    "ast_hash": "5195de0b07bb0747768e830c1e8142fd",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/schemas/font-settings.schema.ts": {
+    "mtime": 1796907231.1151378,
+    "seen": 1796907701.1061478,
+    "ast_hash": "67bc843793ab27da999a267914bec7b8",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/schemas/font.schema.ts": {
+    "mtime": 1796907231.111612,
+    "seen": 1796907701.106149,
+    "ast_hash": "b6a4b2fbbe1b1f334964560a1e421844",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/fonts/typography.service.ts": {
+    "mtime": 1796907539.1585321,
+    "seen": 1796907701.1061497,
+    "ast_hash": "91c66b5b4a605fca31ed591a4dad983f",
+    "semantic_hash": ""
+  },
+  "backend/test/fonts.e2e-spec.ts": {
+    "mtime": 1796907585.4046106,
+    "seen": 1796907701.1061537,
+    "ast_hash": "22e25c08f488b8e5f47292b60643b129",
+    "semantic_hash": ""
+  },
+  "docs/FONT_MANAGEMENT.md": {
+    "mtime": 1796907634.635679,
+    "seen": 1796907701.1061835,
+    "ast_hash": "dca6229848ceaef0857ffbd759bb41fe",
+    "semantic_hash": ""
+  },
+  "backend/package-lock.json": {
+    "mtime": 1796695452.290449,
+    "seen": 1796907701.1061912,
+    "ast_hash": "1c57f61479580829033ea1704a5cc1d7",
+    "semantic_hash": ""
+  },
+  "frontend/admin/package-lock.json": {
+    "mtime": 1796696342.21915,
+    "seen": 1796907701.1061919,
+    "ast_hash": "85f10d34116f71b06bb671a3739d112c",
+    "semantic_hash": ""
+  },
+  "frontend/web/package-lock.json": {
+    "mtime": 1796696384.4241483,
+    "seen": 1796907701.1061928,
+    "ast_hash": "f1e8b0e9d577911e72611569feb04dff",
+    "semantic_hash": ""
   }
 }
