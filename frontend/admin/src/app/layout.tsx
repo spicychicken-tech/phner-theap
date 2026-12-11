@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "@/styles/main.css";
 
 export const metadata: Metadata = {
-  title: "Phner Theap — Admin Portal",
+  title: "Phner Theap — Admin Console",
   description:
-    "Admin console for managing hosts, templates, plans, and orders.",
+    "Admin console for managing ceremony categories, hosts, templates, plans, and orders.",
 };
 
 export default function RootLayout({
@@ -23,10 +23,10 @@ export default function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="min-h-full flex flex-col bg-[#F5F8F6] text-[#152822]">
         {children}
       </body>
     </html>
