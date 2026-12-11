@@ -59,3 +59,40 @@ export interface UpdateCategoryPayload {
   sortOrder?: number;
   isActive?: boolean;
 }
+
+export interface AdminOverviewMetric {
+  value: number;
+  change: number;
+  changeUnit: "percent" | "count";
+  format: "count" | "currency";
+  currency?: string;
+}
+
+export interface AdminOverviewData {
+  metrics: {
+    hosts: AdminOverviewMetric;
+    invitations: AdminOverviewMetric;
+    templates: AdminOverviewMetric;
+    orders: AdminOverviewMetric;
+    revenue: AdminOverviewMetric;
+    subscriptions: AdminOverviewMetric;
+  };
+  invitationTrend: Array<{
+    date: string;
+    count: number;
+  }>;
+  popularTemplates: Array<{
+    id: string;
+    name: BilingualText;
+    uses: number;
+    accent: "lotus" | "crimson" | "golden";
+  }>;
+  failedEmailJobs: number;
+  recentOrders: Array<{
+    id: string;
+    hostName: string;
+    total: number;
+    currency: string;
+    status: "paid" | "pending";
+  }>;
+}
