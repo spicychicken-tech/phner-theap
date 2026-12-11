@@ -1,2 +1,21 @@
 @import "tailwindcss";
 @import "../../../shared/styles/theme.css";
+
+:root {
+  --admin-emerald: #0f3b31;
+  --admin-jade: #1f5a4b;
+  --admin-gold: #c9a24b;
+  --admin-gold-cream: #efe6c8;
+  --admin-sage-tint: #e5f1e8;
+  --admin-sage-border: #dce6df;
+  --admin-canvas: #f5f8f6;
+  --admin-surface: #ffffff;
+  --admin-text: #152822;
+  --admin-muted: #536860;
+}
+
+body {
+  font-family: "Playfair Display", "Kantumruy Pro", Georgia, serif;
+  background-color: var(--admin-canvas);
+  color: var(--admin-text);
+}
