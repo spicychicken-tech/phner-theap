@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../../../shared/styles/theme.css";
+@import "./admin-overview.css";
 
 :root {
   --admin-emerald: #0f3b31;
