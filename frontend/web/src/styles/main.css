@@ -1,2 +1,6 @@
 @import "tailwindcss";
 @import "../../../shared/styles/theme.css";
+
+body {
+  font-family: "Playfair Display", "Kantumruy Pro", Georgia, serif;
+}

@@ -4,6 +4,7 @@ import { ConfigModule } from "@nestjs/config";
 import { ThrottlerModule } from "@nestjs/throttler";
 import { validateEnv } from "./config/env.validation";
 import { DatabaseModule } from "./database/database.module";
+import { CategoriesModule } from "./modules/categories/categories.module";
 import { HealthModule } from "./modules/health/health.module";
 import { FontsModule } from "./modules/fonts/fonts.module";
 import googleFontsConfig from "./config/google-fonts.config";
@@ -30,6 +31,7 @@ import googleFontsConfig from "./config/google-fonts.config";
     DatabaseModule,
     HealthModule,
     FontsModule,
+    CategoriesModule,
   ],
 })
 export class AppModule {}

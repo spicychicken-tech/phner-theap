@@ -23,7 +23,7 @@ export default function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap"
         />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">

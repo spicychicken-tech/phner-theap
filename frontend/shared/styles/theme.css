@@ -1,0 +1,18 @@
+:root {
+  --font-en: "Playfair Display", Georgia, serif;
+  --font-khmer: "Kantumruy Pro", "Playfair Display", Georgia, serif;
+}
+
+.font-en {
+  font-family: var(--font-en);
+}
+
+.font-khmer {
+  font-family: var(--font-khmer);
+  line-height: 1.7;
+}
+
+.font-khmer-display {
+  font-family: var(--font-khmer);
+  line-height: 1.55;
+}
