@@ -1,19 +1,33 @@
 import type { Metadata } from "next";
+import { locales } from "@/i18n/config";
+import { getRouteLocale, type LocaleParams } from "@/i18n/getRouteLocale";
+import { getMessages } from "@/i18n/messages";
 import "@/styles/main.css";
 
-export const metadata: Metadata = {
-  title: "Phner Theap — Digital Invitations",
-  description:
-    "Design, personalize, and share digital invitations in Khmer and English with RSVP, maps, and gift QR.",
-};
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
 
-export default function RootLayout({
+export async function generateMetadata({
+  params,
+}: {
+  params: LocaleParams;
+}): Promise<Metadata> {
+  const locale = await getRouteLocale(params);
+  return getMessages(locale).metadata;
+}
+
+export default async function RootLayout({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode;
+  params: LocaleParams;
 }>) {
+  const locale = await getRouteLocale(params);
+
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang={locale} className="h-full antialiased">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

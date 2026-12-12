@@ -3,21 +3,29 @@
 import Link from "next/link";
 import { useState } from "react";
 import { KeyRound, Menu, Sparkles, X } from "lucide-react";
+import { languageNames, locales, localizePath, type Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages";
 import styles from "@/styles/SiteHeader.module.css";
 
 const navigation = [
-  { href: "/", en: "Home", km: "ទំព័រដើម" },
-  { href: "/templates", en: "Templates", km: "គំរូ" },
-  { href: "/pricing", en: "Pricing", km: "តម្លៃ" },
-  { href: "/how-it-works", en: "How it works", km: "របៀបប្រើប្រាស់" },
-  { href: "/about", en: "About us", km: "អំពីយើង" },
-  { href: "/news", en: "What’s new", km: "ព័ត៌មានថ្មីៗ" },
-];
+  { href: "/", label: "home" },
+  { href: "/templates", label: "templates" },
+  { href: "/pricing", label: "pricing" },
+  { href: "/how-it-works", label: "howItWorks" },
+  { href: "/about", label: "about" },
+  { href: "/news", label: "news" },
+] as const;
 
-export function SiteHeader() {
-  const [locale, setLocale] = useState<"en" | "km">("en");
+export function SiteHeader({
+  locale,
+  copy,
+  labels,
+}: {
+  locale: Locale;
+  copy: Messages["header"];
+  labels: Messages["navigation"];
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const isKhmer = locale === "km";
 
   return (
     <header className={styles.header}>
@@ -26,44 +34,39 @@ export function SiteHeader() {
           <span className={styles.eyebrow}>
             <Sparkles aria-hidden="true" size={11} />
             <span className={styles.desktopEyebrow}>
-              <span lang={isKhmer ? "km" : "en"}>
-                {isKhmer
-                  ? "ការអញ្ជើញឌីជីថលកម្ពុជា"
-                  : "Cambodia digital invitation"}
-              </span>
+              {copy.desktopEyebrow}
             </span>
             <span className={styles.mobileEyebrow}>
-              <span lang={isKhmer ? "km" : "en"}>
-                {isKhmer ? "RSVP ឌីជីថលកម្ពុជា" : "Cambodia digital RSVP"}
-              </span>
+              {copy.mobileEyebrow}
             </span>
           </span>
-          <div className={styles.languageSwitch} aria-label="Choose language">
-            <button
-              type="button"
-              className={isKhmer ? styles.activeLanguage : ""}
-              aria-pressed={isKhmer}
-              onClick={() => setLocale("km")}
-            >
-              <span aria-hidden="true">🇰🇭</span>
-              <span lang="km">ខ្មែរ</span>
-            </button>
-            <button
-              type="button"
-              className={!isKhmer ? styles.activeLanguage : ""}
-              aria-pressed={!isKhmer}
-              onClick={() => setLocale("en")}
-            >
-              <span aria-hidden="true">🇬🇧</span>
-              <span>EN</span>
-            </button>
-          </div>
+          <nav className={styles.languageSwitch} aria-label={copy.chooseLanguage}>
+            {locales.map((language) => (
+              <Link
+                key={language}
+                href={localizePath(language)}
+                hrefLang={language}
+                lang={language}
+                aria-label={languageNames[language]}
+                aria-current={language === locale ? "page" : undefined}
+                className={language === locale ? styles.activeLanguage : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
+                <span aria-hidden="true">{language === "km" ? "🇰🇭" : "🇬🇧"}</span>
+                {language === "km" ? languageNames.km : "EN"}
+              </Link>
+            ))}
+          </nav>
         </div>
       </div>
 
       <div className={styles.mainBar}>
         <div className={styles.mainBarInner}>
-          <Link href="/" className={styles.brand} aria-label="Phner Theap home">
+          <Link
+            href={localizePath(locale)}
+            className={styles.brand}
+            aria-label={copy.homeLabel}
+          >
             <span className={styles.brandMark}>
               <Sparkles aria-hidden="true" size={19} />
             </span>
@@ -76,23 +79,22 @@ export function SiteHeader() {
               </span>
             </span>
             <span className={styles.betaBadge}>
-              {isKhmer ? "កំណែបេតា" : "BETA VERSION"}
+              {copy.beta}
             </span>
           </Link>
 
           <nav
             className={`${styles.navigation} ${menuOpen ? styles.navigationOpen : ""}`}
-            aria-label={isKhmer ? "ម៉ឺនុយចម្បង" : "Main navigation"}
+            aria-label={copy.navigation}
           >
             {navigation.map((item, index) => (
               <span className={styles.navItem} key={item.href}>
                 <Link
-                  href={item.href}
-                  lang={isKhmer ? "km" : "en"}
+                  href={localizePath(locale, item.href)}
                   aria-current={index === 0 ? "page" : undefined}
                   onClick={() => setMenuOpen(false)}
                 >
-                  {isKhmer ? item.km : item.en}
+                  {labels[item.label]}
                 </Link>
                 {index < navigation.length - 1 && (
                   <span className={styles.navSeparator} aria-hidden="true">
@@ -105,9 +107,9 @@ export function SiteHeader() {
 
           <div className={styles.actions}>
             <Link
-              href="/login"
+              href={localizePath(locale, "/login")}
               className={styles.accountButton}
-              aria-label={isKhmer ? "ចូលគណនី" : "Host sign in"}
+              aria-label={copy.signIn}
             >
               <KeyRound aria-hidden="true" size={17} />
             </Link>
@@ -115,7 +117,7 @@ export function SiteHeader() {
               type="button"
               className={styles.menuButton}
               aria-expanded={menuOpen}
-              aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+              aria-label={menuOpen ? copy.closeNavigation : copy.openNavigation}
               onClick={() => setMenuOpen((open) => !open)}
             >
               {menuOpen ? (
