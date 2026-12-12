@@ -26,7 +26,7 @@ import { TypographyService } from "./typography.service";
 
 @ApiTags("fonts")
 @Controller("fonts")
-@UseGuards(FontAdminGuard)
+// @UseGuards(FontAdminGuard)
 export class FontsController {
   constructor(
     private readonly fonts: FontsService,

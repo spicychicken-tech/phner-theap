@@ -6,12 +6,8 @@
   "10": "Web TypeScript Configuration",
   "11": "Host and Guest ERD",
   "13": "Backend Package Scripts",
-  "15": "Next.js Layouts and Configuration",
   "16": "Backend Jest Configuration",
-  "17": "Admin API Client",
   "18": "Web API Client",
   "19": "Nest CLI Configuration",
-  "20": "Frontend ESLint Configuration",
-  "21": "Admin Overview Page",
-  "22": "Public Home Page"
+  "20": "Frontend ESLint Configuration"
 }

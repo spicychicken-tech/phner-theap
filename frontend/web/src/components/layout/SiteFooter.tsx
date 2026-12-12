@@ -9,35 +9,45 @@ import {
   Send,
   Sparkles,
 } from "lucide-react";
+import { localizePath, type Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages";
 import styles from "@/styles/SiteFooter.module.css";
 
-const exploreLinks = [
-  { href: "/", label: "Home" },
-  { href: "/templates", label: "Invitation Templates", popular: true },
-  { href: "/pricing", label: "Pricing & Plans" },
-  { href: "/how-it-works", label: "How It Works" },
-  { href: "/about", label: "About Phner Theap" },
-  { href: "/news", label: "What’s New" },
-];
-
 const celebrationLinks = [
-  "Weddings & Engagements",
-  "Birthdays & Anniversaries",
-  "Graduation Ceremonies",
-  "House Blessing & Ordination",
-  "Khmer New Year & Festivals",
-  "Modern Minimalist Cards",
-];
+  "weddings",
+  "birthdays",
+  "graduations",
+  "houseBlessings",
+  "festivals",
+  "minimalist",
+] as const;
 
 const hostGuestLinks = [
-  { href: "/login", label: "Host Sign In / Register" },
-  { href: "/invitations/new", label: "Invitation Studio & Print PDF" },
-  { href: "/guests", label: "Personal Guest QR & Links" },
-  { href: "/dashboard", label: "Live RSVP, Map & Wishes" },
-  { href: "/templates", label: "Digital Gift QR Support" },
-];
+  { href: "/login", label: "hostSignIn" },
+  { href: "/invitations/new", label: "invitationStudio" },
+  { href: "/guests", label: "guestLinks" },
+  { href: "/dashboard", label: "liveRsvp" },
+  { href: "/templates", label: "giftQr" },
+] as const;
 
-export function SiteFooter() {
+export function SiteFooter({
+  locale,
+  copy,
+  labels,
+}: {
+  locale: Locale;
+  copy: Messages["footer"];
+  labels: Messages["navigation"];
+}) {
+  const exploreLinks = [
+    { href: "/", label: labels.home },
+    { href: "/templates", label: copy.invitationTemplates, popular: true },
+    { href: "/pricing", label: copy.pricingAndPlans },
+    { href: "/how-it-works", label: labels.howItWorks },
+    { href: "/about", label: copy.about },
+    { href: "/news", label: labels.news },
+  ];
+
   return (
     <footer className={styles.footer}>
       <section className={styles.callout} aria-labelledby="callout-title">
@@ -45,28 +55,18 @@ export function SiteFooter() {
           <div className={styles.calloutCopy}>
             <p className={styles.calloutEyebrow}>
               <Sparkles aria-hidden="true" size={11} />
-              <span>START YOUR CELEBRATION</span>
-              <span aria-hidden="true">·</span>
-              <span className={styles.khmerText} lang="km">
-                ចាប់ផ្តើមពិធីអបអរសាទររបស់អ្នក
-              </span>
+              {copy.calloutEyebrow}
             </p>
-            <h1 id="callout-title">
-              Create an invitation worth remembering with Phner Theap
-            </h1>
-            <p className={styles.calloutDescription}>
-              Personalize bilingual Khmer &amp; English templates, share
-              personal guest QR links, and track RSVPs &amp; wishes in real
-              time.
-            </p>
+            <h1 id="callout-title">{copy.calloutTitle}</h1>
+            <p className={styles.calloutDescription}>{copy.calloutDescription}</p>
           </div>
           <div className={styles.calloutActions}>
-            <Link href="/templates" className={styles.secondaryButton}>
-              EXPLORE TEMPLATES
+            <Link href={localizePath(locale, "/templates")} className={styles.secondaryButton}>
+              {copy.exploreTemplates}
             </Link>
-            <Link href="/register" className={styles.primaryButton}>
+            <Link href={localizePath(locale, "/register")} className={styles.primaryButton}>
               <Plus aria-hidden="true" size={13} />
-              CREATE FREE INVITATION
+              {copy.createInvitation}
               <ArrowRight aria-hidden="true" size={14} />
             </Link>
           </div>
@@ -75,8 +75,8 @@ export function SiteFooter() {
 
       <div className={styles.footerBody}>
         <div className={styles.footerGrid}>
-          <section className={styles.brandColumn} aria-label="About Phner Theap">
-            <Link href="/" className={styles.footerBrand}>
+          <section className={styles.brandColumn} aria-label={copy.about}>
+            <Link href={localizePath(locale)} className={styles.footerBrand}>
               <span className={styles.brandMark}>
                 <Sparkles aria-hidden="true" size={18} />
               </span>
@@ -88,17 +88,9 @@ export function SiteFooter() {
                   PHNER THEAP
                 </span>
               </span>
-              <span className={styles.footerBadge}>DIGITAL RSVP</span>
+              <span className={styles.footerBadge}>{copy.digitalRsvp}</span>
             </Link>
-            <p className={styles.description}>
-              Cambodia’s modern digital invitation platform for weddings,
-              engagements, birthdays, graduations, and traditional
-              celebrations — crafted to share effortlessly by personal link or
-              QR code.
-            </p>
-            <p className={styles.khmerDescription} lang="km">
-              កម្មវិធីអញ្ជើញឌីជីថលទំនើបរបស់កម្ពុជា សម្រាប់ការចែករំលែកយ៉ាងងាយស្រួល។
-            </p>
+            <p className={styles.description}>{copy.description}</p>
             <div className={styles.contactDetails}>
               <a href="mailto:hello@phnertheap.com">
                 <Mail aria-hidden="true" size={12} />
@@ -106,10 +98,10 @@ export function SiteFooter() {
               </a>
               <span>
                 <MapPin aria-hidden="true" size={12} />
-                Phnom Penh, Cambodia
+                {copy.location}
               </span>
             </div>
-            <div className={styles.socials} aria-label="Social channels">
+            <div className={styles.socials} role="group" aria-label={copy.socialChannels}>
               <span aria-label="Facebook">f</span>
               <span aria-label="Instagram">
                 <Camera aria-hidden="true" size={14} />
@@ -117,21 +109,21 @@ export function SiteFooter() {
               <span aria-label="Telegram">
                 <Send aria-hidden="true" size={13} />
               </span>
-              <span aria-label="Website">
+              <span aria-label={copy.website}>
                 <Globe aria-hidden="true" size={13} />
               </span>
             </div>
           </section>
 
-          <nav className={styles.footerColumn} aria-label="Explore">
-            <h2>EXPLORE</h2>
+          <nav className={styles.footerColumn} aria-label={copy.explore}>
+            <h2>{copy.explore}</h2>
             <ul>
               {exploreLinks.map((item) => (
-                <li key={item.label}>
-                  <Link href={item.href}>
+                <li key={item.href}>
+                  <Link href={localizePath(locale, item.href)}>
                     {item.label}
                     {item.popular && (
-                      <span className={styles.popularBadge}>POPULAR</span>
+                      <span className={styles.popularBadge}>{copy.popular}</span>
                     )}
                   </Link>
                 </li>
@@ -139,35 +131,32 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          <nav className={styles.footerColumn} aria-label="Celebrations">
-            <h2>CELEBRATIONS</h2>
+          <nav className={styles.footerColumn} aria-label={copy.celebrations}>
+            <h2>{copy.celebrations}</h2>
             <ul>
               {celebrationLinks.map((label) => (
                 <li key={label}>
-                  <Link href="/templates">{label}</Link>
+                  <Link href={localizePath(locale, "/templates")}>{copy[label]}</Link>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <section className={styles.footerColumn} aria-label="Host and guest">
-            <h2>HOST &amp; GUEST</h2>
+          <section className={styles.footerColumn} aria-label={copy.hostAndGuest}>
+            <h2>{copy.hostAndGuest}</h2>
             <ul>
               {hostGuestLinks.map((item) => (
                 <li key={item.label}>
-                  <Link href={item.href}>{item.label}</Link>
+                  <Link href={localizePath(locale, item.href)}>{copy[item.label]}</Link>
                 </li>
               ))}
             </ul>
             <div className={styles.rsvpCard}>
               <p>
                 <Sparkles aria-hidden="true" size={11} />
-                Effortless Guest RSVP
+                {copy.rsvpTitle}
               </p>
-              <span>
-                Guests open their personal link or QR, view map directions,
-                RSVP, and send wishes instantly — no sign-up required.
-              </span>
+              <span>{copy.rsvpDescription}</span>
             </div>
           </section>
         </div>
@@ -176,14 +165,13 @@ export function SiteFooter() {
       <div className={styles.bottomBar}>
         <div className={styles.bottomInner}>
           <p>
-            © 2026–2027 Phner Theap (<span lang="km">ផ្ញើធៀប</span>). Crafted
-            with love in Cambodia.
+            © 2026–2027 <span lang="en">Phner Theap</span> (<span lang="km">ផ្ញើធៀប</span>). {copy.copyright}
           </p>
-          <p className={styles.motto}>✦ &nbsp; ROMANTIC · BILINGUAL · UNFORGETTABLE &nbsp; ✦</p>
-          <nav className={styles.legalLinks} aria-label="Legal">
-            <Link href="/privacy">Privacy Policy</Link>
-            <Link href="/terms">Terms of Service</Link>
-            <Link href="/cookies">Cookies</Link>
+          <p className={styles.motto}>✦ &nbsp; {copy.motto} &nbsp; ✦</p>
+          <nav className={styles.legalLinks} aria-label={copy.legal}>
+            <Link href={localizePath(locale, "/privacy")}>{copy.privacy}</Link>
+            <Link href={localizePath(locale, "/terms")}>{copy.terms}</Link>
+            <Link href={localizePath(locale, "/cookies")}>{copy.cookies}</Link>
           </nav>
         </div>
       </div>
