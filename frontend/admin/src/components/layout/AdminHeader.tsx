@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   CheckCheck,
@@ -13,6 +13,7 @@ import {
   Menu,
   ShieldCheck,
 } from "lucide-react";
+import { logoutAdmin } from "@/lib/auth";
 import { useAdminLocale } from "./admin-locale-context";
 import { resolveAdminHeaderTitle } from "./admin-navigation";
 
@@ -101,7 +102,10 @@ export function AdminHeader({
   actions,
 }: AdminHeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const { locale, setLocale } = useAdminLocale();
+  const [signingOut, setSigningOut] = useState(false);
+  const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
   const [openMenu, setOpenMenu] = useState<"notifications" | "account" | null>(
     null
   );
@@ -123,6 +127,9 @@ export function AdminHeader({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpenMenu(null);
+        if (!signingOut) {
+          setShowSignOutConfirm(false);
+        }
       }
     };
 
@@ -138,6 +145,18 @@ export function AdminHeader({
 
   const markAllRead = () => {
     setNotifications((prev) => prev.map((item) => ({ ...item, unread: false })));
+  };
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await logoutAdmin();
+    } finally {
+      setShowSignOutConfirm(false);
+      setOpenMenu(null);
+      router.replace("/login");
+      router.refresh();
+    }
   };
 
   const resolvedTitle = resolveAdminHeaderTitle(pathname);
@@ -407,22 +426,19 @@ export function AdminHeader({
 
                   <button
                     type="button"
-                    disabled
-                    title="Admin sign-in/out will be connected in Sprint 2"
-                    className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-[#536860]/70 cursor-not-allowed"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      setShowSignOutConfirm(true);
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#c0392b] hover:bg-red-50 transition-colors cursor-pointer"
                   >
-                    <span className="inline-flex items-center gap-2.5">
-                      <LogOut className="h-4 w-4" />
-                      <span>
-                        {locale === "km" ? (
-                          <span className="font-khmer">ចាកចេញ</span>
-                        ) : (
-                          "Sign Out"
-                        )}
-                      </span>
-                    </span>
-                    <span className="rounded bg-[#F5F8F6] px-1.5 py-0.5 text-[10px]">
-                      Soon
+                    <LogOut className="h-4 w-4" />
+                    <span>
+                      {locale === "km" ? (
+                        <span className="font-khmer">ចាកចេញ</span>
+                      ) : (
+                        "Sign Out"
+                      )}
                     </span>
                   </button>
                 </div>
@@ -431,6 +447,84 @@ export function AdminHeader({
           </div>
         </div>
       </div>
+
+      {showSignOutConfirm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-signout-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B231D]/45 p-4 backdrop-blur-[2px]"
+          onClick={() => {
+            if (!signingOut) setShowSignOutConfirm(false);
+          }}
+        >
+          <div
+            className="w-full max-w-[420px] overflow-hidden rounded-2xl border border-[#DCE6DF] bg-white font-sans shadow-[0_24px_48px_rgba(11,35,29,0.22)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="px-6 pt-5 pb-2">
+              <h2
+                id="admin-signout-title"
+                className="text-lg font-bold tracking-tight text-[#152822]"
+              >
+                {locale === "km" ? (
+                  <span className="font-khmer">ចាកចេញពីគណនី</span>
+                ) : (
+                  "Sign out"
+                )}
+              </h2>
+            </div>
+
+            {/* Body */}
+            <div className="px-6 pb-5">
+              <p className="text-sm leading-relaxed text-[#536860]">
+                {locale === "km" ? (
+                  <span className="font-khmer">
+                    តើអ្នកប្រាកដជាចង់ចាកចេញមែនទេ?
+                  </span>
+                ) : (
+                  "Are you sure you want to sign out?"
+                )}
+              </p>
+            </div>
+
+            {/* Footer bar */}
+            <div className="flex items-center justify-end gap-2.5 border-t border-[#E6ECE8] bg-[#F7F9F8] px-6 py-3.5">
+              <button
+                type="button"
+                disabled={signingOut}
+                onClick={() => setShowSignOutConfirm(false)}
+                className="h-9 rounded-lg border border-[#D4DFD8] bg-white px-4 text-xs font-semibold text-[#152822] transition hover:bg-[#F1F5F2] cursor-pointer disabled:opacity-60"
+              >
+                {locale === "km" ? (
+                  <span className="font-khmer">បោះបង់</span>
+                ) : (
+                  "Cancel"
+                )}
+              </button>
+              <button
+                type="button"
+                disabled={signingOut}
+                onClick={handleSignOut}
+                className="h-9 rounded-lg bg-[#0F3B31] px-4 text-xs font-semibold text-[#F6F1E0] shadow-2xs transition hover:bg-[#194E41] active:scale-[0.99] cursor-pointer disabled:opacity-60"
+              >
+                {signingOut ? (
+                  locale === "km" ? (
+                    <span className="font-khmer">កំពុងចាកចេញ...</span>
+                  ) : (
+                    "Signing out..."
+                  )
+                ) : locale === "km" ? (
+                  <span className="font-khmer">ចាកចេញ</span>
+                ) : (
+                  "Sign out"
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

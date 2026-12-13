@@ -6,6 +6,50 @@ body {
   font-family: var(--font-en, "Playfair Display"), Georgia, serif;
 }
 
+input,
+textarea,
+select {
+  font-family: var(--font-khmer, "Kantumruy Pro"), system-ui, -apple-system, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 :lang(km) {
   font-family: var(--font-khmer, "Kantumruy Pro"), sans-serif;
+}
+
+@keyframes authFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-panel-enter {
+  animation: authFadeSlide 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes authErrorIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-error-enter {
+  animation: authErrorIn 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-panel-enter,
+  .auth-error-enter {
+    animation: none;
+  }
 }
