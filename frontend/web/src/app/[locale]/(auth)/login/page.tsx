@@ -20,7 +20,7 @@ interface LoginErrors {
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") || "/";
+  const nextPath = searchParams.get("next") || "";
 
   const [locale, setLocale] = useState<"en" | "km">("en");
   const [email, setEmail] = useState("");
@@ -74,7 +74,7 @@ function LoginForm() {
 
     try {
       await loginUser({ email: email.trim(), password });
-      const safeTarget = nextPath.startsWith("/") ? nextPath : "/";
+      const safeTarget = nextPath.startsWith("/") ? nextPath : `/${locale}`;
       router.push(safeTarget);
       router.refresh();
     } catch (err) {
@@ -103,7 +103,7 @@ function LoginForm() {
         <>
           {isKhmer ? "មិនទាន់មានគណនីមែនទេ? " : "Don’t have an account? "}
           <Link
-            href="/register"
+            href={`/${locale}/register`}
             className="font-semibold text-[#48232d] hover:underline"
           >
             {isKhmer ? "បង្កើតគណនី" : "Sign up"}
@@ -175,7 +175,7 @@ function LoginForm() {
 
         <div className="flex justify-end pb-1">
           <Link
-            href="/forgot-password"
+            href={`/${locale}/forgot-password`}
             className="text-xs font-medium text-[#a45163] hover:underline"
           >
             {isKhmer ? "ភ្លេចពាក្យសម្ងាត់?" : "Forgot password?"}

@@ -47,7 +47,9 @@ export default function ForgotPasswordPage() {
       } else if (typeof window !== "undefined") {
         sessionStorage.removeItem("phner_theap_dev_reset_code");
       }
-      router.push(`/reset-password?email=${encodeURIComponent(trimmedEmail)}`);
+      router.push(
+        `/${locale}/reset-password?email=${encodeURIComponent(trimmedEmail)}`
+      );
     } catch (err) {
       setServerError(
         extractApiMessage(
@@ -72,7 +74,7 @@ export default function ForgotPasswordPage() {
       }
       footer={
         <Link
-          href="/login"
+          href={`/${locale}/login`}
           className="font-semibold text-[#48232d] hover:underline"
         >
           {isKhmer ? "ត្រឡប់ទៅចូលគណនី" : "Back to sign in"}

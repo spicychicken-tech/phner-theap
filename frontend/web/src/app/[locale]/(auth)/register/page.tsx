@@ -94,7 +94,7 @@ export default function RegisterPage() {
         password,
         language: locale,
       });
-      router.push("/");
+      router.push(`/${locale}`);
       router.refresh();
     } catch (err) {
       setServerError(
@@ -122,7 +122,7 @@ export default function RegisterPage() {
         <>
           {isKhmer ? "មានគណនីរួចហើយមែនទេ? " : "Already have an account? "}
           <Link
-            href="/login"
+            href={`/${locale}/login`}
             className="font-semibold text-[#4a2029] hover:underline"
           >
             {isKhmer ? "ចូលគណនី" : "Sign in"}

@@ -112,7 +112,7 @@ function ResetPasswordForm() {
       }
       setStep("redirecting");
       setTimeout(() => {
-        router.push("/");
+        router.push(`/${locale}`);
         router.refresh();
       }, 1000);
     } catch (err) {
@@ -151,7 +151,7 @@ function ResetPasswordForm() {
       }
       footer={
         <Link
-          href="/forgot-password"
+          href={`/${locale}/forgot-password`}
           className="font-semibold text-[#48232d] hover:underline"
         >
           {isKhmer ? "ផ្ញើលេខកូដម្តងទៀត" : "Resend code"}
