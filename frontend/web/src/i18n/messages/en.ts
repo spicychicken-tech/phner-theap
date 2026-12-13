@@ -4,6 +4,19 @@ export const en = {
     description:
       "Design, personalize, and share digital invitations in Khmer and English with RSVP, maps, and gift QR.",
   },
+  notFound: {
+    title: "Page not found | Phner Theap",
+    brand: "Phner Theap",
+    descriptor: "Digital invitations",
+    status: "404 · Page not found",
+    heading: "Lost in",
+    headingAccent: "the mail.",
+    description: "The page you’re looking for may have moved, or the invitation link may be incomplete.",
+    home: "Back to home",
+    peek: "Open the envelope",
+    close: "Close the envelope",
+    linkHint: "Looking for an invitation? Ask your host to resend the link.",
+  },
   header: {
     desktopEyebrow: "Cambodia digital invitation",
     mobileEyebrow: "Cambodia digital RSVP",

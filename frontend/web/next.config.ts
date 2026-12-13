@@ -1,6 +1,6 @@
 import path from "path";
 import type { NextConfig } from "next";
-import { defaultLocale, localizePath } from "./src/i18n/config";
+import { defaultLocale, locales, localizePath } from "./src/i18n/config";
 
 const nextConfig: NextConfig = {
   async redirects() {
@@ -8,7 +8,18 @@ const nextConfig: NextConfig = {
       { source: "/", destination: localizePath(defaultLocale), permanent: false },
     ];
   },
+  async rewrites() {
+    return {
+      fallback: [
+        {
+          source: `/:locale(${locales.join("|")})/:missing+`,
+          destination: "/:locale/page-not-found",
+        },
+      ],
+    };
+  },
   cacheComponents: true,
+  experimental: { globalNotFound: true },
   partialPrefetching: true,
   turbopack: {
     root: path.resolve(__dirname, ".."),

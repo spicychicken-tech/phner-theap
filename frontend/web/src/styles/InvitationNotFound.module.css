@@ -1,0 +1,443 @@
+.page {
+  --paper: #fff9f5;
+  --ink: #40282d;
+  --rose: #963f56;
+  --line: #ead2d5;
+  --sans: "Kantumruy Pro", system-ui, sans-serif;
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 clamp(1.25rem, 6vw, 6.5rem);
+  color: var(--ink);
+  background: radial-gradient(ellipse at 22% 45%, #fae7e8, transparent 52%), var(--paper);
+  font: 400 1rem/1.5 var(--sans);
+}
+
+.page *, .page *::before, .page *::after {
+  box-sizing: border-box;
+}
+
+.page :where(h1, p) {
+  margin: 0;
+}
+
+.page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page :where(a, button):focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 5px;
+}
+
+.masthead, .main, .footer {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+}
+
+.masthead {
+  min-height: 5.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font: 600 clamp(1rem, 2.4vw, 1.4rem)/1.2 var(--font-en, Georgia, serif);
+}
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  aspect-ratio: 1;
+  border: 1px solid #dcafb7;
+  border-radius: 50%;
+  color: var(--rose);
+}
+
+.descriptor, .status, .envelopeHint {
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.descriptor {
+  color: #784b56;
+  text-align: end;
+}
+
+.main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2.75rem, 7vw, 7rem);
+  padding: clamp(2rem, 7vh, 6rem) 0;
+}
+
+.art {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.09;
+  border: 1px solid #e9c9ce;
+  border-radius: 0.7rem;
+  background:
+    radial-gradient(ellipse at 48% 51%, #fff4ec 0%, #f6d3d8 75%),
+    #f6d3d8;
+}
+
+.arch {
+  position: absolute;
+  inset: 8% 16%;
+  border: 1px solid #cd8e9c;
+  border-radius: 50% 50% 0.35rem 0.35rem / 44% 44% 0.35rem 0.35rem;
+  opacity: 0.64;
+}
+
+.arch::after {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #d9a5ae;
+  border-radius: inherit;
+  content: "";
+}
+
+.orbit {
+  position: absolute;
+  inset: 29% 6% 31%;
+  border: 1px solid #ce8a98;
+  border-radius: 50%;
+  opacity: 0.59;
+  transform: rotate(-24deg);
+}
+
+.sparkleLarge, .sparkleSmall {
+  position: absolute;
+  color: #9f4b60;
+  line-height: 1;
+}
+
+.sparkleLarge {
+  top: 25%;
+  left: 19%;
+  font-size: clamp(1.15rem, 3.2vw, 2.3rem);
+}
+
+.sparkleSmall {
+  right: 15%;
+  bottom: 23%;
+  font-size: clamp(0.9rem, 2.8vw, 1.8rem);
+}
+
+.envelopeButton {
+  position: absolute;
+  inset: 22% 14% 8%;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(0.8rem, 3vw, 1.8rem);
+  border: 0;
+  border-radius: 0.45rem;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.envelope {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 85%;
+  aspect-ratio: 1.55;
+  transform: rotate(-9deg);
+  transition: transform 420ms ease;
+}
+
+.envelope :where(.back, .pocket, .closedFlap, .openFlap) {
+  position: absolute;
+  border-radius: 5px;
+}
+
+.back, .pocket, .closedFlap {
+  inset: 0;
+}
+
+.back {
+  background: #ae6174;
+  box-shadow: 0 1.55rem 2rem -0.9rem #79435383;
+}
+
+.openFlap {
+  background: linear-gradient(145deg, #d49aa7, #ae6174);
+  clip-path: polygon(0 100%, 50% 0%, 100% 100%);
+  inset: -62% 0 99%;
+  opacity: 0;
+  transform-origin: bottom;
+  transform: scaleY(0);
+  transition: transform 320ms ease, opacity 220ms ease;
+}
+
+.card {
+  position: absolute;
+  inset: 0 10% 16%;
+  display: grid;
+  padding: 4%;
+  border-radius: 4px;
+  background: #fffaf1;
+  box-shadow: 0 0 1.25rem #7e3b4c36;
+  transform: translateY(-15%) rotate(5deg);
+  transition: transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.cardBorder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid #e2aab5;
+  padding-top: 1%;
+  color: var(--rose);
+}
+
+.cardOrnament, .cardNumber {
+  font-family: Georgia, serif;
+  line-height: 1;
+}
+
+.cardOrnament {
+  font-size: clamp(0.85rem, 2vw, 1.45rem);
+}
+
+.cardNumber {
+  font-size: clamp(1.7rem, 6vw, 4.5rem);
+  letter-spacing: 0.04em;
+}
+
+.pocket {
+  background:
+    linear-gradient(to bottom right, #edb7c1 49.6%, transparent 50%) left / 50% 100% no-repeat,
+    linear-gradient(to bottom left, #dfa0af 49.6%, transparent 50%) right / 50% 100% no-repeat,
+    linear-gradient(159deg, #e2a1b1, #f3c6cd);
+}
+
+.pocket::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #f1bcc6, #e7a7b6);
+  clip-path: polygon(0 100%, 50% 43%, 100% 100%);
+  content: "";
+}
+
+.closedFlap {
+  background: linear-gradient(150deg, #f3c4cd, #d997a7 85%);
+  clip-path: polygon(0 0, 100% 0, 55% 62%, 50% 66%, 45% 62%);
+  transform-origin: top;
+  transition: transform 300ms ease, opacity 200ms ease;
+}
+
+.seal {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 20%;
+  aspect-ratio: 1;
+  border: 2px solid #c77286;
+  border-radius: 47% 52% 46% 53%;
+  color: #fff0ef;
+  background: radial-gradient(circle at 35% 25%, #c46a7d, #9a4359 76%);
+  box-shadow: 0 3px 7px #8e465b6b, inset 0 0 0 3px #ffffff26;
+  transform: translate(-50%, -50%) rotate(8deg);
+  transition: transform 340ms ease;
+}
+
+.seal svg {
+  width: 45%;
+  height: 45%;
+}
+
+.envelopeHint {
+  position: absolute;
+  inset: auto 0 2%;
+  color: #723e4b;
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .envelopeButton:hover .envelope {
+    transform: translateY(-5px) rotate(-5deg);
+  }
+}
+
+.envelopeButton[data-open="true"] .openFlap {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.envelopeButton[data-open="true"] .card {
+  transform: translateY(-57%) rotate(5deg);
+}
+
+.envelopeButton[data-open="true"] .closedFlap {
+  opacity: 0;
+  transform: scaleY(0);
+}
+
+.envelopeButton[data-open="true"] .seal {
+  transform: translate(-50%, 0) rotate(-9deg);
+}
+
+.copy {
+  min-width: 0;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--rose);
+}
+
+.status span {
+  width: 1.6rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.copy h1 {
+  margin: 0.85rem 0 1.5rem;
+  font: 400 clamp(3.1rem, 7.2vw, 7.25rem)/0.98 var(--font-en, Georgia, serif);
+  letter-spacing: -0.065em;
+}
+
+.copy h1 em {
+  display: block;
+  color: var(--rose);
+}
+
+.description {
+  max-width: 32ch;
+  color: #694d53;
+  font-size: clamp(1rem, 1.55vw, 1.15rem);
+  line-height: 1.65;
+}
+
+.page .home {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1.65rem;
+  border-radius: 2rem;
+  padding: 0.65rem 1.25rem;
+  color: #fff9f5;
+  background: var(--rose);
+  font-weight: 650;
+  transition: background-color 180ms ease;
+}
+
+.home:hover {
+  background: #783047;
+}
+
+.home svg {
+  transition: transform 180ms ease;
+}
+
+.home:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.footer {
+  min-height: 4.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border-top: 1px solid var(--line);
+  padding-block: 0.65rem;
+  color: #784b56;
+  font-size: 0.83rem;
+}
+
+.footer svg {
+  flex: none;
+}
+
+.page:lang(km) :where(.brand, .copy h1, .copy h1 em) {
+  font-family: var(--sans);
+  letter-spacing: normal;
+}
+
+.page:lang(km) .copy h1 {
+  font-size: clamp(2.15rem, 5.6vw, 5.25rem);
+  line-height: 1.38;
+}
+
+.page:lang(km) .copy h1 em {
+  font-style: normal;
+}
+
+.page:lang(km) :where(.descriptor, .status, .envelopeHint) {
+  letter-spacing: normal;
+}
+
+@media (max-width: 720px) {
+  .masthead {
+    min-height: 4rem;
+  }
+
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.6rem;
+    padding-block: 1.6rem 2rem;
+  }
+
+  .art {
+    width: min(100%, 27rem);
+    aspect-ratio: 1.28;
+  }
+
+  .copy {
+    text-align: center;
+  }
+
+  .status {
+    justify-content: center;
+  }
+
+  .copy h1 {
+    margin: 0.6rem 0 0.95rem;
+    font-size: clamp(2.6rem, 10vw, 4.4rem);
+  }
+
+  .description {
+    margin-inline: auto;
+  }
+
+  .page .home {
+    margin-top: 1.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page *, .page *::before, .page *::after {
+    transition: none;
+  }
+}
