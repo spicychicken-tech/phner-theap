@@ -5,6 +5,14 @@ export interface AppEnvConfig {
   NODE_ENV: "development" | "test" | "production";
   MONGODB_URI: string;
   CORS_ORIGINS: string;
+  JWT_SECRET: string;
+  JWT_EXPIRES_IN_SECONDS: number;
+  NEXT_PUBLIC_WEB_URL: string;
+  SMTP_HOST: string;
+  SMTP_PORT: number;
+  SMTP_USER: string;
+  SMTP_PASS: string;
+  SMTP_FROM: string;
   GOOGLE_FONTS_API_KEY?: string;
   GOOGLE_FONTS_API_URL: string;
   GOOGLE_FONTS_CACHE_TTL: number;
@@ -31,6 +39,20 @@ export function validateEnv(config: Record<string, unknown>): AppEnvConfig {
     "http://localhost:3000,http://localhost:3001"
   );
 
+  const jwtSecret = readString(config.JWT_SECRET, "").trim();
+  if (!jwtSecret || (nodeEnv === "production" && jwtSecret.length < 32)) {
+    throw new Error(
+      "JWT_SECRET must be set (and at least 32 characters in production)"
+    );
+  }
+
+  const jwtExpiresInSeconds = Number(config.JWT_EXPIRES_IN_SECONDS ?? 60 * 60 * 24 * 7);
+  if (!Number.isSafeInteger(jwtExpiresInSeconds) || jwtExpiresInSeconds < 60) {
+    throw new Error("JWT_EXPIRES_IN_SECONDS must be an integer >= 60");
+  }
+
+  const webUrl = readString(config.NEXT_PUBLIC_WEB_URL, "http://localhost:3000").trim();
+
   const googleFontsApiKey = readString(config.GOOGLE_FONTS_API_KEY, "").trim();
   if (!googleFontsApiKey) {
     throw new Error("GOOGLE_FONTS_API_KEY must not be empty");
@@ -55,11 +77,25 @@ export function validateEnv(config: Record<string, unknown>): AppEnvConfig {
     throw new Error("GOOGLE_FONTS_CACHE_TTL must be a positive integer in seconds");
   }
 
+  const smtpHost = readString(config.SMTP_HOST, "smtp.gmail.com").trim();
+  const smtpPort = Number(config.SMTP_PORT ?? 465);
+  const smtpUser = readString(config.SMTP_USER, "").trim();
+  const smtpPass = readString(config.SMTP_PASS, "").trim();
+  const smtpFrom = readString(config.SMTP_FROM, "").trim();
+
   return {
     PORT: port,
     NODE_ENV: nodeEnv,
     MONGODB_URI: mongoUri,
     CORS_ORIGINS: corsOrigins,
+    JWT_SECRET: jwtSecret,
+    JWT_EXPIRES_IN_SECONDS: jwtExpiresInSeconds,
+    NEXT_PUBLIC_WEB_URL: webUrl,
+    SMTP_HOST: smtpHost,
+    SMTP_PORT: Number.isNaN(smtpPort) ? 465 : smtpPort,
+    SMTP_USER: smtpUser,
+    SMTP_PASS: smtpPass,
+    SMTP_FROM: smtpFrom,
     GOOGLE_FONTS_API_KEY: googleFontsApiKey || undefined,
     GOOGLE_FONTS_API_URL: googleFontsApiUrl,
     GOOGLE_FONTS_CACHE_TTL: googleFontsCacheTtl,
