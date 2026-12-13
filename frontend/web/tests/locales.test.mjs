@@ -51,3 +51,18 @@ test("an unsupported locale returns 404", async () => {
   const response = await fetch(new URL("/fr", baseUrl));
   assert.equal(response.status, 404);
 });
+
+for (const locale of ["en", "km"]) {
+  test(`a missing /${locale} page returns HTTP 404`, async () => {
+    const response = await fetch(new URL(`/${locale}/missing/invitation`, baseUrl));
+    assert.equal(response.status, 404);
+  });
+}
+
+test("an unmatched route outside the supported locales renders the branded fallback", async () => {
+  const response = await fetch(new URL("/fr/missing/invitation", baseUrl));
+  assert.equal(response.status, 404);
+  const html = await response.text();
+  assert.ok(html.includes("404 · Page not found"));
+  assert.ok(html.includes('href="/en"'));
+});
