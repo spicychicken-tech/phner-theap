@@ -70,6 +70,7 @@ export function loginUser(payload: {
 export function logoutUser(): Promise<{ message: string }> {
   return apiFetch<{ message: string }>("/auth/logout", {
     method: "POST",
+    signal: AbortSignal.timeout(10_000),
   });
 }
 

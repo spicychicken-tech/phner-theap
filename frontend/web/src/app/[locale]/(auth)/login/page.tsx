@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AlertCircle, Lock, Mail } from "lucide-react";
 import { AuthCard } from "@/components/features/auth/AuthCard";
 import { AuthField } from "@/components/features/auth/AuthField";
+import { localizePath, type Locale } from "@/i18n/config";
 import { extractApiMessage, loginUser } from "@/lib/auth";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -22,7 +23,8 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "";
 
-  const [locale, setLocale] = useState<"en" | "km">("en");
+  const { locale: routeLocale } = useParams<{ locale: Locale }>();
+  const [locale, setLocale] = useState<Locale>(routeLocale);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<LoginErrors>({});
@@ -74,8 +76,10 @@ function LoginForm() {
 
     try {
       await loginUser({ email: email.trim(), password });
-      const safeTarget = nextPath.startsWith("/") ? nextPath : `/${locale}`;
-      router.push(safeTarget);
+      setPassword("");
+      const destination =
+        nextPath === localizePath(routeLocale, "/invitations") ? "/invitations" : "/dashboard";
+      router.replace(localizePath(locale, destination));
       router.refresh();
     } catch (err) {
       setServerError(
