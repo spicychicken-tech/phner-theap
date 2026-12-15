@@ -9,6 +9,7 @@ import { CategoriesModule } from "./modules/categories/categories.module";
 import { OrdersModule } from "./modules/orders/orders.module";
 import { HealthModule } from "./modules/health/health.module";
 import { FontsModule } from "./modules/fonts/fonts.module";
+import { UsersModule } from "./modules/users/users.module";
 import googleFontsConfig from "./config/google-fonts.config";
 
 @Module({
@@ -36,6 +37,7 @@ import googleFontsConfig from "./config/google-fonts.config";
     FontsModule,
     CategoriesModule,
     OrdersModule,
+    UsersModule,
   ],
 })
 export class AppModule {}

@@ -14,9 +14,8 @@ export default async function HomePage({
   return (
     <>
       <SiteHeader locale={locale} copy={header} labels={navigation} />
-      <main className="flex-1">
-        <SiteFooter locale={locale} copy={footer} labels={navigation} />
-      </main>
+      <main className="flex-1 bg-[#fffaf9]" />
+      <SiteFooter locale={locale} copy={footer} labels={navigation} />
     </>
   );
 }
