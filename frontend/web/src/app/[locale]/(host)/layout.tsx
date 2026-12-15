@@ -1,16 +1,38 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LogOut } from "lucide-react";
+import { HostSidebar } from "@/components/layout/HostSidebar";
+import { localizePath, type Locale } from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
 import { type AuthUser, getCurrentUser, logoutUser } from "@/lib/auth";
+
+function HostHeader({ locale, pathname, signingOut, onSignOut }: {
+  locale: Locale;
+  pathname: string;
+  signingOut: boolean;
+  onSignOut: () => void;
+}) {
+  const { header, navigation } = getMessages(locale);
+  const orderId = useSearchParams().get("order");
+
+  return (
+    <SiteHeader
+      locale={locale}
+      copy={header}
+      labels={navigation}
+      host={{ pathname, orderId, signingOut, onSignOut }}
+    />
+  );
+}
 
 export default function HostLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { locale } = useParams<{ locale: Locale }>();
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -24,7 +46,7 @@ export default function HostLayout({
       if (!active) return;
       if (!current || (current.role !== "host" && current.role !== "admin")) {
         const next = pathname ? `?next=${encodeURIComponent(pathname)}` : "";
-        router.replace(`/login${next}`);
+        router.replace(`/${locale}/login${next}`);
         return;
       }
       setUser(current);
@@ -33,13 +55,13 @@ export default function HostLayout({
     return () => {
       active = false;
     };
-  }, [pathname, router]);
+  }, [locale, pathname, router]);
 
   async function handleSignOut() {
     setSigningOut(true);
     try {
       await logoutUser();
-      router.replace("/login");
+      router.replace(localizePath(locale, "/login"));
       router.refresh();
     } finally {
       setSigningOut(false);
@@ -49,45 +71,25 @@ export default function HostLayout({
   if (checking || !user) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#fbf9f5] p-8 text-sm text-[#5a6478]">
-        Checking session...
+        {locale === "km" ? "កំពុងពិនិត្យគណនី..." : "Checking session..."}
       </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#fff7f6] text-[#48232d]">
-      <header className="border-b border-[#f1dfe2] bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3.5">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="text-sm font-semibold tracking-wide text-[#1f2433]"
-            >
-              PHNER THEAP
-            </Link>
-            <span className="rounded-full bg-[#f9e1e4] px-2.5 py-0.5 text-xs font-medium text-[#48232d]">
-              {user.role}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-4 text-sm">
-            <span className="hidden text-[#5a6478] sm:inline">
-              {user.name} ({user.email})
-            </span>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              disabled={signingOut}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#f1dfe2] bg-white px-3 py-1.5 text-xs font-medium text-[#48232d] transition hover:bg-[#f9e1e4] disabled:opacity-60"
-            >
-              <LogOut size={14} aria-hidden="true" />
-              <span>{signingOut ? "Signing out..." : "Sign out"}</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-6 py-8">{children}</main>
+    <div className="flex min-h-screen flex-col bg-[#faf6ef] font-khmer text-[#772c39]">
+      <HostHeader
+        locale={locale}
+        pathname={pathname}
+        signingOut={signingOut}
+        onSignOut={handleSignOut}
+      />
+      <div className="grid flex-1 grid-cols-1 grid-rows-[auto_1fr] md:grid-cols-[14rem_minmax(0,1fr)] lg:grid-cols-[15.5rem_minmax(0,1fr)] md:grid-rows-1">
+        <HostSidebar locale={locale} pathname={pathname} name={user.name} />
+        <main className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:p-8 lg:p-10">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

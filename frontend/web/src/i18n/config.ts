@@ -16,3 +16,20 @@ export function isLocale(value: string): value is Locale {
 export function localizePath(locale: Locale, path = "/") {
   return path === "/" ? `/${locale}` : `/${locale}${path}`;
 }
+
+export function safeReturnPath(path: string, locale: Locale) {
+  const fallback = localizePath(locale);
+  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\") || /\p{Cc}/u.test(path))
+    return fallback;
+  const url = new URL(path, "https://local.invalid");
+  if (!isLocale(url.pathname.split("/")[1])) return fallback;
+  return url.pathname + url.search + url.hash;
+}
+
+export function switchLocalePath(locale: Locale, pathname: string, orderId: string | null) {
+  const path = pathname.replace(/^\/(en|km)(?=\/|$)/, "") || "/";
+  const order = orderId !== null && (path === "/cart/checkout" || path === "/cart/receipt")
+    ? "?order=" + encodeURIComponent(orderId)
+    : "";
+  return localizePath(locale, path) + order;
+}

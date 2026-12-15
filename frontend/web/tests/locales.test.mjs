@@ -41,6 +41,10 @@ for (const { locale, alternate, title, navigation, heading, footer } of localize
     assert.ok(html.includes(`aria-label="${navigation}"`));
     assert.ok(html.includes(`<h1 id="callout-title">${heading}</h1>`));
     assert.ok(html.includes(`href="/${locale}/privacy">${footer}</a>`));
+    const languageNav = html.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
+    assert.match(languageNav, /hrefLang="km".*?ខ្មែរ.*?hrefLang="en".*?EN/s);
+    assert.equal(languageNav.match(/<svg\b/g)?.length, 2);
+    assert.ok(languageNav.includes(`hrefLang="${locale}" lang="${locale}" aria-label="${locale === "km" ? "ខ្មែរ" : "English"}" aria-current="page"`));
     assert.ok(html.includes(`hrefLang="${locale}" lang="${locale}"`));
     assert.ok(html.includes(`hrefLang="${alternate}" lang="${alternate}"`));
     assert.ok(html.includes(`href="/${alternate}"`));
@@ -65,4 +69,37 @@ test("an unmatched route outside the supported locales renders the branded fallb
   const html = await response.text();
   assert.ok(html.includes("404 · Page not found"));
   assert.ok(html.includes('href="/en"'));
+});
+
+for (const locale of ["en", "km"]) {
+  test(`/${locale} exposes the saved invitation list`, async () => {
+    const response = await fetch(new URL(`/${locale}/invitations`, baseUrl));
+    assert.equal(response.status, 200);
+    assert.ok((await response.text()).includes("Choose a saved invitation"));
+  });
+
+  test(`/${locale} host orders retain the locale and sample data`, async () => {
+    for (const [path, expected] of [
+      ["orders", [`/${locale}/cart/checkout`, `/${locale}/cart/receipt`]],
+      ["cart/checkout", [`/${locale}/cart/receipt`, `/${locale}/orders`, "Payment provider not connected"]],
+      ["cart/receipt", [`/${locale}/orders`, "sample-PT-2027-0312.txt", "Paid (sample)"]],
+    ]) {
+      const response = await fetch(new URL(`/${locale}/${path}`, baseUrl));
+      assert.equal(response.status, 200);
+      const html = await response.text();
+      for (const value of [...expected, "$29.00", "កញ្ចប់ស្ទូឌីយោ"]) {
+        assert.ok(html.includes(value), `${path} missing ${value}`);
+      }
+    }
+  });
+}
+
+test("host header language links preserve the selected checkout or receipt", async () => {
+  const { switchLocalePath } = await import("../src/i18n/config.ts");
+  const id = "1234567890abcdef12345678";
+  for (const path of ["cart/checkout", "cart/receipt"]) {
+    assert.equal(switchLocalePath("km", "/en/" + path, id), "/km/" + path + "?order=" + id);
+  }
+  assert.equal(switchLocalePath("en", "/km/dashboard", null), "/en/dashboard");
+  assert.equal(switchLocalePath("km", "/en", null), "/km");
 });

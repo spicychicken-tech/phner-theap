@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { safeReturnPath } from "@/i18n/config";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AlertCircle, Lock, Mail } from "lucide-react";
@@ -74,7 +75,7 @@ function LoginForm() {
 
     try {
       await loginUser({ email: email.trim(), password });
-      const safeTarget = nextPath.startsWith("/") ? nextPath : `/${locale}`;
+      const safeTarget = safeReturnPath(nextPath,locale);
       router.push(safeTarget);
       router.refresh();
     } catch (err) {
