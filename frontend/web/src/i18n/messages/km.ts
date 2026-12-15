@@ -27,6 +27,8 @@ export const km = {
     beta: "កំណែបេតា",
     navigation: "ម៉ឺនុយចម្បង",
     signIn: "ចូលគណនីម្ចាស់ពិធី",
+    signOut: "ចាកចេញ",
+    signingOut: "កំពុងចាកចេញ…",
     openNavigation: "បើកម៉ឺនុយ",
     closeNavigation: "បិទម៉ឺនុយ",
   },

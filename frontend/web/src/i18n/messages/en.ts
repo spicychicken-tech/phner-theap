@@ -25,6 +25,8 @@ export const en = {
     beta: "Beta version",
     navigation: "Main navigation",
     signIn: "Host sign in",
+    signOut: "Sign out",
+    signingOut: "Signing out…",
     openNavigation: "Open navigation",
     closeNavigation: "Close navigation",
   },

@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "../../../shared/styles/theme.css";
 
+:root {
+  --nav-plum: #48232d;
+  --nav-blush: #f5d4da;
+  --nav-rose: #e7b5c0;
+  --nav-cream: #fff7f6;
+}
+
 body {
   background: #f4f4f4;
   font-family: var(--font-en, "Playfair Display"), Georgia, serif;
