@@ -1,12 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight,
-  Camera,
   Globe,
+  Instagram,
   Mail,
   MapPin,
   Plus,
-  Send,
   Sparkles,
 } from "lucide-react";
 import { localizePath, type Locale } from "@/i18n/config";
@@ -24,9 +23,9 @@ const celebrationLinks = [
 
 const hostGuestLinks = [
   { href: "/login", label: "hostSignIn" },
-  { href: "/invitations/new", label: "invitationStudio" },
-  { href: "/guests", label: "guestLinks" },
   { href: "/dashboard", label: "liveRsvp" },
+  { href: "/profile", label: "invitationStudio" },
+  { href: "/templates", label: "guestLinks" },
   { href: "/templates", label: "giftQr" },
 ] as const;
 
@@ -34,10 +33,12 @@ export function SiteFooter({
   locale,
   copy,
   labels,
+  showCallout = true,
 }: {
   locale: Locale;
   copy: Messages["footer"];
   labels: Messages["navigation"];
+  showCallout?: boolean;
 }) {
   const exploreLinks = [
     { href: "/", label: labels.home },
@@ -50,78 +51,87 @@ export function SiteFooter({
 
   return (
     <footer className={styles.footer}>
-      <section className={styles.callout} aria-labelledby="callout-title">
-        <div className={styles.calloutInner}>
-          <div className={styles.calloutCopy}>
-            <p className={styles.calloutEyebrow}>
-              <Sparkles aria-hidden="true" size={11} />
-              {copy.calloutEyebrow}
-            </p>
-            <h1 id="callout-title">{copy.calloutTitle}</h1>
-            <p className={styles.calloutDescription}>{copy.calloutDescription}</p>
+      {showCallout && (
+        <section className={styles.callout} aria-labelledby="callout-title">
+          <div className={styles.calloutInner}>
+            <div className={styles.calloutCopy}>
+              <p className={styles.calloutEyebrow}>
+                <Sparkles aria-hidden="true" size={13} />
+                {copy.calloutEyebrow}
+              </p>
+              <h2 id="callout-title">{copy.calloutTitle}</h2>
+              <p className={styles.calloutDescription}>{copy.calloutDescription}</p>
+            </div>
+            <div className={styles.calloutActions}>
+              <Link
+                href={localizePath(locale, "/templates")}
+                className={styles.secondaryButton}
+              >
+                {copy.exploreTemplates}
+              </Link>
+              <Link
+                href={localizePath(locale, "/register")}
+                className={styles.primaryButton}
+              >
+                <Plus aria-hidden="true" size={15} />
+                <span>{copy.createInvitation}</span>
+              </Link>
+            </div>
           </div>
-          <div className={styles.calloutActions}>
-            <Link href={localizePath(locale, "/templates")} className={styles.secondaryButton}>
-              {copy.exploreTemplates}
-            </Link>
-            <Link href={localizePath(locale, "/register")} className={styles.primaryButton}>
-              <Plus aria-hidden="true" size={13} />
-              {copy.createInvitation}
-              <ArrowRight aria-hidden="true" size={14} />
-            </Link>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <div className={styles.footerBody}>
         <div className={styles.footerGrid}>
           <section className={styles.brandColumn} aria-label={copy.about}>
             <Link href={localizePath(locale)} className={styles.footerBrand}>
-              <span className={styles.brandMark}>
-                <Sparkles aria-hidden="true" size={18} />
-              </span>
-              <span className={styles.brandText}>
-                <span className={styles.brandKhmer} lang="km">
-                  ផ្ញើធៀប
-                </span>
-                <span className={styles.brandEnglish} lang="en">
-                  PHNER THEAP
-                </span>
-              </span>
-              <span className={styles.footerBadge}>{copy.digitalRsvp}</span>
+              <Image
+                src="/images/phner-theap-logo-light.png"
+                alt="Phner Theap"
+                width={1024}
+                height={388}
+                className={styles.footerLogo}
+              />
             </Link>
             <p className={styles.description}>{copy.description}</p>
             <div className={styles.contactDetails}>
               <a href="mailto:hello@phnertheap.com">
-                <Mail aria-hidden="true" size={12} />
-                hello@phnertheap.com
+                <Mail aria-hidden="true" size={14} />
+                <span>hello@phnertheap.com</span>
               </a>
               <span>
-                <MapPin aria-hidden="true" size={12} />
-                {copy.location}
+                <MapPin aria-hidden="true" size={14} />
+                <span>{copy.location}</span>
               </span>
             </div>
             <div className={styles.socials} role="group" aria-label={copy.socialChannels}>
-              <span aria-label="Facebook">f</span>
-              <span aria-label="Instagram">
-                <Camera aria-hidden="true" size={14} />
+              <span aria-label="Facebook">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="14"
+                  height="14"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H8v3h2.3v8h3.2z" />
+                </svg>
               </span>
-              <span aria-label="Telegram">
-                <Send aria-hidden="true" size={13} />
+              <span aria-label="Instagram">
+                <Instagram aria-hidden="true" size={14} />
               </span>
               <span aria-label={copy.website}>
-                <Globe aria-hidden="true" size={13} />
+                <Globe aria-hidden="true" size={14} />
               </span>
             </div>
           </section>
 
           <nav className={styles.footerColumn} aria-label={copy.explore}>
-            <h2>{copy.explore}</h2>
+            <h3>{copy.explore}</h3>
             <ul>
               {exploreLinks.map((item) => (
                 <li key={item.href}>
                   <Link href={localizePath(locale, item.href)}>
-                    {item.label}
+                    <span>{item.label}</span>
                     {item.popular && (
                       <span className={styles.popularBadge}>{copy.popular}</span>
                     )}
@@ -132,7 +142,7 @@ export function SiteFooter({
           </nav>
 
           <nav className={styles.footerColumn} aria-label={copy.celebrations}>
-            <h2>{copy.celebrations}</h2>
+            <h3>{copy.celebrations}</h3>
             <ul>
               {celebrationLinks.map((label) => (
                 <li key={label}>
@@ -143,7 +153,7 @@ export function SiteFooter({
           </nav>
 
           <section className={styles.footerColumn} aria-label={copy.hostAndGuest}>
-            <h2>{copy.hostAndGuest}</h2>
+            <h3>{copy.hostAndGuest}</h3>
             <ul>
               {hostGuestLinks.map((item) => (
                 <li key={item.label}>
@@ -153,8 +163,8 @@ export function SiteFooter({
             </ul>
             <div className={styles.rsvpCard}>
               <p>
-                <Sparkles aria-hidden="true" size={11} />
-                {copy.rsvpTitle}
+                <Sparkles aria-hidden="true" size={13} />
+                <span>{copy.rsvpTitle}</span>
               </p>
               <span>{copy.rsvpDescription}</span>
             </div>

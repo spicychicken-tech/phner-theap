@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -189,7 +190,18 @@ export function AdminHeader({
             </button>
           )}
 
-          <div className="min-w-0">
+          <Link href="/" className="shrink-0 lg:hidden" aria-label="Phner Theap">
+            <Image
+              src="/images/phner-theap-logo.png"
+              alt="Phner Theap"
+              width={1024}
+              height={388}
+              priority
+              className="h-9 w-auto object-contain"
+            />
+          </Link>
+
+          <div className="hidden sm:block min-w-0">
             <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1F5A4B]">
               {eyebrow}
             </span>

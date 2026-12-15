@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ShieldCheck, X } from "lucide-react";
@@ -25,7 +26,6 @@ export function AdminSidebar({
   items = ADMIN_NAV_ITEMS,
   mobileOpen = false,
   onCloseMobile,
-  brandMonogram = "ផ",
   brandTitleKm = "ផ្ញើធៀប",
   brandTitleEn = "PHNER THEAP",
 }: AdminSidebarProps) {
@@ -46,31 +46,24 @@ export function AdminSidebar({
   const sidebarContent = (
     <div className="flex h-full w-68 flex-col bg-[#0F3B31] text-[#F6F1E0] border-r border-[#1F5A4B]">
       {/* Brand Lockup */}
-      <div className="flex h-[82px] items-center justify-between px-5 border-b border-[#1F5A4B]/80">
+      <div className="flex h-[82px] items-center justify-between gap-2 px-5 border-b border-[#1F5A4B]/80">
         <Link
           href="/"
           onClick={handleClose}
-          className="flex items-center gap-3 group"
+          className="flex min-w-0 items-center gap-3 group"
         >
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0A2922] ring-2 ring-[#C9A24B] ring-offset-2 ring-offset-[#0F3B31] shadow-sm">
-            <span className="font-khmer-display text-lg text-[#EFE6C8] select-none">
-              {brandMonogram}
-            </span>
-          </div>
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <span className="font-khmer-display text-base text-[#F6F1E0]">
-                {brandTitleKm}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#C9A24B]/20 border border-[#C9A24B]/60 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[#EFE6C8]">
-                <ShieldCheck className="h-3 w-3 text-[#C9A24B]" />
-                ADMIN
-              </span>
-            </div>
-            <span className="text-[10px] font-semibold tracking-[0.24em] text-[#C9A24B] uppercase">
-              {brandTitleEn}
-            </span>
-          </div>
+          <Image
+            src="/images/phner-theap-logo.png"
+            alt={`${brandTitleKm} — ${brandTitleEn}`}
+            width={1024}
+            height={388}
+            priority
+            className="h-11 w-auto shrink-0 object-contain transition-transform group-hover:scale-[1.02]"
+          />
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#C9A24B]/20 border border-[#C9A24B]/60 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[#EFE6C8]">
+            <ShieldCheck className="h-3 w-3 text-[#C9A24B]" />
+            ADMIN
+          </span>
         </Link>
 
         {onCloseMobile && (

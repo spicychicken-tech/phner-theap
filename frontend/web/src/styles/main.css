@@ -6,17 +6,19 @@
   --nav-blush: #f5d4da;
   --nav-rose: #e7b5c0;
   --nav-cream: #fff7f6;
+  --font-ui: "Plus Jakarta Sans";
 }
 
 body {
-  background: #f4f4f4;
-  font-family: var(--font-en, "Playfair Display"), Georgia, serif;
+  background: #fffaf9;
+  font-family: var(--font-ui, "Plus Jakarta Sans"), var(--font-khmer, "Kantumruy Pro"), system-ui, -apple-system, sans-serif;
 }
 
 input,
 textarea,
-select {
-  font-family: var(--font-khmer, "Kantumruy Pro"), system-ui, -apple-system, sans-serif;
+select,
+button {
+  font-family: inherit;
   font-variant-numeric: lining-nums tabular-nums;
 }
 

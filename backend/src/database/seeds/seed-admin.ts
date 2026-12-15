@@ -3,6 +3,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { promisify } from "util";
 import mongoose from "mongoose";
+import { ensureSrvDnsServers } from "../dns.util";
 import { UserSchema } from "../schemas/user.schema";
 
 const scryptAsync = promisify(scrypt);
@@ -44,6 +45,7 @@ async function main() {
   const password = process.env.ADMIN_SEED_PASSWORD || "Admin123!@#";
   const name = (process.env.ADMIN_SEED_NAME || "Phner Theap Admin").trim();
 
+  ensureSrvDnsServers(mongoUri);
   await mongoose.connect(mongoUri);
   const UserModel = mongoose.model("User", UserSchema, "users");
 

@@ -1,35 +1,35 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { KeyRound, LogOut, Menu, Sparkles, X } from "lucide-react";
-import { languageNames, localizePath, switchLocalePath, type Locale } from "@/i18n/config";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  Bell,
+  ChevronDown,
+  Heart,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  MailOpen,
+  Menu,
+  ReceiptText,
+  Settings,
+  Sparkles,
+  User,
+  X,
+} from "lucide-react";
+import { CambodiaFlagIcon, UkFlagIcon } from "@/components/ui/LocaleFlags";
+import {
+  languageNames,
+  locales,
+  localizePath,
+  switchLocalePath,
+  type Locale,
+} from "@/i18n/config";
 import type { Messages } from "@/i18n/messages";
+import { type AuthUser, getCurrentUser, logoutUser } from "@/lib/auth";
 import styles from "@/styles/SiteHeader.module.css";
-
-const languageOrder = ["km", "en"] as const satisfies readonly Locale[];
-
-function LanguageFlag({ language }: { language: Locale }) {
-  return (
-    <svg className={styles.flag} viewBox="0 0 24 16" aria-hidden="true">
-      {language === "km" ? (
-        <>
-          <rect width="24" height="16" fill="#032EA1" />
-          <rect y="4" width="24" height="8" fill="#E00025" />
-          <path d="M7.5 11h9v-1H16V8.5L15 7l-1 1.5V9h-1V7l-1-2-1 2v2h-1v-.5L9 7 8 8.5V10h-.5z" fill="white" />
-        </>
-      ) : (
-        <>
-          <rect width="24" height="16" fill="#012169" />
-          <path d="M0 0L24 16M24 0L0 16" stroke="white" strokeWidth="3.2" />
-          <path d="M0 0L24 16M24 0L0 16" stroke="#C8102E" strokeWidth="1.5" />
-          <path d="M12 0V16M0 8H24" stroke="white" strokeWidth="5" />
-          <path d="M12 0V16M0 8H24" stroke="#C8102E" strokeWidth="3" />
-        </>
-      )}
-    </svg>
-  );
-}
 
 const navigation = [
   { href: "/", label: "home" },
@@ -40,11 +40,21 @@ const navigation = [
   { href: "/news", label: "news" },
 ] as const;
 
+function getInitials(name?: string): string {
+  if (!name) return "U";
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "U";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export function SiteHeader({
   locale,
   copy,
   labels,
   host,
+  externalUser,
+  onSignOut,
 }: {
   locale: Locale;
   copy: Messages["header"];
@@ -52,18 +62,117 @@ export function SiteHeader({
   host?: {
     pathname: string;
     orderId: string | null;
-    signingOut: boolean;
-    onSignOut: () => void;
+    signingOut?: boolean;
+    onSignOut?: () => void;
   };
+  externalUser?: AuthUser | null;
+  onSignOut?: () => void;
 }) {
+  const pathname = usePathname() || localizePath(locale);
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [fetchedUser, setFetchedUser] = useState<AuthUser | null>(null);
+  const [authLoaded, setAuthLoaded] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  const hasExternalUser = externalUser !== undefined;
+  const user = hasExternalUser ? externalUser : fetchedUser;
+  const isAuthReady = hasExternalUser ? true : authLoaded;
+  const isSigningOut = signingOut || Boolean(host?.signingOut);
+  const signOutCallback = onSignOut ?? host?.onSignOut;
+
+  useEffect(() => {
+    if (hasExternalUser) return;
+    let active = true;
+    void (async () => {
+      const current = await getCurrentUser();
+      if (!active) return;
+      setFetchedUser(current);
+      setAuthLoaded(true);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [hasExternalUser, pathname]);
+
+  useEffect(() => {
+    function handlePointerDown(event: MouseEvent) {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target as Node)
+      ) {
+        setProfileOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setProfileOpen(false);
+        setMenuOpen(false);
+        if (!isSigningOut) {
+          setShowSignOutConfirm(false);
+        }
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isSigningOut]);
+
+  function buildLanguageHref(targetLocale: Locale): string {
+    if (host) {
+      return switchLocalePath(targetLocale, host.pathname, host.orderId);
+    }
+    const prefix = `/${locale}`;
+    if (pathname === prefix || pathname === `${prefix}/`) {
+      return localizePath(targetLocale);
+    }
+    if (pathname.startsWith(`${prefix}/`)) {
+      return localizePath(targetLocale, pathname.slice(prefix.length));
+    }
+    return localizePath(targetLocale);
+  }
+
+  function isNavActive(itemHref: string): boolean {
+    if (host) return false;
+    const localized = localizePath(locale, itemHref);
+    if (itemHref === "/") {
+      return pathname === localized || pathname === `${localized}/`;
+    }
+    return pathname === localized || pathname.startsWith(`${localized}/`);
+  }
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await logoutUser();
+      setFetchedUser(null);
+      setProfileOpen(false);
+      setMenuOpen(false);
+      setShowSignOutConfirm(false);
+      if (signOutCallback) {
+        signOutCallback();
+      } else {
+        router.refresh();
+      }
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   return (
     <header className={styles.header}>
       <div className={styles.topBar}>
         <div className={styles.topBarInner}>
           <span className={styles.eyebrow}>
-            <Sparkles aria-hidden="true" size={11} />
+            <Sparkles aria-hidden="true" size={12} />
             <span className={styles.desktopEyebrow}>
               {copy.desktopEyebrow}
             </span>
@@ -71,20 +180,28 @@ export function SiteHeader({
               {copy.mobileEyebrow}
             </span>
           </span>
+
           <nav className={styles.languageSwitch} aria-label={copy.chooseLanguage}>
-            {languageOrder.map((language) => (
+            {locales.map((language) => (
               <Link
                 key={language}
-                href={host ? switchLocalePath(language, host.pathname, host.orderId) : localizePath(language)}
+                href={buildLanguageHref(language)}
                 hrefLang={language}
                 lang={language}
                 aria-label={languageNames[language]}
                 aria-current={language === locale ? "page" : undefined}
                 className={language === locale ? styles.activeLanguage : undefined}
-                onClick={() => setMenuOpen(false)}
+                onClick={() => {
+                  setMenuOpen(false);
+                  setProfileOpen(false);
+                }}
               >
-                <LanguageFlag language={language} />
-                {language === "km" ? languageNames.km : "EN"}
+                {language === "km" ? (
+                  <CambodiaFlagIcon className={styles.flagIcon} />
+                ) : (
+                  <UkFlagIcon className={styles.flagIcon} />
+                )}
+                <span>{language === "km" ? languageNames.km : "EN"}</span>
               </Link>
             ))}
           </nav>
@@ -97,72 +214,191 @@ export function SiteHeader({
             href={localizePath(locale)}
             className={styles.brand}
             aria-label={copy.homeLabel}
+            onClick={() => {
+              setMenuOpen(false);
+              setProfileOpen(false);
+            }}
           >
-            <span className={styles.brandMark}>
-              <Sparkles aria-hidden="true" size={19} />
-            </span>
-            <span className={styles.brandText}>
-              <span className={styles.brandKhmer} lang="km">
-                ផ្ញើធៀប
-              </span>
-              <span className={styles.brandEnglish} lang="en">
-                PHNER THEAP
-              </span>
-            </span>
-            <span className={styles.betaBadge}>
-              {copy.beta}
-            </span>
+            <Image
+              src="/images/phner-theap-logo.png"
+              alt={copy.homeLabel}
+              width={1024}
+              height={388}
+              priority
+              className={styles.brandLogo}
+            />
           </Link>
 
           <nav
             className={`${styles.navigation} ${menuOpen ? styles.navigationOpen : ""}`}
             aria-label={copy.navigation}
           >
-            {navigation.map((item, index) => (
-              <span className={styles.navItem} key={item.href}>
+            {navigation.map((item) => {
+              const active = isNavActive(item.href);
+              return (
                 <Link
+                  key={item.href}
                   href={localizePath(locale, item.href)}
-                  aria-current={!host && index === 0 ? "page" : undefined}
+                  className={styles.navLink}
+                  aria-current={active ? "page" : undefined}
                   onClick={() => setMenuOpen(false)}
                 >
                   {labels[item.label]}
                 </Link>
-                {index < navigation.length - 1 && (
-                  <span className={styles.navSeparator} aria-hidden="true">
-                    +
-                  </span>
-                )}
-              </span>
-            ))}
+              );
+            })}
           </nav>
 
           <div className={styles.actions}>
-            {host ? (
-              <button
-                type="button"
-                className={styles.accountButton}
-                aria-label={host.signingOut ? copy.signingOut : copy.signOut}
-                title={copy.signOut}
-                disabled={host.signingOut}
-                onClick={host.onSignOut}
-              >
-                <LogOut aria-hidden="true" size={17} />
-              </button>
+            {isAuthReady && user ? (
+              <div className={styles.profileWrapper} ref={profileMenuRef}>
+                <button
+                  type="button"
+                  className={`${styles.profileTrigger} ${profileOpen ? styles.profileTriggerOpen : ""}`}
+                  aria-expanded={profileOpen}
+                  aria-haspopup="menu"
+                  aria-label={copy.accountMenu}
+                  onClick={() => setProfileOpen((open) => !open)}
+                >
+                  <span className={styles.avatar} aria-hidden="true">
+                    {getInitials(user.name)}
+                    <span className={styles.avatarDot} />
+                  </span>
+                  <span className={styles.profileName}>{user.name}</span>
+                  <ChevronDown
+                    size={15}
+                    aria-hidden="true"
+                    className={`${styles.profileChevron} ${profileOpen ? styles.profileChevronOpen : ""}`}
+                  />
+                </button>
+
+                {profileOpen && (
+                  <div
+                    className={styles.profileDropdown}
+                    role="menu"
+                    aria-label={copy.accountMenu}
+                  >
+                    <div className={styles.dropdownHeader}>
+                      <div className={styles.dropdownAvatar} aria-hidden="true">
+                        {getInitials(user.name)}
+                      </div>
+                      <div className={styles.dropdownIdentity}>
+                        <span className={styles.dropdownName}>{user.name}</span>
+                        <span className={styles.dropdownEmail}>{user.email}</span>
+                      </div>
+                    </div>
+
+                    <div className={styles.dropdownDivider} />
+
+                    <div className={styles.dropdownList}>
+                      <Link
+                        href={localizePath(locale, "/dashboard")}
+                        role="menuitem"
+                        className={styles.dropdownItem}
+                        onClick={() => setProfileOpen(false)}
+                      >
+                        <LayoutDashboard size={16} aria-hidden="true" />
+                        <span>{copy.dashboard}</span>
+                      </Link>
+                      <Link
+                        href={localizePath(locale, "/invitations")}
+                        role="menuitem"
+                        className={styles.dropdownItem}
+                        onClick={() => setProfileOpen(false)}
+                      >
+                        <MailOpen size={16} aria-hidden="true" />
+                        <span>{copy.myInvitations}</span>
+                      </Link>
+                      <Link
+                        href={localizePath(locale, "/favorites")}
+                        role="menuitem"
+                        className={styles.dropdownItem}
+                        onClick={() => setProfileOpen(false)}
+                      >
+                        <Heart size={16} aria-hidden="true" />
+                        <span>{copy.favorites}</span>
+                      </Link>
+                      <Link
+                        href={localizePath(locale, "/orders")}
+                        role="menuitem"
+                        className={styles.dropdownItem}
+                        onClick={() => setProfileOpen(false)}
+                      >
+                        <ReceiptText size={16} aria-hidden="true" />
+                        <span>{copy.orders}</span>
+                      </Link>
+                    </div>
+
+                    <div className={styles.dropdownDivider} />
+
+                    <div className={styles.dropdownList}>
+                      <Link
+                        href={`${localizePath(locale, "/profile")}?tab=profile`}
+                        role="menuitem"
+                        className={styles.dropdownItem}
+                        onClick={() => setProfileOpen(false)}
+                      >
+                        <User size={16} aria-hidden="true" />
+                        <span>{copy.profile}</span>
+                      </Link>
+                      <Link
+                        href={`${localizePath(locale, "/profile")}?tab=notifications`}
+                        role="menuitem"
+                        className={styles.dropdownItem}
+                        onClick={() => setProfileOpen(false)}
+                      >
+                        <Bell size={16} aria-hidden="true" />
+                        <span>{copy.notifications}</span>
+                      </Link>
+                      <Link
+                        href={`${localizePath(locale, "/profile")}?tab=security`}
+                        role="menuitem"
+                        className={styles.dropdownItem}
+                        onClick={() => setProfileOpen(false)}
+                      >
+                        <Settings size={16} aria-hidden="true" />
+                        <span>{copy.settings}</span>
+                      </Link>
+                    </div>
+
+                    <div className={styles.dropdownDivider} />
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={isSigningOut}
+                      onClick={() => {
+                        setProfileOpen(false);
+                        setShowSignOutConfirm(true);
+                      }}
+                      className={`${styles.dropdownItem} ${styles.dropdownSignOut}`}
+                    >
+                      <LogOut size={16} aria-hidden="true" />
+                      <span>{copy.signOut}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : (
               <Link
                 href={localizePath(locale, "/login")}
-                className={styles.accountButton}
-                aria-label={copy.signIn}
+                className={styles.signInButton}
+                onClick={() => setMenuOpen(false)}
               >
-                <KeyRound aria-hidden="true" size={17} />
+                <LogIn aria-hidden="true" size={15} />
+                <span>{copy.signIn}</span>
               </Link>
             )}
+
             <button
               type="button"
               className={styles.menuButton}
               aria-expanded={menuOpen}
               aria-label={menuOpen ? copy.closeNavigation : copy.openNavigation}
-              onClick={() => setMenuOpen((open) => !open)}
+              onClick={() => {
+                setProfileOpen(false);
+                setMenuOpen((open) => !open);
+              }}
             >
               {menuOpen ? (
                 <X aria-hidden="true" size={19} />
@@ -173,6 +409,56 @@ export function SiteHeader({
           </div>
         </div>
       </div>
+
+      {showSignOutConfirm && (
+        <div
+          className={styles.modalBackdrop}
+          role="presentation"
+          onClick={() => {
+            if (!isSigningOut) setShowSignOutConfirm(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="signout-dialog-title"
+            aria-describedby="signout-dialog-description"
+            className={styles.modalCard}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={styles.modalIconWrap} aria-hidden="true">
+              <LogOut size={20} />
+            </div>
+            <h2 id="signout-dialog-title" className={styles.modalTitle}>
+              {copy.signOutConfirmTitle}
+            </h2>
+            <p
+              id="signout-dialog-description"
+              className={styles.modalDescription}
+            >
+              {copy.signOutConfirmDescription}
+            </p>
+            <div className={styles.modalActions}>
+              <button
+                type="button"
+                disabled={isSigningOut}
+                onClick={() => setShowSignOutConfirm(false)}
+                className={styles.modalCancelButton}
+              >
+                {copy.cancel}
+              </button>
+              <button
+                type="button"
+                disabled={isSigningOut}
+                onClick={handleSignOut}
+                className={styles.modalConfirmButton}
+              >
+                {isSigningOut ? copy.signingOut : copy.signOut}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
