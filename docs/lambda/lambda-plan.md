@@ -1,11 +1,11 @@
 # Lambda Plan
 
-**Team:** Team 5 (Spicy Chicken)<br>
+**Team:** Team `5` (Spicy Chicken)<br>
 **Project name:** Phner Theap<br>
 **Team repository URL:** [spicychicken-tech/phner-theap](https://github.com/spicychicken-tech/phner-theap)<br>
-**Lab session date:** 15 December 2026<br>
-**Members present:** PHE RITHIKA, SAN MEYHIENG, SAR VICHADA, SOENG PRAKBORMEY, SOK KIMHENG<br>
-**Report written by:** SOK KIMHENG and SOENG PRAKBORMEY
+**Lab session date:** [12/15/2026]<br>
+**Members present:** [All members]<br>
+**Report written by:** [SOK KIMHENG & SOENG PRAKBORMEY]
 
 ## 1. Our app and where Lambda fits
 
@@ -15,11 +15,11 @@ Phner Theap lets hosts design invitations in Khmer or English, share them by lin
 
 ## 2. Event inventory
 
-Tag each lab resource in AWS account `450751884989` with `Project = team5`.
+
 
 | # | When ___ happens (the event) | Event source (service and event type) | Function name | Then ___ (what the function does) | Result goes to | Now / Later |
 |---|---|---|---|---|---|---|
-| E1 | A host uploads an image (PT-028) | S3 `s3:ObjectCreated:*` under `uploads/images/` | `process-invitation-image` | Check size and type, resize the image, remove GPS data and update the asset. | S3 `processed/` and MongoDB `assets` | Now |
+| E1 | A host uploads an image (PT-028) | S3 `s3:ObjectCreated:*` under `uploads/images/` | `team5-process-invitation-image` | Check size and type, resize the image, remove GPS data and update the asset. | S3 `processed/` and MongoDB `assets` | Now |
 | E2 | An email job becomes due (`emailJobs.scheduledAt`) | Schedule, every few minutes | `send-queued-emails` | Send queued emails and retry failures. | Recipient inboxes and `emailJobs` | Later |
 | E3 | A subscription period ends | Daily schedule | `expire-subscriptions` | Mark the subscription as expired and queue a notice. | `subscriptions` and `emailJobs` | Later |
 | E4 | The payment provider confirms a payment | HTTP webhook | `verify-payment` | Verify the confirmation, mark the order paid and set the receipt number. | Order record | Later, if the chosen provider supports this workflow |
@@ -35,7 +35,7 @@ We chose E1 first because it runs independently of the host's request, needs no 
 |---|---|
 | Function name | `process-invitation-image` |
 | User story it serves | As a host, I want to add a photo to my invitation so guests can see it quickly on their phones (PT-028). |
-| Trigger | Bucket: `team5-uploads-450751884989` · Event type: `s3:ObjectCreated:*` · Prefix filter: `uploads/images/` · Suffix filter: none |
+| Trigger | Bucket: `team5-uploads-<Account ID>` · Event type: `s3:ObjectCreated:*` · Prefix filter: `uploads/images/` · Suffix filter: none |
 | What it reads from the event | For each entry in `event["Records"]`, read `s3.bucket.name`, `s3.object.key` and `s3.object.size` in bytes. Decode the key with `unquote_plus`. |
 | What it does, step by step | 1. Find the asset by `storageKey`. Skip a completed upload if its key matches `originalKey`.<br>2. Reject files over 5 MiB or files that cannot be decoded as JPEG, PNG or WebP.<br>3. Apply the camera orientation and create WebP copies without EXIF metadata. Limit the longest sides to 1,600 px and 400 px without enlarging smaller images.<br>4. Save both copies and update the asset with the display image details. |
 | What it writes, and where | Write `processed/<ownerId>/<assetId>-display.webp` and `processed/<ownerId>/<assetId>-thumb.webp` in the same bucket. In MongoDB `assets`, retain the upload key as `originalKey` and update `storageKey`, `url`, `mimeType`, `width`, `height` and `sizeBytes`. |
@@ -108,11 +108,11 @@ Lambda can process several uploads concurrently, subject to the account's concur
 
 ## Before the leader sends
 
-- [ ] Confirm the team number, account ID, resource names, tags and handler path follow the naming rules.
+- [x] Confirm the team number, account ID, resource names, tags and handler path follow the naming rules.
 - [x] Include at least four events from at least two user stories.
 - [x] Complete section 3, including the loop check.
-- [ ] Check that every picture appears in the course website's Workspace tab.
-- [ ] Have another member review the `lambda-plan` pull request and merge it into `main`.
-- [ ] Delete Lab 6 resources and delete or correctly name any prototype function and bucket.
+- [x] Check that every picture appears in the course website's Workspace tab.
+- [x] Have another member review the `lambda-plan` pull request and merge it into `main`.
+- [x] Delete Lab 6 resources and delete or correctly name any prototype function and bucket.
 
 After the merge, the team leader selects **Team → Milestones → Lambda plan → Send**. The course website records the repository's latest commit.
