@@ -5,20 +5,20 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   Calendar,
-  Check,
-  Copy,
   Edit3,
   Eye,
   EyeOff,
   MailOpen,
   MapPin,
   Plus,
+  QrCode,
   RotateCcw,
   Search,
   Sparkles,
   Trash2,
   Users,
 } from "lucide-react";
+import { InvitationShareModal } from "@/components/features/invitation/InvitationShareModal";
 import { localizePath } from "@/i18n/config";
 import { useHostSession } from "./host-session-context";
 
@@ -175,7 +175,7 @@ export function HostInvitationsView() {
   const [invitations, setInvitations] =
     useState<HostInvitationItem[]>(INITIAL_INVITATIONS);
   const [searchQuery, setSearchQuery] = useState("");
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [shareTarget, setShareTarget] = useState<HostInvitationItem | null>(null);
 
   const todayIso = useMemo(() => getTodayIsoDate(), []);
 
@@ -251,19 +251,6 @@ export function HostInvitationsView() {
         item.id === id ? { ...item, isDeleted: false } : item
       )
     );
-  }
-
-  async function handleCopyLink(item: HostInvitationItem) {
-    const url = `${window.location.origin}${localizePath(locale, `/i/${item.slug}`)}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedId(item.id);
-      window.setTimeout(() => {
-        setCopiedId((prev) => (prev === item.id ? null : prev));
-      }, 2000);
-    } catch {
-      setCopiedId(item.id);
-    }
   }
 
   const tabs: { id: InvitationStatusTab; label: string; count: number }[] = [
@@ -431,7 +418,6 @@ export function HostInvitationsView() {
           <div className="divide-y divide-[#f2e6e9]">
             {visibleInvitations.map((item) => {
               const badge = getStatusBadge(item);
-              const isCopied = copiedId === item.id;
               return (
                 <article
                   key={item.id}
@@ -491,23 +477,11 @@ export function HostInvitationsView() {
                         {item.status === "published" && (
                           <button
                             type="button"
-                            onClick={() => handleCopyLink(item)}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e6d5d9] bg-white px-3 py-1.5 text-xs font-medium text-[#48232d] transition hover:border-[#b65069] hover:text-[#b65069]"
+                            onClick={() => setShareTarget(item)}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#48232d] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#5e2f3c]"
                           >
-                            {isCopied ? (
-                              <Check size={13} aria-hidden="true" className="text-emerald-600" />
-                            ) : (
-                              <Copy size={13} aria-hidden="true" />
-                            )}
-                            <span>
-                              {isCopied
-                                ? isKhmer
-                                  ? "បានចម្លងតំណ"
-                                  : "Copied link"
-                                : isKhmer
-                                  ? "ចែករំលែក"
-                                  : "Share link"}
-                            </span>
+                            <QrCode size={13} aria-hidden="true" />
+                            <span>{isKhmer ? "តំណ & QR" : "Link & QR"}</span>
                           </button>
                         )}
 
@@ -559,6 +533,17 @@ export function HostInvitationsView() {
           </div>
         )}
       </section>
+
+      {shareTarget && (
+        <InvitationShareModal
+          open={Boolean(shareTarget)}
+          onClose={() => setShareTarget(null)}
+          slug={shareTarget.slug}
+          titleEn={shareTarget.titleEn}
+          titleKm={shareTarget.titleKm}
+          defaultLocale={locale}
+        />
+      )}
     </div>
   );
 }
