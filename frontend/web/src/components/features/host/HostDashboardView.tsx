@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   ArrowRight,
   Calendar,
@@ -9,15 +10,18 @@ import {
   MapPin,
   MessageSquareHeart,
   Plus,
+  QrCode,
   Settings,
   Sparkles,
   Users,
 } from "lucide-react";
+import { InvitationShareModal } from "@/components/features/invitation/InvitationShareModal";
 import { localizePath } from "@/i18n/config";
 import { useHostSession } from "./host-session-context";
 
 interface RecentInvitationSummary {
   id: string;
+  slug: string;
   titleEn: string;
   titleKm: string;
   categoryEn: string;
@@ -33,6 +37,7 @@ interface RecentInvitationSummary {
 const RECENT_INVITATIONS: RecentInvitationSummary[] = [
   {
     id: "inv-1",
+    slug: "sokha-dara-wedding",
     titleEn: "Sokha & Dara Wedding Ceremony",
     titleKm: "ពិធីមង្គលការ សុខា និង តារា",
     categoryEn: "Wedding",
@@ -46,6 +51,7 @@ const RECENT_INVITATIONS: RecentInvitationSummary[] = [
   },
   {
     id: "inv-2",
+    slug: "nary-birthday-25",
     titleEn: "Nary’s 25th Birthday Dinner",
     titleKm: "ពិធីខួបកំណើតគម្រប់ ២៥ ឆ្នាំ របស់ ណារី",
     categoryEn: "Birthday",
@@ -59,6 +65,7 @@ const RECENT_INVITATIONS: RecentInvitationSummary[] = [
   },
   {
     id: "inv-3",
+    slug: "sophea-house-blessing",
     titleEn: "Sophea Family House Blessing",
     titleKm: "ពិធីឡើងគេហដ្ឋានថ្មី គ្រួសារ សុភា",
     categoryEn: "House Blessing",
@@ -85,6 +92,9 @@ function formatDate(isoDate: string, locale: "en" | "km"): string {
 export function HostDashboardView() {
   const { locale, user } = useHostSession();
   const isKhmer = locale === "km";
+  const [shareTarget, setShareTarget] = useState<RecentInvitationSummary | null>(
+    null
+  );
 
   const kpis = [
     {
@@ -334,24 +344,47 @@ export function HostDashboardView() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-4 sm:justify-end">
+              <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
                 <span className="text-xs text-[#6b5359]">
                   {isKhmer
                     ? `${item.rsvpAttending} ចូលរួម · ${item.rsvpPending} រង់ចាំ`
                     : `${item.rsvpAttending} attending · ${item.rsvpPending} pending`}
                 </span>
-                <Link
-                  href={`${localizePath(locale, "/invitations")}?status=${item.status === "draft" ? "drafts" : "upcoming"}`}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#e6d5d9] bg-white px-3.5 py-1.5 text-xs font-medium text-[#48232d] transition hover:border-[#48232d]"
-                >
-                  <span>{isKhmer ? "គ្រប់គ្រង" : "Manage"}</span>
-                  <ArrowRight size={13} aria-hidden="true" />
-                </Link>
+                <div className="flex items-center gap-2">
+                  {item.status === "upcoming" && (
+                    <button
+                      type="button"
+                      onClick={() => setShareTarget(item)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#48232d] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#5e2f3c]"
+                    >
+                      <QrCode size={13} aria-hidden="true" />
+                      <span>{isKhmer ? "តំណ & QR" : "Link & QR"}</span>
+                    </button>
+                  )}
+                  <Link
+                    href={`${localizePath(locale, "/invitations")}?status=${item.status === "draft" ? "drafts" : "upcoming"}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#e6d5d9] bg-white px-3 py-1.5 text-xs font-medium text-[#48232d] transition hover:border-[#48232d]"
+                  >
+                    <span>{isKhmer ? "គ្រប់គ្រង" : "Manage"}</span>
+                    <ArrowRight size={13} aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             </div>
           ))}
         </div>
       </section>
+
+      {shareTarget && (
+        <InvitationShareModal
+          open={Boolean(shareTarget)}
+          onClose={() => setShareTarget(null)}
+          slug={shareTarget.slug}
+          titleEn={shareTarget.titleEn}
+          titleKm={shareTarget.titleKm}
+          defaultLocale={locale}
+        />
+      )}
     </div>
   );
 }
