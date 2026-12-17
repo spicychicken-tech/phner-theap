@@ -41,6 +41,17 @@ Example request for the development templates
 
 Optional event fields are `endTime`, `address` and `province`. Times use a 24-hour clock. End time must be later on the same day.
 
+## Regression check for PT-014 sharing and PT-021 drafts
+
+Use a test host and the development or test API. Repeat in English and Khmer.
+
+1. On Dashboard, open **Link & QR** for the sample wedding. Check the QR preview and the localized guest link, then close the modal.
+2. Choose **Create Invitation**, select a template, complete the event details and save a draft. Reload **My Invitations** and confirm the saved row shows the time and address without sharing or publishing controls.
+3. In **All**, open **Link & QR** on the published wedding sample. Follow the link and confirm it opens the same wedding in the selected language.
+4. Return to **My Invitations**. Unpublish the sample and check that sharing disappears. Publish it again and check that sharing returns. Confirm the private draft stays unchanged.
+
+On 2026-12-17, these checks passed in Chrome at 1400 px in English and 390 px in Khmer with the built web app, NestJS auth, invitations and orders modules, and an isolated MongoDB database. The test verified the QR preview and followed the dialog link. Both builds, both type checks, all 28 web tests, all 29 backend unit tests and the invitation HTTP tests passed.
+
 ## Verification · 2026-12-16
 
 - Backend service and HTTP tests passed with 20 cases. Run `npm test -- --runInBand invitations` and `npm run test:e2e -- --runInBand invitations` in `backend`. The HTTP tests use an isolated local MongoDB database on port 27017 and verify that review does not insert an invitation, saving does, and a different host cannot see it.
