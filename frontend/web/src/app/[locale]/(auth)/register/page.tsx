@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { safeReturnPath } from "@/i18n/config";
 import { AlertCircle, Lock, Mail, User } from "lucide-react";
 import { AuthCard } from "@/components/features/auth/AuthCard";
 import { AuthField } from "@/components/features/auth/AuthField";
@@ -22,8 +23,19 @@ interface RegisterErrors {
 }
 
 export default function RegisterPage() {
+  return (
+    <Suspense fallback={null}>
+      <RegisterForm />
+    </Suspense>
+  );
+}
+
+function RegisterForm() {
   const router = useRouter();
-  const [locale, setLocale] = useState<"en" | "km">("en");
+  const params = useParams<{ locale: "en" | "km" }>();
+  const [locale, setLocale] = useState(params.locale);
+  const nextPath = useSearchParams().get("next") || "";
+  const destination = safeReturnPath(nextPath, locale);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -94,7 +106,7 @@ export default function RegisterPage() {
         password,
         language: locale,
       });
-      router.push(`/${locale}`);
+      router.replace(destination);
       router.refresh();
     } catch (err) {
       setServerError(
@@ -122,7 +134,7 @@ export default function RegisterPage() {
         <>
           {isKhmer ? "មានគណនីរួចហើយមែនទេ? " : "Already have an account? "}
           <Link
-            href={`/${locale}/login`}
+            href={`/${locale}/login${nextPath ? "?next=" + encodeURIComponent(destination) : ""}`}
             className="font-semibold text-[#4a2029] hover:underline"
           >
             {isKhmer ? "ចូលគណនី" : "Sign in"}

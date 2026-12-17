@@ -1,17 +1,17 @@
-# Graph Report - phner-theap  (2026-12-13)
+# Graph Report - phner-theap  (2026-12-16)
 
 ## Corpus Check
-- 147 files · ~48,037 words
+- 209 files · ~180,177 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 9 file(s) not represented in the graph (top: (none) 6, .example 3)
+- Unclassified: 13 file(s) not represented in the graph (top: (none) 6, .example 3, .ico 2)
 
 ## Summary
-- 1228 nodes · 2611 edges · 64 communities (46 shown, 18 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 63 edges (avg confidence: 0.85)
+- 1631 nodes · 3811 edges · 84 communities (60 shown, 24 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 88 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fc6c11b4`
+- Built from commit: `9103a89e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,22 +24,22 @@
 - Web Package Dependencies
 - NestJS REST API
 - Backend TypeScript Configuration
-- categories.service.ts
+- @nestjs/common
 - Admin TypeScript Configuration
 - Web TypeScript Configuration
 - Host and Guest ERD
 - create-category.dto.ts
 - Backend Package Scripts
 - FontsService
-- ref_next
+- localizePath
 - Backend Jest Configuration
 - admin/src/lib/api-client.ts
-- web/src/lib/auth.ts
+- categories.service.ts
 - Nest CLI Configuration
 - Frontend ESLint Configuration
-- AuthController
-- app.module.ts
-- main.ts
+- web/src/lib/auth.ts
+- AdminOverview.tsx
+- orders.controller.ts
 - Planned Invitations Module
 - dependencies
 - PT-002 Project structure: main site, admin site, shared database code (planned)
@@ -47,49 +47,68 @@
 - mongodb
 - M03 Templates (MVP requirement)
 - layout/index.ts
-- class-validator
+- QueryFontDto
 - backend/eslint.config.mjs
 - Roles
-- AdminOverview.tsx
+- admin-overview.ts
 - UpdateFontAssignmentsDto
 - CreateCategoryDto
 - QueryCategoriesDto
-- font-admin.guard.ts
+- auth.controller.ts
 - Font management API
 - fonts.service.ts
 - M11 Cart, payment and plans (MVP requirement)
-- auth.service.ts
+- InvitationEventForm.tsx
+- AuthController
+- CategoryFormModal.tsx
 - AuthService
-- UpdateCategoryDto
-- categories.controller.ts
 - backend/package.json
 - TokenService
-- @nestjs/common
-- admin-overview.ts
+- users.controller.ts
+- VerifyResetCodeDto
 - admin/src/lib/auth.ts
 - src/index.ts
+- PT-038 · Host cart and manual QR payment
+- DatabaseModule
+- app.module.ts
+- CategoriesService
+- UpdateCategoryDto
 - RegisterDto
-- register.dto.ts
-- fonts.e2e-spec.ts
-- CategoryFormModal.tsx
 - ResetPasswordDto
-- BilingualTextDto
-- ForgotPasswordDto
-- prettier@^3.4.2
-- ts-node@^10.9.2
-- ts-loader@^9.5.2
+- HostCreateInvitationView.tsx
+- AuthenticatedUser
+- eslint-config-prettier@^10.0.1
+- lambda_function.py
+- InvitationsController
+- tsconfig-paths@^4.2.0
+- HostPurchases.tsx
+- LoginDto
+- HostProfileController
+- HostInvitationsView.tsx
+- ReorderCategoriesDto
+- config.ts
+- HostFavoritesView.tsx
+- AdminCategoriesController
+- UpdateHostProfileDto
+- seed-admin.ts
+- UpdateCategoryStatusDto
+- TypographyService
+- fonts.service.ts
+- ConfirmTransfer
+- messages/index.ts
+- HealthController
 
 ## God Nodes (most connected - your core abstractions)
-1. `@nestjs/common` - 33 edges
-2. `NestJS REST API` - 27 edges
-3. `class-validator` - 23 edges
-4. `compilerOptions` - 22 edges
-5. `Roles()` - 21 edges
-6. `MVP Scope (draft)` - 21 edges
-7. `CategoriesService` - 20 edges
-8. `CreateCategoryDto` - 20 edges
-9. `@nestjs/mongoose` - 20 edges
-10. `UpdateCategoryDto` - 19 edges
+1. `@nestjs/common` - 49 edges
+2. `localizePath()` - 45 edges
+3. `@nestjs/mongoose` - 30 edges
+4. `AuthenticatedUser` - 29 edges
+5. `Roles()` - 29 edges
+6. `class-validator` - 28 edges
+7. `NestJS REST API` - 27 edges
+8. `getMessages()` - 26 edges
+9. `@nestjs/swagger` - 25 edges
+10. `mongoose` - 25 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Shared Frontend Package` --conceptually_related_to--> `BilingualTextDto`  [INFERRED]
@@ -110,19 +129,19 @@
 - **Per-event guest RSVP** — docs_database_host_guest_invitations, docs_database_host_guest_invitation_events, docs_database_host_guest_guests, docs_database_host_guest_rsvp_responses [EXTRACTED 1.00]
 - **Two Next.js clients use one NestJS API and shared MongoDB database** — docs_project_structure_main_frontend, docs_project_structure_admin_frontend, docs_project_structure_nest_backend, docs_project_structure_shared_mongodb [EXTRACTED 1.00]
 
-## Communities (64 total, 18 thin omitted)
+## Communities (84 total, 24 thin omitted)
 
 ### Community 0 - "MVP Scope (draft)"
 Cohesion: 0.11
 Nodes (12): AI Engineering Instructions, M06 Map and location (MVP requirement), M09 Gift QR (MVP requirement), MVP Scope (draft), Team Charter, Feature Freeze on 19 January 2027, Final Delivery on 22 January 2027, GIC ITC Course Progress Tracker (+4 more)
 
 ### Community 1 - "google-fonts.service.ts"
-Cohesion: 0.22
-Nodes (8): FontSort, CatalogEntry, FontCacheService, GoogleFontsService, isGoogleFont(), font, GoogleFont, GoogleFontsResponse
+Cohesion: 0.20
+Nodes (9): FONT_SORTS, FontSort, CatalogEntry, FontCacheService, GoogleFontsService, isGoogleFont(), font, GoogleFont (+1 more)
 
 ### Community 2 - "devDependencies"
-Cohesion: 0.10
-Nodes (21): devDependencies, eslint@^9.18.0, eslint-config-prettier@^10.0.1, jest@^30.0.0, @nestjs/schematics@^11.0.0, source-map-support@^0.5.21, tsconfig-paths@^4.2.0, @types/jest@^30.0.0 (+13 more)
+Cohesion: 0.09
+Nodes (23): devDependencies, @eslint/eslintrc@^3.2.0, jest@^30.0.0, @nestjs/cli@^11.0.0, @nestjs/schematics@^11.0.0, @nestjs/testing@^11.0.1, supertest@^7.0.0, ts-jest@^29.2.5 (+15 more)
 
 ### Community 3 - "M14 Admin pages (MVP requirement)"
 Cohesion: 0.24
@@ -144,9 +163,9 @@ Nodes (18): Admin Next.js Frontend, Plum and Champagne UI System, Planned Full-S
 Cohesion: 0.08
 Nodes (24): exclude, extends, compilerOptions, allowSyntheticDefaultImports, baseUrl, declaration, emitDecoratorMetadata, esModuleInterop (+16 more)
 
-### Community 8 - "categories.service.ts"
-Cohesion: 0.05
-Nodes (27): BilingualDescriptionField, BilingualDescriptionFieldSchema, BilingualTextField, BilingualTextFieldSchema, Category, CategoryDocument, CategorySchema, NotificationPrefsField (+19 more)
+### Community 8 - "@nestjs/common"
+Cohesion: 0.10
+Nodes (17): InvitationDraftsService, Invitation, InvitationEvent, InvitationSchema, InvitationsModule, InvitationsService, samples, input (+9 more)
 
 ### Community 9 - "Admin TypeScript Configuration"
 Cohesion: 0.11
@@ -161,20 +180,20 @@ Cohesion: 0.17
 Nodes (17): Host and Guest Database Design, Host and Guest Database Design Spreadsheet, PostgreSQL Design Notation, ceremony_types, email_logs, Host and Guest ERD, guest_groups, guest_messages (+9 more)
 
 ### Community 12 - "create-category.dto.ts"
-Cohesion: 0.23
-Nodes (9): HAS_ENGLISH_LETTER_REGEX, HAS_KHMER_CHAR_REGEX, KHMER_SCRIPT_REGEX, NO_ENGLISH_LETTER_REGEX, NO_KHMER_SCRIPT_REGEX, CategoryStatusFilter, class-transformer, class-validator (+1 more)
+Cohesion: 0.19
+Nodes (7): BilingualTextDto, HAS_ENGLISH_LETTER_REGEX, HAS_KHMER_CHAR_REGEX, KHMER_SCRIPT_REGEX, NO_ENGLISH_LETTER_REGEX, NO_KHMER_SCRIPT_REGEX, class-transformer
 
 ### Community 13 - "Backend Package Scripts"
 Cohesion: 0.12
 Nodes (17): scripts, build, dev, format, lint, seed, seed:admin, start (+9 more)
 
 ### Community 14 - "FontsService"
-Cohesion: 0.13
-Nodes (8): catalogSummary(), FontsService, fontWeights(), installedView(), validateId(), validateSelection(), variantWeight(), TypographyService
+Cohesion: 0.19
+Nodes (7): catalogSummary(), FontsService, fontWeights(), installedView(), validateId(), validateSelection(), variantWeight()
 
-### Community 15 - "ref_next"
-Cohesion: 0.08
-Nodes (32): nextConfig, metadata, nextConfig, Translate a page, Web localization, GlobalNotFound(), metadata, generateMetadata() (+24 more)
+### Community 15 - "localizePath"
+Cohesion: 0.11
+Nodes (27): HostHeader(), HostLayout(), HostSessionLayout(), handleSignedOut(), HomePage(), CreateInvitationLink(), HostSessionContext, HostSessionContextValue (+19 more)
 
 ### Community 16 - "Backend Jest Configuration"
 Cohesion: 0.22
@@ -184,29 +203,33 @@ Nodes (9): jest, collectCoverageFrom, coverageDirectory, moduleFileExtensions, r
 Cohesion: 0.12
 Nodes (28): AdminCategoriesPage(), metadata, CategoriesDirectory(), handleConfirmDelete(), handleMoveOrder(), handleSaveCategory(), handleToggleStatus(), persistReorderedList() (+20 more)
 
-### Community 18 - "web/src/lib/auth.ts"
-Cohesion: 0.07
-Nodes (48): ForgotPasswordPage(), handleSubmit(), BiMsg, LoginErrors, LoginForm(), handleSubmit(), validate(), LoginPage() (+40 more)
+### Community 18 - "categories.service.ts"
+Cohesion: 0.18
+Nodes (11): BilingualDescriptionField, BilingualTextField, Category, CategoryDocument, CategorySchema, DEFAULT_CATEGORIES, SeedCategoryInput, CategoriesModule (+3 more)
 
 ### Community 19 - "Nest CLI Configuration"
 Cohesion: 0.33
 Nodes (5): collection, compilerOptions, deleteOutDir, $schema, sourceRoot
 
-### Community 22 - "app.module.ts"
-Cohesion: 0.07
-Nodes (11): AppModule, AppEnvConfig, readString(), validateEnv(), DEFAULT_GOOGLE_FONTS_URL, DatabaseModule, AuthModule, CategoriesModule (+3 more)
+### Community 21 - "web/src/lib/auth.ts"
+Cohesion: 0.06
+Nodes (63): ForgotPasswordPage(), handleSubmit(), BiMsg, LoginErrors, LoginForm(), handleSubmit(), validate(), LoginPage() (+55 more)
 
-### Community 23 - "main.ts"
-Cohesion: 0.31
-Nodes (3): AllExceptionsFilter, LoggingInterceptor, bootstrap()
+### Community 22 - "AdminOverview.tsx"
+Cohesion: 0.17
+Nodes (15): AdminOverviewPage(), AdminOverview(), AdminOverviewProps, formatChange(), formatDate(), formatMetricValue(), InvitationChart(), MetricCard() (+7 more)
+
+### Community 23 - "orders.controller.ts"
+Cohesion: 0.16
+Nodes (4): InvitationOriginGuard, OrderOriginGuard, Order, OrderSchema
 
 ### Community 24 - "Planned Invitations Module"
 Cohesion: 0.22
 Nodes (20): M04 Editor and invitation (MVP requirement), M05 Languages and events (MVP requirement), M12 Download and print (MVP requirement), Planned Exports Module, Planned Invitations Module, PT-021 Host: Create invitation (planned), PT-022 Guest: Invitation page (planned), PT-024 Admin: Khmer content (planned) (+12 more)
 
 ### Community 25 - "dependencies"
-Cohesion: 0.11
-Nodes (19): dependencies, class-transformer@^0.5.1, class-validator@^0.14.1, helmet@^8.1.0, mongoose@^8.15.0, @nestjs/common@^11.0.1, @nestjs/config@^4.0.2, @nestjs/core@^11.0.1 (+11 more)
+Cohesion: 0.10
+Nodes (20): dependencies, class-transformer@^0.5.1, class-validator@^0.14.1, helmet@^8.1.0, mongoose@^8.15.0, @nestjs/common@^11.0.1, @nestjs/config@^4.0.2, @nestjs/core@^11.0.1 (+12 more)
 
 ### Community 26 - "PT-002 Project structure: main site, admin site, shared database code (planned)"
 Cohesion: 0.23
@@ -225,24 +248,24 @@ Cohesion: 0.39
 Nodes (10): M03 Templates (MVP requirement), Planned Templates Module, PT-019 Admin: Templates (planned), PT-030 Admin: Templates management (planned), PT-052 Admin: New templates (graduation, Khmer New Year, memorial, anniversary) (planned), PT-053 Admin: New templates (birthday, house blessing, baby celebration, corporate event) (planned), PT-054 Admin: New templates (modern minimalist) (planned), PT-055 Admin: New templates (wedding, engagement, monk ordination, merit-making, general) (planned) (+2 more)
 
 ### Community 30 - "layout/index.ts"
-Cohesion: 0.18
+Cohesion: 0.19
 Nodes (18): AdminLocale, AdminLocaleContext, AdminLocaleContextValue, AdminLocaleProvider(), useAdminLocale(), ADMIN_NAV_ITEMS, AdminNavItem, resolveAdminHeaderTitle() (+10 more)
-
-### Community 31 - "class-validator"
-Cohesion: 0.07
-Nodes (7): BrowseFontsDto, FONT_SORTS, CreateFontDto, FontSelectionDto, QueryFontDto, UpdateFontDto, UpdateFontStatusDto
 
 ### Community 32 - "backend/eslint.config.mjs"
 Cohesion: 0.22
 Nodes (8): @eslint/js@^9.18.0, eslint-plugin-prettier@^5.2.2, globals@^17.0.0, typescript-eslint@^8.20.0, @eslint/js, eslint-plugin-prettier, globals, typescript-eslint
 
-### Community 34 - "AdminOverview.tsx"
-Cohesion: 0.13
-Nodes (16): AdminOverviewPage(), AdminOverview(), AdminOverviewProps, formatChange(), formatDate(), formatMetricValue(), InvitationChart(), MetricCard() (+8 more)
+### Community 34 - "admin-overview.ts"
+Cohesion: 0.34
+Nodes (14): AdminOverviewValidationError, asArray(), asCount(), asCountChange(), asFiniteChange(), asFiniteNumber(), asRecord(), asString() (+6 more)
 
-### Community 38 - "font-admin.guard.ts"
-Cohesion: 0.27
-Nodes (5): ROLES_KEY, UserRole, FontAdminGuard, verifyToken(), @nestjs/core
+### Community 37 - "QueryCategoriesDto"
+Cohesion: 0.12
+Nodes (4): PaginationQueryDto, escapeRegex(), CategoryStatusFilter, QueryCategoriesDto
+
+### Community 38 - "auth.controller.ts"
+Cohesion: 0.16
+Nodes (9): PHONE_MESSAGE, PHONE_REGEX, STRONG_PASSWORD_MESSAGE, STRONG_PASSWORD_REGEX, UpdateFontStatusDto, trimText(), class-validator, @nestjs/swagger (+1 more)
 
 ### Community 39 - "Font management API"
 Cohesion: 0.33
@@ -250,31 +273,35 @@ Nodes (5): Configuration, Examples, Font management API, Routes, Run and verify
 
 ### Community 40 - "fonts.service.ts"
 Cohesion: 0.14
-Nodes (13): FontAssignmentDto, FONT_ROLES, FontAssignment, FontAssignmentSchema, FontRole, Font, FontDocument, FontSchema (+5 more)
+Nodes (11): FontAssignmentDto, FONT_ROLES, FontAssignment, FontAssignmentSchema, FontRole, Font, FontDocument, FontSchema (+3 more)
 
 ### Community 41 - "M11 Cart, payment and plans (MVP requirement)"
 Cohesion: 0.24
 Nodes (10): M11 Cart, payment and plans (MVP requirement), Planned Dashboard Module, Planned Orders Module, Planned Plans Module, PT-038 Host: Cart and payment (planned), PT-044 Admin: Orders and payments (planned), PT-047 Admin: Plans (free, subscription, one-time) (planned), PT-048 Host: Dashboard (real data) (planned) (+2 more)
 
-### Community 42 - "auth.service.ts"
-Cohesion: 0.09
-Nodes (6): AuthSessionResult, ForgotPasswordResult, LoginDto, VerifyResetCodeDto, MailService, @nestjs/config
+### Community 42 - "InvitationEventForm.tsx"
+Cohesion: 0.11
+Nodes (21): HostDashboardPage(), HostDashboardView(), RECENT_INVITATIONS, RecentInvitationSummary, EventField, eventFields, EventFields(), InvitationEventForm() (+13 more)
+
+### Community 44 - "CategoryFormModal.tsx"
+Cohesion: 0.32
+Nodes (11): CategoryFormModal(), handleNameEnChange(), handleSubmit(), CategoryFormModalProps, FieldErrors, inputClassName(), toSlug(), validateEnglishText() (+3 more)
+
+### Community 45 - "AuthService"
+Cohesion: 0.16
+Nodes (3): AuthService, ChangePasswordDto, scryptAsync
 
 ### Community 46 - "backend/package.json"
-Cohesion: 0.12
-Nodes (16): author, description, @eslint/eslintrc@^3.2.0, @nestjs/cli@^11.0.0, ts-jest@^29.2.5, @types/express@^5.0.0, @types/node@^24.0.0, @types/node (+8 more)
+Cohesion: 0.11
+Nodes (18): author, description, eslint@^9.18.0, prettier@^3.4.2, source-map-support@^0.5.21, @types/express@^5.0.0, @types/nodemailer@^8.0.2, @types/supertest@^7.0.0 (+10 more)
 
 ### Community 47 - "TokenService"
-Cohesion: 0.15
-Nodes (7): UserDocument, UserRole, AUTH_COOKIE_NAME, base64UrlDecode(), base64UrlEncode(), JwtPayload, TokenService
+Cohesion: 0.10
+Nodes (21): BilingualDescriptionFieldSchema, BilingualTextFieldSchema, NotificationPrefsField, NotificationPrefsFieldSchema, PasswordResetField, PasswordResetFieldSchema, User, UserDocument (+13 more)
 
-### Community 48 - "@nestjs/common"
-Cohesion: 0.20
-Nodes (7): CurrentUser, AuthenticatedUser, JwtAuthGuard, RolesGuard, UserLanguage, UserStatus, @nestjs/common
-
-### Community 49 - "admin-overview.ts"
-Cohesion: 0.34
-Nodes (14): AdminOverviewValidationError, asArray(), asCount(), asCountChange(), asFiniteChange(), asFiniteNumber(), asRecord(), asString() (+6 more)
+### Community 48 - "users.controller.ts"
+Cohesion: 0.18
+Nodes (8): ROLES_KEY, UserRole, JwtAuthGuard, RolesGuard, FontAdminGuard, verifyToken(), @nestjs/core, @nestjs/testing
 
 ### Community 50 - "admin/src/lib/auth.ts"
 Cohesion: 0.25
@@ -284,37 +311,85 @@ Nodes (11): AdminLoginForm(), handleSubmit(), AdminLoginPage(), BiMsg, AdminPane
 Cohesion: 0.43
 Nodes (5): ApiHealthResponse, BilingualText, BRAND_PALETTE, TEMPLATE_PALETTES, TemplatePalette
 
-### Community 53 - "register.dto.ts"
-Cohesion: 0.18
-Nodes (5): ChangePasswordDto, PHONE_MESSAGE, PHONE_REGEX, STRONG_PASSWORD_MESSAGE, STRONG_PASSWORD_REGEX
+### Community 52 - "PT-038 · Host cart and manual QR payment"
+Cohesion: 0.33
+Nodes (5): PT-038 · Host cart and manual QR payment, Reconciliation, REST API, Setup, Verification
 
-### Community 54 - "fonts.e2e-spec.ts"
-Cohesion: 0.17
-Nodes (8): @nestjs/throttler@^6.4.0, @nestjs/testing@^11.0.1, supertest@^7.0.0, khmer, roboto, @nestjs/testing, @nestjs/throttler, supertest
+### Community 54 - "app.module.ts"
+Cohesion: 0.09
+Nodes (12): AppModule, AllExceptionsFilter, LoggingInterceptor, AppEnvConfig, readString(), validateEnv(), DEFAULT_GOOGLE_FONTS_URL, bootstrap() (+4 more)
 
-### Community 55 - "CategoryFormModal.tsx"
+### Community 59 - "HostCreateInvitationView.tsx"
+Cohesion: 0.16
+Nodes (22): CreateInvitationPage(), CreateFromTemplatePage(), Props, SelectedTemplate(), HostCreateInvitationView(), cancel(), goTo(), processInvitation() (+14 more)
+
+### Community 60 - "AuthenticatedUser"
+Cohesion: 0.10
+Nodes (6): CurrentUser, AuthenticatedUser, OrdersController, duplicate(), OrdersService, view()
+
+### Community 64 - "lambda_function.py"
+Cohesion: 0.09
+Nodes (17): 1. Our app and where Lambda fits, 2. Event inventory, 3. The first function we will build, 4. Event flow, 5. Test plan, 7. Who did what, 8. Questions, Assumptions and open questions (+9 more)
+
+### Community 65 - "InvitationsController"
+Cohesion: 0.07
+Nodes (7): CreateInvitationDto, InvitationEventDto, InvitationsController, Host API, PT-021 · Host invitation form, Routes and integration, Verification · 2026-12-16
+
+### Community 68 - "HostPurchases.tsx"
+Cohesion: 0.10
+Nodes (53): CheckoutPage(), ReceiptPage(), InvitationsPage(), OrdersPage(), generateMetadata(), RootLayout(), generateMetadata(), instant (+45 more)
+
+### Community 70 - "HostProfileController"
+Cohesion: 0.15
+Nodes (3): HostProfileController, UsersModule, UsersService
+
+### Community 71 - "HostInvitationsView.tsx"
+Cohesion: 0.16
+Nodes (16): useHostSession(), draftRow(), getTodayIsoDate(), HostInvitationItem, HostInvitationsView(), INITIAL_INVITATIONS, InvitationList(), getStatusBadge() (+8 more)
+
+### Community 73 - "config.ts"
+Cohesion: 0.15
+Nodes (11): nextConfig, metadata, nextConfig, GlobalNotFound(), metadata, LocalizedNotFound(), InvitationNotFound(), defaultLocale (+3 more)
+
+### Community 74 - "HostFavoritesView.tsx"
 Cohesion: 0.32
-Nodes (11): CategoryFormModal(), handleNameEnChange(), handleSubmit(), CategoryFormModalProps, FieldErrors, inputClassName(), toSlug(), validateEnglishText() (+3 more)
+Nodes (5): HostFavoritesPage(), FavoriteCategory, FavoriteTemplateItem, HostFavoritesView(), INITIAL_FAVORITES
+
+### Community 77 - "seed-admin.ts"
+Cohesion: 0.27
+Nodes (5): ensureSrvDnsServers(), hashPassword(), loadRootEnv(), main(), scryptAsync
+
+### Community 80 - "fonts.service.ts"
+Cohesion: 0.10
+Nodes (3): CreateFontDto, FontSelectionDto, UpdateFontDto
+
+### Community 81 - "ConfirmTransfer"
+Cohesion: 0.22
+Nodes (3): AddItem, ConfirmTransfer, OrderId
+
+### Community 86 - "messages/index.ts"
+Cohesion: 0.36
+Nodes (5): Translate a page, Web localization, en, messages, km
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `Feature Freeze on 19 January 2027`, `Final Delivery on 22 January 2027`, `GIC ITC Course Progress Tracker`, `Asset License Traceability`, `Local Three-Service Development` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 418 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 542 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `NestJS REST API` connect `NestJS REST API` to `M14 Admin pages (MVP requirement)`, `M11 Cart, payment and plans (MVP requirement)`, `app.module.ts`, `main.ts`, `Planned Invitations Module`, `PT-036 Guest: Open invitation by link or QR (real data) (planned)`, `M03 Templates (MVP requirement)`?**
-  _High betweenness centrality (0.217) - this node is a cross-community bridge._
+- **Why does `NestJS REST API` connect `NestJS REST API` to `M14 Admin pages (MVP requirement)`, `M11 Cart, payment and plans (MVP requirement)`, `app.module.ts`, `Planned Invitations Module`, `PT-036 Guest: Open invitation by link or QR (real data) (planned)`, `M03 Templates (MVP requirement)`?**
+  _High betweenness centrality (0.151) - this node is a cross-community bridge._
 - **What connects `Feature Freeze on 19 January 2027`, `Final Delivery on 22 January 2027`, `GIC ITC Course Progress Tracker` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `MVP Scope (draft)` be split into smaller, more focused modules?**
   _Cohesion score 0.1067193675889328 - nodes in this community are weakly interconnected._
-- **Why does `Admin Next.js Frontend` connect `NestJS REST API` to `admin/src/lib/api-client.ts`?**
-  _High betweenness centrality (0.123) - this node is a cross-community bridge._
+- **Why does `@nestjs/common` connect `@nestjs/common` to `google-fonts.service.ts`, `auth.controller.ts`, `HostProfileController`, `fonts.service.ts`, `backend/package.json`, `TokenService`, `users.controller.ts`, `fonts.service.ts`, `categories.service.ts`, `app.module.ts`, `orders.controller.ts`, `dependencies`?**
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **Should `devDependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._
-- **Why does `@nestjs/common` connect `@nestjs/common` to `google-fonts.service.ts`, `font-admin.guard.ts`, `categories.service.ts`, `fonts.service.ts`, `auth.service.ts`, `categories.controller.ts`, `backend/package.json`, `TokenService`, `app.module.ts`, `main.ts`, `fonts.e2e-spec.ts`, `dependencies`, `class-validator`?**
-  _High betweenness centrality (0.115) - this node is a cross-community bridge._
+  _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
+- **Why does `Roles()` connect `Roles` to `InvitationsController`, `.adminCheck`, `auth.controller.ts`, `HostProfileController`, `@nestjs/common`, `NestJS REST API`, `AdminCategoriesController`, `users.controller.ts`, `orders.controller.ts`, `AuthenticatedUser`?**
+  _High betweenness centrality (0.093) - this node is a cross-community bridge._
 - **Should `Admin Package Dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.07207207207207207 - nodes in this community are weakly interconnected._

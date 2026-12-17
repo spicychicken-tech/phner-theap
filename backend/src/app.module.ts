@@ -8,6 +8,7 @@ import { AuthModule } from "./modules/auth/auth.module";
 import { CategoriesModule } from "./modules/categories/categories.module";
 import { OrdersModule } from "./modules/orders/orders.module";
 import { HealthModule } from "./modules/health/health.module";
+import { InvitationsModule } from "./modules/invitations/invitations.module";
 import { FontsModule } from "./modules/fonts/fonts.module";
 import { UsersModule } from "./modules/users/users.module";
 import googleFontsConfig from "./config/google-fonts.config";
@@ -34,6 +35,7 @@ import googleFontsConfig from "./config/google-fonts.config";
     DatabaseModule,
     AuthModule,
     HealthModule,
+    InvitationsModule,
     FontsModule,
     CategoriesModule,
     OrdersModule,

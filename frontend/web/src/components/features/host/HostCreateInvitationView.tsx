@@ -1,0 +1,272 @@
+"use client";
+
+import { ArrowLeft, ArrowRight, ChevronLeft, Pencil, Save } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { localizePath } from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
+import { ApiError } from "@/lib/api-client";
+import { readInvitation, type FormErrors, type InvitationDetails } from "@/lib/invitation-form";
+import {
+  checkInvitation,
+  createInvitationDraft,
+  getCreationOptions,
+  type TemplateChoice,
+} from "@/lib/invitations";
+import { useHostSession } from "./host-session-context";
+import { InvitationEventForm, InvitationReview } from "./InvitationEventForm";
+import { InvitationStepper } from "./InvitationStepper";
+import { InvitationTemplateSelector, SelectedTemplate } from "./InvitationTemplateSelector";
+
+type Stage =
+  { step: "template" | "details"; review?: never } | { step: "review"; review: InvitationDetails };
+
+const button =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:opacity-60 sm:px-5";
+const secondary = button + " border border-[#e6d5d9] bg-white hover:bg-[#fff7f6]";
+const primary = button + " bg-[#48232d] text-white hover:bg-[#663544]";
+
+export function HostCreateInvitationView({
+  initialTemplateId = "",
+}: {
+  initialTemplateId?: string;
+}) {
+  const { locale, user } = useHostSession();
+  const router = useRouter();
+  const { invitation: copy, header } = getMessages(locale);
+  const invitationsPath = localizePath(locale, "/invitations");
+  const [options, setOptions] = useState<TemplateChoice[] | null>(null);
+  const [templateId, setTemplateId] = useState(initialTemplateId);
+  const [{ step, review }, setStage] = useState<Stage>({ step: "template" });
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [failure, setFailure] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const selected = options?.find((item) => item.id === templateId);
+
+  useEffect(() => {
+    if (user.role !== "host") return;
+    const controller = new AbortController();
+    getCreationOptions(controller.signal)
+      .then(setOptions)
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setFailure(copy.loadFailed);
+        }
+      });
+    return () => controller.abort();
+  }, [copy.loadFailed, user.role]);
+
+  function goTo(next: Stage) {
+    setFailure("");
+    setErrors({});
+    setStage(next);
+    heading.current?.focus();
+  }
+
+  function resetForm() {
+    formRef.current?.reset();
+    setTemplateId(initialTemplateId);
+    setDirty(false);
+    goTo({ step: "template" });
+  }
+
+  function cancel() {
+    if (dirty && !window.confirm(copy.discard)) return;
+    resetForm();
+    router.push(invitationsPath);
+  }
+
+  async function processInvitation(action: "validate" | "save", details: InvitationDetails) {
+    if (busy) return;
+    setBusy(true);
+    setFailure("");
+    try {
+      if (action === "validate") {
+        const review = await checkInvitation(details);
+        goTo({ step: "review", review });
+      } else {
+        const id = await createInvitationDraft(details);
+        resetForm();
+        router.replace(`${invitationsPath}?status=drafts&created=${id}`);
+      }
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : undefined;
+      if (status === 401 || status === 403) {
+        setFailure(copy.signInAgain);
+      } else if (action === "save") {
+        setFailure(copy.saveFailed);
+      } else {
+        setFailure(status === 400 ? copy.invalidDetails : copy.checkFailed);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || step === "review") return;
+    const form = event.currentTarget;
+    if (!selected) {
+      setErrors({ templateId: "required" });
+      form.querySelector<HTMLInputElement>('input[name="templateId"]')?.focus();
+      return;
+    }
+    if (step === "template") {
+      goTo({ step: "details" });
+      return;
+    }
+
+    const result = readInvitation(new FormData(form));
+    setErrors(result.errors);
+    setFailure("");
+    if (Object.keys(result.errors).length) {
+      requestAnimationFrame(() =>
+        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+      );
+      return;
+    }
+    void processInvitation("validate", result.data);
+  }
+
+  const templateError =
+    templateId && !selected ? copy.unavailable : errors.templateId && copy.requiredTemplate;
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-5 text-[#48232d]">
+      <div>
+        <button
+          type="button"
+          onClick={cancel}
+          disabled={busy}
+          className="mb-3 inline-flex items-center gap-1 text-sm text-[#775e65] hover:underline"
+        >
+          <ChevronLeft size={16} aria-hidden />
+          {header.myInvitations}
+        </button>
+        <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none">
+          {step === "review" ? copy.reviewHeading : copy.create}
+        </h1>
+      </div>
+
+      {user.role !== "host" ? (
+        <p role="alert">{copy.hostOnly}</p>
+      ) : !options ? (
+        failure ? (
+          <div role="alert" className="space-y-3">
+            <p>{failure}</p>
+            <button className={secondary} onClick={() => window.location.reload()}>
+              {copy.retry}
+            </button>
+          </div>
+        ) : (
+          <p role="status">{copy.loading}</p>
+        )
+      ) : !options.length ? (
+        <p role="status">{copy.empty}</p>
+      ) : (
+        <form
+          ref={formRef}
+          noValidate
+          onSubmit={submit}
+          onChange={(event) => {
+            const target = event.target;
+            if (!(target instanceof HTMLInputElement)) return;
+            setDirty(true);
+            setFailure("");
+            setErrors((previous) => ({
+              ...previous,
+              [target.name]: undefined,
+              ...(target.name === "startTime" && { endTime: undefined }),
+            }));
+          }}
+        >
+          <fieldset disabled={busy} className="min-w-0 space-y-5">
+            <InvitationStepper current={step} locale={locale} onBack={(step) => goTo({ step })} />
+            <div className="flex min-w-0 flex-col gap-5 rounded-2xl border border-[#efe2e5] bg-white p-5 sm:px-7 sm:py-6">
+              {/* Keep inputs mounted so going back never discards unsaved values. */}
+              <div hidden={step !== "template"}>
+                <InvitationTemplateSelector
+                  locale={locale}
+                  selected={selected}
+                  options={options}
+                  onSelect={setTemplateId}
+                  error={templateError}
+                />
+              </div>
+              {step !== "template" && selected && (
+                <SelectedTemplate
+                  locale={locale}
+                  selected={selected}
+                  onChange={() => goTo({ step: "template" })}
+                />
+              )}
+              <div hidden={step !== "details"} className="space-y-5">
+                <InvitationEventForm locale={locale} errors={errors} />
+              </div>
+              {review && <InvitationReview locale={locale} details={review} />}
+            </div>
+            {failure && (
+              <p role="alert" className="text-sm text-red-700">
+                {failure}
+              </p>
+            )}
+            <div
+              className={
+                review
+                  ? "grid grid-cols-2 items-stretch gap-2 sm:flex sm:justify-end"
+                  : "flex flex-wrap items-center justify-end gap-2"
+              }
+            >
+              <button
+                type="button"
+                className={
+                  "min-h-11 px-1 text-sm font-semibold text-[#775e65] hover:underline " +
+                  (review ? "col-span-2 row-start-2 sm:mr-auto" : "mr-auto")
+                }
+                onClick={cancel}
+              >
+                {header.cancel}
+              </button>
+              {step !== "template" && (
+                <button
+                  type="button"
+                  className={secondary + (review ? " max-sm:px-2" : "")}
+                  onClick={() => goTo({ step: review ? "details" : "template" })}
+                >
+                  {review ? <Pencil size={16} aria-hidden /> : <ArrowLeft size={16} aria-hidden />}
+                  {review ? copy.edit : copy.back}
+                </button>
+              )}
+              {review ? (
+                <button
+                  type="button"
+                  className={primary + " max-sm:px-2"}
+                  onClick={() => processInvitation("save", review)}
+                >
+                  <Save size={16} aria-hidden />
+                  {busy ? (
+                    copy.saving
+                  ) : (
+                    <>
+                      <span className="sm:hidden">{copy.saveShort}</span>
+                      <span className="hidden sm:inline">{copy.saveDraft}</span>
+                    </>
+                  )}
+                </button>
+              ) : (
+                <button key={step} type="submit" className={primary}>
+                  {step === "template" ? copy.continue : busy ? copy.checking : copy.reviewDetails}
+                  <ArrowRight size={16} aria-hidden />
+                </button>
+              )}
+            </div>
+          </fieldset>
+        </form>
+      )}
+    </div>
+  );
+}

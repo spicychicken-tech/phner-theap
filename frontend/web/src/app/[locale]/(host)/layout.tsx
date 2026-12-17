@@ -43,6 +43,16 @@ function HostHeader({
 
 export default function HostLayout({
   children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <Suspense fallback={null}>
+      <HostSessionLayout>{children}</HostSessionLayout>
+    </Suspense>
+  );
+}
+
+function HostSessionLayout({
+  children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {

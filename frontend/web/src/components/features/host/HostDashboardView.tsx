@@ -8,12 +8,13 @@ import {
   MailOpen,
   MapPin,
   MessageSquareHeart,
-  Plus,
   Settings,
   Sparkles,
   Users,
 } from "lucide-react";
 import { localizePath } from "@/i18n/config";
+import { formatInvitationDate } from "@/lib/invitation-form";
+import { CreateInvitationLink } from "./CreateInvitationLink";
 import { useHostSession } from "./host-session-context";
 
 interface RecentInvitationSummary {
@@ -71,16 +72,6 @@ const RECENT_INVITATIONS: RecentInvitationSummary[] = [
     rsvpPending: 0,
   },
 ];
-
-function formatDate(isoDate: string, locale: "en" | "km"): string {
-  const parsed = new Date(`${isoDate}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return isoDate;
-  return parsed.toLocaleDateString(locale === "km" ? "km-KH" : "en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
 
 export function HostDashboardView() {
   const { locale, user } = useHostSession();
@@ -140,13 +131,7 @@ export function HostDashboardView() {
             <MailOpen size={15} aria-hidden="true" />
             <span>{isKhmer ? "ធៀបអញ្ជើញរបស់ខ្ញុំ" : "My Invitations"}</span>
           </Link>
-          <Link
-            href={localizePath(locale, "/templates")}
-            className="inline-flex items-center gap-2 rounded-full bg-[#48232d] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#5e2f3c]"
-          >
-            <Plus size={16} aria-hidden="true" />
-            <span>{isKhmer ? "បង្កើតធៀបថ្មី" : "Create Invitation"}</span>
-          </Link>
+          <CreateInvitationLink locale={locale} />
         </div>
       </section>
 
@@ -323,7 +308,7 @@ export function HostDashboardView() {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6b5359]">
                   <span className="inline-flex items-center gap-1.5">
                     <Calendar size={13} aria-hidden="true" className="text-[#9e6f7a]" />
-                    <span>{formatDate(item.eventDate, locale)}</span>
+                    <span>{formatInvitationDate(item.eventDate, locale)}</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <MapPin size={13} aria-hidden="true" className="text-[#9e6f7a]" />

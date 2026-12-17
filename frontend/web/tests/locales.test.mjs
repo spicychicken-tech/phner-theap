@@ -31,6 +31,15 @@ const localizedPages = [
 ];
 
 for (const { locale, alternate, title, navigation, heading, footer } of localizedPages) {
+  test(`/${locale} separates invitation creation from template browsing`, async () => {
+    const response = await fetch(new URL(`/${locale}`, baseUrl));
+    const html = await response.text();
+    const callout = html.match(/<section[^>]+aria-labelledby="callout-title"[\s\S]*?<\/section>/)?.[0] ?? "";
+    const links = [...callout.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+    assert.deepEqual(links.map((link) => link[1]), [`/${locale}/templates`, `/${locale}/invitations/create`]);
+    assert.ok(links[1][2].includes(locale === "km" ? "បង្កើតធៀបដោយឥតគិតថ្លៃ" : "Create free invitation"));
+  });
+
   test(`/${locale} renders localized HTML and links to both languages`, async () => {
     const response = await fetch(new URL(`/${locale}`, baseUrl));
     assert.equal(response.status, 200);
@@ -42,7 +51,7 @@ for (const { locale, alternate, title, navigation, heading, footer } of localize
     assert.ok(html.includes(`<h1 id="callout-title">${heading}</h1>`));
     assert.ok(html.includes(`href="/${locale}/privacy">${footer}</a>`));
     const languageNav = html.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
-    assert.match(languageNav, /hrefLang="km".*?ខ្មែរ.*?hrefLang="en".*?EN/s);
+    assert.match(languageNav, /hrefLang="en"[^>]*href="\/en">.*?<span>EN<\/span>.*?hrefLang="km"[^>]*href="\/km">.*?<span>ខ្មែរ<\/span>/s);
     assert.equal(languageNav.match(/<svg\b/g)?.length, 2);
     assert.ok(languageNav.includes(`hrefLang="${locale}" lang="${locale}" aria-label="${locale === "km" ? "ខ្មែរ" : "English"}" aria-current="page"`));
     assert.ok(html.includes(`hrefLang="${locale}" lang="${locale}"`));
