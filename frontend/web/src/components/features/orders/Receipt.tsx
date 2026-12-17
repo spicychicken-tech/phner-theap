@@ -1,9 +1,10 @@
-import { Check, Download } from "lucide-react";
+import { ReceiptDownload } from "./ReceiptDownload";
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { Bilingual } from "@/components/layout/Bilingual";
 import { localizePath, type Locale } from "@/i18n/config";
-import { money, receiptText, type Receipt } from "@/lib/orders";
-import { action, card, OrderRow, primary } from "./OrderDetails";
+import { money, receiptImageData, type Receipt } from "@/lib/orders";
+import { action, card, OrderRow } from "./OrderDetails";
 
 export function ReceiptDetails({ order, locale }: { order: Receipt; locale: Locale }) {
   const date = new Intl.DateTimeFormat(locale === "km" ? "km-KH" : "en-GB", {
@@ -51,18 +52,11 @@ export function ReceiptDetails({ order, locale }: { order: Receipt; locale: Loca
 
 export function ReceiptActions({ order, locale }: { order: Receipt; locale: Locale }) {
   return (
-    <div className="mt-5 flex flex-wrap gap-3">
-      <Link className={primary} href={localizePath(locale, "/orders")}>
+    <div className="mt-5 flex flex-wrap items-start gap-3">
+      <Link className={action} href={localizePath(locale, "/orders")}>
         <Bilingual en="Back to order history" km="ត្រឡប់ទៅប្រវត្តិបញ្ជាទិញ" />
       </Link>
-      <a
-        className={action}
-        download={`${order.status === "sample" ? "sample" : "receipt"}-${order.number}.txt`}
-        href={`data:text/plain;charset=utf-8,${encodeURIComponent(receiptText(order))}`}
-      >
-        <Download size={15} aria-hidden />
-        <Bilingual en="Download receipt" km="ទាញយកបង្កាន់ដៃ" />
-      </a>
+      <ReceiptDownload data={receiptImageData(order)} locale={locale} />
     </div>
   );
 }

@@ -82,6 +82,24 @@ export class OrdersController {
     return this.orders.checkout(user.id, body.id);
   }
 
+  @Post("payments/:id/check")
+  @HttpCode(200)
+  check(@CurrentUser() user: AuthenticatedUser, @Param() params: OrderId) {
+    return this.orders.check(user.id, params.id);
+  }
+
+  @Post("payments/:id/simulate")
+  @HttpCode(200)
+  simulate(@CurrentUser() user: AuthenticatedUser, @Param() params: OrderId) {
+    return this.orders.check(user.id, params.id, true);
+  }
+
+  @Get("invitations/:id/premium")
+  @Header("Cache-Control", "private, no-store")
+  premium(@CurrentUser() user: AuthenticatedUser, @Param() params: OrderId) {
+    return this.orders.premium(user.id, params.id);
+  }
+
   @Get("orders")
   @Header("Cache-Control", "private, no-store")
   history(@CurrentUser() user: AuthenticatedUser) {

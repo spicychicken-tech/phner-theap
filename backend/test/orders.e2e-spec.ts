@@ -10,7 +10,9 @@ import { AuthModule } from "../src/modules/auth/auth.module";
 import { TokenService } from "../src/modules/auth/token.service";
 import { OrdersModule } from "../src/modules/orders/orders.module";
 
-describe("PT-038 host cart", () => {
+describe.each(["manual", "bakong", "sandbox", "live-test"])("PT-038 host cart %s", (scenario) => {
+  const liveTest = scenario === "live-test";
+  const mode = liveTest ? "bakong" : scenario;
   const database = "pt038_test_" + randomUUID().replaceAll("-", "");
   let app: INestApplication;
   let db: Connection;
@@ -39,6 +41,14 @@ describe("PT-038 host cart", () => {
             () => ({
               CORS_ORIGINS: "http://localhost:3000",
               JWT_SECRET: randomUUID(),
+              PAYMENT_MODE: mode,
+              BAKONG_TEST_INVITATION: String(liveTest),
+              PAYMENT_DATABASE_URL: "",
+              NODE_ENV: "test",
+              BAKONG_ACCOUNT_ID: "test@devb",
+              BAKONG_TOKEN: "test-only",
+              BAKONG_NAME: "Test",
+              BAKONG_CITY: "PHNOM PENH",
               PAYMENT_QR_URL: "https://example.test/merchant.png",
             }),
           ],
@@ -77,6 +87,116 @@ describe("PT-038 host cart", () => {
     await app?.close();
   });
 
+  if (mode !== "manual") {
+    it("checks owner and unlocks only a verified invitation", async () => {
+      let target = invitationId;
+      let second: string | undefined;
+      if (liveTest || mode === "sandbox") {
+        const catalog = await request(server).get("/cart/invitations").set(auth(host)).expect(200);
+        const choices = catalog.body as { id: string; template: string; priceCents: number }[];
+        expect(choices).toHaveLength(6);
+        expect(new Set(choices.map((entry) => entry.id)).size).toBe(6);
+        expect(choices[0]).toMatchObject({ template: "gold", priceCents: liveTest ? 10 : 2900 });
+        target = choices[0].id;
+        second = choices[1].id;
+        await request(server)
+          .post("/cart")
+          .set(auth(other))
+          .send({ invitationId: target })
+          .expect(404);
+        await request(server)
+          .post("/cart")
+          .set(auth(host))
+          .send({ invitationId: target, totalCents: 1 })
+          .expect(400);
+        await request(server)
+          .post("/cart")
+          .set(auth(host))
+          .send({ invitationId: second })
+          .expect(200);
+        await request(server).post("/cart").set(auth(host)).send({ invitationId }).expect(404);
+      }
+      const path = "/invitations/" + target + "/premium";
+      const status = async () =>
+        (await request(server).get(path).set(auth(host)).expect(200)).body as { premium: boolean };
+      expect((await status()).premium).toBe(false);
+      await request(server).get(path).set(auth(other)).expect(404);
+      const added = await request(server)
+        .post("/cart")
+        .set(auth(host))
+        .send({ invitationId: target })
+        .expect(200);
+      const { id } = added.body as { id: string };
+      const start = () =>
+        request(server).post("/payments").set(auth(host)).send({ id }).expect(200);
+      const pending = await start();
+      expect(pending.body).toMatchObject({
+        totalCents: liveTest ? 10 : 2900,
+        status: "pending",
+        paymentMode: mode,
+        qrUrl: expect.stringMatching(/^data:image/) as string,
+      });
+      expect(pending.body).not.toHaveProperty("md5");
+      expect(JSON.stringify(pending.body)).not.toContain("test-only");
+      expect((await start()).body).toEqual(pending.body);
+      const pay = "/payments/" + id;
+      await request(server)
+        .post(pay + "/check")
+        .set(auth(other))
+        .expect(404);
+      const simulate = () =>
+        request(server)
+          .post(pay + "/simulate")
+          .set(auth(host));
+      if (mode === "sandbox") {
+        await simulate().expect(200);
+        expect(await db.collection("orders").countDocuments()).toBe(0);
+      } else {
+        await simulate().expect(403);
+        const call = jest.spyOn(global, "fetch").mockResolvedValue(
+          Response.json({
+            responseCode: 0,
+            data: {
+              amount: liveTest ? 0.1 : 29,
+              currency: "USD",
+              toAccountId: "test@devb",
+              hash: "a".repeat(64),
+            },
+          })
+        );
+        try {
+          await request(server)
+            .post(pay + "/check")
+            .set(auth(host))
+            .expect(200);
+          await request(server)
+            .post(pay + "/check")
+            .set(auth(host))
+            .expect(200);
+          expect(call).toHaveBeenCalledTimes(1);
+        } finally {
+          call.mockRestore();
+        }
+      }
+      expect((await status()).premium).toBe(true);
+      if (second) {
+        const remaining = await request(server).get("/cart").set(auth(host)).expect(200);
+        expect(remaining.body).toMatchObject([{ invitationId: second, status: "cart" }]);
+        await request(server)
+          .post("/cart")
+          .set(auth(host))
+          .send({ invitationId: target })
+          .expect(409);
+        const otherStatus = await request(server)
+          .get("/invitations/" + second + "/premium")
+          .set(auth(host))
+          .expect(200);
+        expect(otherStatus.body).toMatchObject({ premium: false });
+      }
+      if (liveTest) expect(await db.collection("orders").countDocuments()).toBe(0);
+    });
+    return;
+  }
   it("only accepts owned invitations and rejects client prices", async () => {
     await request(server).get("/cart").expect(401);
     await request(server).post("/cart").set(auth(other)).send({ invitationId }).expect(404);

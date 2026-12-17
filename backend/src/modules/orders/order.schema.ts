@@ -21,6 +21,16 @@ export class Order {
   @Prop({ type: String, required: true, enum: ["cart", "pending", "paid"] })
   status!: "cart" | "pending" | "paid";
 
+  @Prop({ type: String, enum: ["bakong", "manual", "sandbox"] })
+  paymentMode?: "bakong" | "manual" | "sandbox";
+  @Prop()
+  md5?: string;
+  @Prop()
+  recipient?: string;
+  @Prop()
+  expiresAt?: Date;
+  @Prop()
+  checkedAt?: Date;
   @Prop()
   qrUrl?: string;
 
