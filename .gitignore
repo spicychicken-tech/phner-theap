@@ -12,6 +12,9 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 
+# Generated Graphify reports, snapshots and caches
+/graphify-out/
+
 # Environment variables (keep .env.example tracked)
 .env
 .env.local

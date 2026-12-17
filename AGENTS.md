@@ -82,8 +82,11 @@ or architecture without explicit approval.
 
 ## Graphify Synchronization
 
+- Keep generated files in the ignored `graphify-out/`
+  directory. Never stage or commit them.
 - Consult the existing Graphify graph before exploring
-  the codebase.
+  the codebase. If no local graph exists, use the source
+  files directly and follow the refresh steps below.
 - Verify graph information against current source files.
 - After successful implementation and testing, refresh
   the graph if relevant source files have changed.
