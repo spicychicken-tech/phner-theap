@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Bilingual } from "@/components/layout/Bilingual";
 import { localizePath, type Locale } from "@/i18n/config";
 import { money, type Order } from "@/lib/orders";
@@ -26,7 +27,7 @@ function InvitationCover() {
 type CartItem = Pick<
   Order,
   "plan" | "planKm" | "invitation" | "subtotalCents" | "discountCents" | "totalCents" | "currency"
-> & { invitationKm?: string };
+> & { invitationKm?: string; cover?: string };
 
 export function CartDetails({ order, children }: { order: CartItem; children?: ReactNode }) {
   return (
@@ -35,7 +36,17 @@ export function CartDetails({ order, children }: { order: CartItem; children?: R
         <Bilingual en="Your cart" km="កន្ត្រករបស់អ្នក" />
       </h2>
       <div className="my-4 flex flex-wrap items-center gap-3">
-        <InvitationCover />
+        {order.cover ? (
+          <Image
+            src={order.cover}
+            alt=""
+            width={62}
+            height={86}
+            className="h-[86px] rounded-md object-cover"
+          />
+        ) : (
+          <InvitationCover />
+        )}
         <div className="min-w-0 flex-1 basis-32 wrap-anywhere">
           <h3 className="font-en text-xl">
             <Bilingual en={order.plan} km={order.planKm} />

@@ -16,6 +16,17 @@ export interface AppEnvConfig {
   GOOGLE_FONTS_API_KEY?: string;
   GOOGLE_FONTS_API_URL: string;
   GOOGLE_FONTS_CACHE_TTL: number;
+  PAYMENT_MODE: string;
+  PAYMENT_DATABASE_URL: string;
+  PAYMENT_QR_URL: string;
+  ABA_STATIC_KHQR: string;
+  BAKONG_TEST_INVITATION: string;
+  BAKONG_TOKEN: string;
+  BAKONG_ACCOUNT_ID: string;
+  BAKONG_NAME: string;
+  BAKONG_CITY: string;
+  BAKONG_ACCOUNT_INFORMATION: string;
+  BAKONG_ACQUIRING_BANK: string;
 }
 
 export function validateEnv(config: Record<string, unknown>): AppEnvConfig {
@@ -41,9 +52,7 @@ export function validateEnv(config: Record<string, unknown>): AppEnvConfig {
 
   const jwtSecret = readString(config.JWT_SECRET, "").trim();
   if (!jwtSecret || (nodeEnv === "production" && jwtSecret.length < 32)) {
-    throw new Error(
-      "JWT_SECRET must be set (and at least 32 characters in production)"
-    );
+    throw new Error("JWT_SECRET must be set (and at least 32 characters in production)");
   }
 
   const jwtExpiresInSeconds = Number(config.JWT_EXPIRES_IN_SECONDS ?? 60 * 60 * 24 * 7);
@@ -99,6 +108,17 @@ export function validateEnv(config: Record<string, unknown>): AppEnvConfig {
     GOOGLE_FONTS_API_KEY: googleFontsApiKey || undefined,
     GOOGLE_FONTS_API_URL: googleFontsApiUrl,
     GOOGLE_FONTS_CACHE_TTL: googleFontsCacheTtl,
+    PAYMENT_MODE: readString(config.PAYMENT_MODE, "manual").trim(),
+    PAYMENT_DATABASE_URL: readString(config.PAYMENT_DATABASE_URL, "").trim(),
+    PAYMENT_QR_URL: readString(config.PAYMENT_QR_URL, "").trim(),
+    ABA_STATIC_KHQR: readString(config.ABA_STATIC_KHQR, "").trim(),
+    BAKONG_TEST_INVITATION: readString(config.BAKONG_TEST_INVITATION, "false").trim(),
+    BAKONG_TOKEN: readString(config.BAKONG_TOKEN, "").trim(),
+    BAKONG_ACCOUNT_ID: readString(config.BAKONG_ACCOUNT_ID, "").trim(),
+    BAKONG_NAME: readString(config.BAKONG_NAME, "").trim(),
+    BAKONG_CITY: readString(config.BAKONG_CITY, "").trim(),
+    BAKONG_ACCOUNT_INFORMATION: readString(config.BAKONG_ACCOUNT_INFORMATION, "").trim(),
+    BAKONG_ACQUIRING_BANK: readString(config.BAKONG_ACQUIRING_BANK, "").trim(),
   };
 }
 

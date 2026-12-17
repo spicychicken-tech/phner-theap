@@ -1,5 +1,5 @@
 import { apiFetch } from "./api-client";
-import { validId, isInvitation, isPurchase, parsePayment } from "./orders";
+import { validId, isInvitation, isStarterTemplate, isPurchase, parsePayment } from "./orders";
 export type { Purchase } from "./orders";
 
 export async function loadPurchases(signal?: AbortSignal) {
@@ -12,6 +12,7 @@ export async function loadPurchases(signal?: AbortSignal) {
   if (
     !Array.isArray(choices) ||
     !choices.every(isInvitation) ||
+    choices.some((item) => "template" in item && !isStarterTemplate(item)) ||
     !Array.isArray(cart) ||
     !Array.isArray(orders)
   )
@@ -44,4 +45,15 @@ export async function startPayment(id: string) {
 export function removeItem(id: string) {
   if (!validId(id)) throw new Error("Invalid order ID");
   return apiFetch<void>("/cart/" + id, { method: "DELETE" });
+}
+
+export async function checkPayment(id: string, simulate = false) {
+  if (!validId(id)) throw new Error("Invalid order ID");
+  return parsePayment(
+    await apiFetch<unknown>("/payments/" + id + (simulate ? "/simulate" : "/check"), {
+      method: "POST",
+      cache: "no-store",
+    }),
+    id
+  );
 }

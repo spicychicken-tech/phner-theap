@@ -87,19 +87,29 @@ for (const locale of ["en", "km"]) {
     assert.ok((await response.text()).includes("Choose a saved invitation"));
   });
 
-  test(`/${locale} host orders retain the locale and sample data`, async () => {
-    for (const [path, expected] of [
-      ["orders", [`/${locale}/cart/checkout`, `/${locale}/cart/receipt`]],
-      ["cart/checkout", [`/${locale}/cart/receipt`, `/${locale}/orders`, "Payment provider not connected"]],
-      ["cart/receipt", [`/${locale}/orders`, "sample-PT-2027-0312.txt", "Paid (sample)"]],
-    ]) {
-      const response = await fetch(new URL(`/${locale}/${path}`, baseUrl));
-      assert.equal(response.status, 200);
-      const html = await response.text();
-      for (const value of [...expected, "$29.00", "កញ្ចប់ស្ទូឌីយោ"]) {
-        assert.ok(html.includes(value), `${path} missing ${value}`);
-      }
+  test(`/${locale} orders never show a sample purchase`, async () => {
+    const response = await fetch(new URL(`/${locale}/orders`, baseUrl));
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /Your cart and payment history/);
+    assert.doesNotMatch(html, /PT-2027-0312|View sample receipt|\$29\.00/);
+  });
+
+  test(`/${locale} sample receipt retains the locale and sample data`, async () => {
+    const response = await fetch(new URL(`/${locale}/cart/receipt`, baseUrl));
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    for (const value of [`/${locale}/orders`, "sample-PT-2027-0312.png", "Paid (sample)", "$29.00", "កញ្ចប់ស្ទូឌីយោ"]) {
+      assert.ok(html.includes(value), `receipt missing ${value}`);
     }
+  });
+
+  test(`/${locale} checkout opens KHQR without a sample price or receipt`, async () => {
+    const response = await fetch(new URL(`/${locale}/cart/checkout`, baseUrl));
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /KHQR/);
+    assert.doesNotMatch(html, /Payment provider not connected|Continue to sample receipt|\$29\.00/);
   });
 }
 

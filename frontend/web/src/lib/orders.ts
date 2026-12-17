@@ -132,6 +132,7 @@ export function parsePaidReceipt(input: unknown, id: string): Receipt {
   } = input as Record<string, unknown>;
   if (
     !validId(id) ||
+    ("paymentMode" in input && input.paymentMode === "sandbox") ||
     orderId !== id ||
     status !== "paid" ||
     !validText(title) ||
@@ -145,28 +146,57 @@ export function parsePaidReceipt(input: unknown, id: string): Receipt {
   return { status, number: id, date: paidAt, invitation: title, currency, totalCents };
 }
 
-export function receiptText(order: Receipt) {
-  if (order.status === "paid")
-    return [
-      "PHNER THEAP · Paid / បានបង់",
-      "Order ID / លេខបញ្ជាទិញ: " + order.number,
-      "Paid at / ពេលបង់ប្រាក់: " + order.date,
-      "Studio plan / កញ្ចប់ស្ទូឌីយោ · " + order.invitation,
-      "Total paid / ប្រាក់សរុបដែលបានបង់: " + money(order.totalCents) + " USD",
-    ].join("\n");
-  return [
-    "PHNER THEAP · SAMPLE ONLY · គំរូប៉ុណ្ណោះ",
-    "No payment was processed / មិនមានការទូទាត់ប្រាក់ទេ",
-    "Receipt / បង្កាន់ដៃ: " + order.number,
-    "Date / កាលបរិច្ឆេទ: " + order.date,
-    "Billed to / ចេញជូន: " + order.billedTo,
-    order.plan + " / " + order.planKm,
-    "Total / សរុប: " + money(order.totalCents) + " USD",
-  ].join("\n");
+export function receiptImageData(order: Receipt) {
+  const sample = order.status === "sample";
+  const date = new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "long",
+    timeZone: "UTC",
+    ...(sample ? {} : { timeStyle: "short" }),
+  }).format(new Date(order.date));
+  const rows = [
+    { en: "Receipt number", km: "លេខបង្កាន់ដៃ", value: order.number },
+    { en: "Date", km: "កាលបរិច្ឆេទ", value: sample ? date : date + " UTC" },
+    ...(sample ? [{ en: "Billed to", km: "ចេញជូន", value: order.billedTo }] : []),
+    { en: "Invitation", km: "ធៀប", value: order.invitation },
+    {
+      en: "Item",
+      km: "មុខទំនិញ",
+      value: sample ? order.plan + " / " + order.planKm : "Studio plan / កញ្ចប់ស្ទូឌីយោ",
+    },
+  ];
+  return {
+    filename: (sample ? "sample-" : "receipt-") + order.number + ".png",
+    sample,
+    status: sample ? "SAMPLE · គំរូ" : "PAID · បានបង់",
+    amount: money(order.totalCents) + " " + order.currency,
+    rows,
+    footer: sample ? "No payment was processed · មិនមានការទូទាត់ប្រាក់ទេ" : "Thank you · សូមអរគុណ",
+  };
 }
 
-type Invitation = { id: string; title: string };
+const covers = ["gold", "jade", "rose", "blue", "orchid", "pearl"];
+export type Invitation = { id: string; title: string };
+export type StarterTemplate = Invitation & {
+  template: string;
+  titleKm: string;
+  priceCents: number;
+  paymentMode: "bakong" | "sandbox";
+};
+
+export function isStarterTemplate(value: Invitation): value is StarterTemplate {
+  const item = value as Partial<StarterTemplate>;
+  return (
+    typeof item.template === "string" &&
+    covers.includes(item.template) &&
+    validText(item.titleKm) &&
+    cents(item.priceCents) &&
+    item.priceCents > 0 &&
+    (item.paymentMode === "bakong" || item.paymentMode === "sandbox")
+  );
+}
 export type Purchase = {
+  paymentMode?: "manual" | "bakong" | "sandbox";
+  expiresAt?: string;
   id: string;
   invitationId: string;
   title: string;
@@ -211,7 +241,20 @@ export function isPurchase(value: unknown): value is Purchase {
     return false;
   if (row.status === "paid") return validTimestamp(row.paidAt);
   if (row.status === "pending") {
-    if (typeof row.qrUrl !== "string" || !URL.canParse(row.qrUrl)) return false;
+    if (typeof row.qrUrl !== "string") return false;
+    if (
+      row.paymentMode === "sandbox" ||
+      row.paymentMode === "bakong" ||
+      (row.paymentMode === "manual" && row.qrUrl.startsWith("data:"))
+    ) {
+      return (
+        (row.paymentMode !== "bakong" || validTimestamp(row.expiresAt)) &&
+        row.qrUrl.length < 100000 &&
+        /^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+=*$/.test(row.qrUrl)
+      );
+    }
+    if (row.paymentMode !== undefined && row.paymentMode !== "manual") return false;
+    if (!URL.canParse(row.qrUrl)) return false;
     const url = new URL(row.qrUrl);
     return url.protocol === "https:" && !url.username && !url.password && url.href === row.qrUrl;
   }

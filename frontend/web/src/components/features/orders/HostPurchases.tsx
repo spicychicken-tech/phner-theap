@@ -4,19 +4,99 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CartDetails, OrderSummary } from "./Checkout";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { type Locale, localizePath } from "@/i18n/config";
 import { ApiError } from "@/lib/api-client";
-import { addInvitation, loadPurchases, removeItem, startPayment, type Purchase } from "@/lib/cart";
-import { money } from "@/lib/orders";
+import {
+  checkPayment,
+  addInvitation,
+  loadPurchases,
+  removeItem,
+  startPayment,
+  type Purchase,
+} from "@/lib/cart";
+import { isStarterTemplate, money } from "@/lib/orders";
 import { action, card, primary } from "./OrderDetails";
 
-function Payment({ item, locale }: { item: Purchase; locale: Locale }) {
+function TemplateCover({ design, km }: { design: string; km: boolean }) {
+  const dark = design === "gold" || design === "jade";
+  return (
+    <div aria-hidden="true" className="grid h-60 place-items-center bg-[#f1e8dd]">
+      <div className="relative h-[210px] w-[140px] shadow-[0_6px_14px_#46291835]">
+        <Image src={"/images/home/" + design + "-cover.jpg"} alt="" fill sizes="140px" />
+        <div
+          className={
+            "absolute inset-1.5 flex flex-col items-center justify-center border text-center " +
+            (dark ? "border-[#f5d6a1]/60 text-[#fff1cf]" : "border-white/70 text-[#432029]")
+          }
+        >
+          <span className={km ? "text-[10px]" : "text-[8px] uppercase tracking-widest"}>
+            {km ? "សិរីមង្គលអាពាហ៍ពិពាហ៍" : "The wedding of"}
+          </span>
+          <span className="mt-2 font-en text-[22px] leading-tight italic">Dara</span>
+          <span className="font-en text-xs italic">&amp;</span>
+          <span className="font-en text-[22px] leading-tight italic">Sophea</span>
+          <span className="mt-3 border-t border-current pt-1 text-[9px] tracking-widest">
+            12 · 06 · 27
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Payment({
+  item,
+  locale,
+  onPaid,
+}: {
+  item: Purchase;
+  locale: Locale;
+  onPaid?: (paid: Purchase) => void;
+}) {
+  const [error, setError] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [expired, setExpired] = useState(false);
+  const demo = item.paymentMode === "sandbox";
+  const auto = item.paymentMode === "bakong";
+  const verify = useCallback(
+    async (simulate = false) => {
+      setChecking(true);
+      try {
+        const result = await checkPayment(item.id, simulate);
+        setError(false);
+        if (result.status === "paid") onPaid?.(result);
+      } catch {
+        setError(true);
+      } finally {
+        setChecking(false);
+      }
+    },
+    [item.id, onPaid]
+  );
+  useEffect(() => {
+    if (item.status !== "pending" || !auto || !item.expiresAt) return;
+    const end = Date.parse(item.expiresAt);
+    const tick = () => {
+      if (Date.now() >= end) {
+        setExpired(true);
+        return;
+      }
+      if (!document.hidden && !checking && !error) void verify();
+    };
+    const timer = setInterval(tick, 8000);
+    const expiry = setTimeout(() => setExpired(true), Math.max(0, end - Date.now()));
+    return () => {
+      clearInterval(timer);
+      clearTimeout(expiry);
+    };
+  }, [auto, checking, error, item.status, item.expiresAt, verify]);
   const km = locale === "km";
   if (item.status === "paid")
     return (
       <p className="text-emerald-800">
-        {km ? "បានបង់" : "Paid"} ·{" "}
+        {demo ? "DEMO · " : ""}
+        {km ? "បានបង់ · បានដោះសោ Premium" : "Paid · Premium unlocked"} ·{" "}
         <time dateTime={item.paidAt}>{new Date(item.paidAt).toLocaleDateString(locale)}</time>
       </p>
     );
@@ -24,19 +104,60 @@ function Payment({ item, locale }: { item: Purchase; locale: Locale }) {
   return (
     <div className="mt-4 space-y-2 border-t border-[#e2cebc] pt-4">
       <strong>{km ? "កំពុងរង់ចាំការផ្ទៀងផ្ទាត់" : "Awaiting payment verification"}</strong>
-      <p>
-        {km
-          ? "ស្កេន QR ហើយដាក់លេខបញ្ជាទិញក្នុងកំណត់សម្គាល់។ ប្រសិនបើបានបង់រួច សូមកុំបង់ម្ដងទៀត។"
-          : "Scan the QR and include the order ID in your transfer note. If you already paid, wait for verification before taking any further action."}
-      </p>
-      <Image
-        unoptimized
-        src={item.qrUrl}
-        alt={km ? "កូដ QR សម្រាប់បង់ប្រាក់" : "Merchant payment QR"}
-        width={200}
-        height={200}
-        referrerPolicy="no-referrer"
-      />
+      {demo ? (
+        <p className="font-semibold text-amber-900">
+          {km ? "សាកល្បងប៉ុណ្ណោះ · គ្មានការផ្ទេរប្រាក់" : "School demo · No money will move"}
+        </p>
+      ) : auto ? (
+        <p>
+          {expired
+            ? km
+              ? "QR ផុតកំណត់។ សូមទាក់ទងអ្នកគ្រប់គ្រង។ កុំបង់ម្ដងទៀត។"
+              : "QR expired. Check payment or contact an admin. Do not pay again."
+            : km
+              ? "ស្កេន KHQR ហើយពិនិត្យឈ្មោះ និងចំនួនប្រាក់។ សូមកុំបង់ម្ដងទៀត។"
+              : "Scan KHQR and check the recipient and amount. Keep this page open. Pay only once."}
+        </p>
+      ) : (
+        <p>
+          {km
+            ? "ស្កេន QR ហើយដាក់លេខបញ្ជាទិញក្នុងកំណត់សម្គាល់។ ប្រសិនបើបានបង់រួច សូមកុំបង់ម្ដងទៀត។"
+            : "Scan the QR and include the order ID in your transfer note. If you already paid, wait for verification before taking any further action."}
+        </p>
+      )}
+      {!expired && (
+        <Image
+          unoptimized
+          src={item.qrUrl}
+          alt={km ? "កូដ QR សម្រាប់បង់ប្រាក់" : "Merchant payment QR"}
+          width={280}
+          height={280}
+          referrerPolicy="no-referrer"
+        />
+      )}
+      {auto && item.expiresAt && !expired && (
+        <p>
+          {km ? "ផុតកំណត់នៅ" : "Expires at"} {new Date(item.expiresAt).toLocaleTimeString(locale)}
+        </p>
+      )}
+      {error && (
+        <p role="alert">
+          {km
+            ? "មិនអាចផ្ទៀងផ្ទាត់បានទេ។ សូមកុំបង់ម្ដងទៀត។"
+            : "Verification unavailable. Do not pay again. Retry or contact an admin."}
+        </p>
+      )}
+      {(demo || auto) && (
+        <button className={action} disabled={checking} onClick={() => void verify(demo)}>
+          {demo
+            ? km
+              ? "សាកល្បងការទូទាត់"
+              : "Simulate payment"
+            : km
+              ? "ពិនិត្យការទូទាត់"
+              : "Check payment"}
+        </button>
+      )}
     </div>
   );
 }
@@ -45,23 +166,17 @@ function purchasePath(item: Purchase) {
   return (item.status === "paid" ? "/cart/receipt" : "/cart/checkout") + "?order=" + item.id;
 }
 
-export function CheckoutView({ locale, children }: { locale: Locale; children: ReactNode }) {
+export function CheckoutView({ locale }: { locale: Locale }) {
   const selected = useSearchParams().get("order");
-  return (
-    <HostPurchases key={selected} locale={locale} mode="checkout" selected={selected}>
-      {children}
-    </HostPurchases>
-  );
+  return <HostPurchases key={selected} locale={locale} mode="checkout" selected={selected} />;
 }
 
 export function HostPurchases({
   locale,
-  children,
   mode = "orders",
   selected = null,
 }: {
   locale: Locale;
-  children?: ReactNode;
   mode?: "orders" | "checkout" | "invitations";
   selected?: string | null;
 }) {
@@ -100,7 +215,7 @@ export function HostPurchases({
         err instanceof ApiError && err.status === 503
           ? km
             ? "ការទូទាត់តាម QR មិនទាន់ដំណើរការទេ។"
-            : "Merchant QR payments are unavailable. Your item stays in the cart."
+            : "Payment unavailable. Refresh status before trying again."
           : failed
       );
     } finally {
@@ -108,7 +223,20 @@ export function HostPurchases({
     }
   }
 
+  const onPaid = useCallback((paid: Purchase) => {
+    setData(
+      (previous) =>
+        previous && {
+          ...previous,
+          rows: previous.rows.map((row) => (row.id === paid.id ? paid : row)),
+        }
+    );
+  }, []);
   const checkout = mode === "checkout";
+  const templates = data?.invitations.filter(isStarterTemplate) ?? [];
+  const showCatalog =
+    templates.length > 0 &&
+    (mode === "orders" || mode === "invitations" || (checkout && !selected));
   const rows = data?.rows.filter((row) => selected === null || row.id === selected) ?? [];
   const byInvitation = new Map(rows.map((row) => [row.invitationId, row]));
   const ordersPath = localizePath(locale, "/orders");
@@ -116,12 +244,14 @@ export function HostPurchases({
 
   function add(id: string) {
     void update(async () => {
-      const item = await addInvitation(id);
-      router.push(localizePath(locale, purchasePath(item)));
+      await addInvitation(id);
+      if (mode !== "orders") router.push(ordersPath);
     });
   }
 
   function open(item: Purchase) {
+    if (item.status === "paid" && item.paymentMode === "sandbox")
+      return <span>DEMO · Premium</span>;
     const label =
       item.status === "cart"
         ? km
@@ -176,7 +306,7 @@ export function HostPurchases({
         </button>
       </div>
       {error && <p role="alert">{error}</p>}
-      {mode === "invitations" && data && (
+      {mode === "invitations" && !showCatalog && data && (
         <>
           {!data.invitations.length && (
             <p className={card}>
@@ -203,7 +333,7 @@ export function HostPurchases({
                         : item.status === "paid"
                           ? km
                             ? "បានបង់"
-                            : "Paid"
+                            : "Premium unlocked"
                           : km
                             ? "កំពុងរង់ចាំការផ្ទៀងផ្ទាត់"
                             : "Awaiting verification"}
@@ -222,13 +352,22 @@ export function HostPurchases({
           })}
         </>
       )}
+      {mode !== "invitations" && !selected && rows.length > 0 && (
+        <h2 className="font-en text-2xl">
+          {km ? "ការបញ្ជាទិញរបស់អ្នក" : "Your orders"} ({rows.length})
+        </h2>
+      )}
       {mode !== "invitations" &&
         rows.map((item) => {
-          if (checkout && item.status !== "paid") {
+          const template = templates.find((entry) => entry.id === item.invitationId);
+          const cover = template ? "/images/home/" + template.template + "-cover.jpg" : undefined;
+          if (checkout && (selected || !showCatalog) && item.status !== "paid") {
             const order = {
               plan: "Studio plan",
               planKm: "កញ្ចប់ស្ទូឌីយោ",
               invitation: item.title,
+              invitationKm: template?.titleKm,
+              cover,
               subtotalCents: item.totalCents,
               discountCents: 0,
               totalCents: item.totalCents,
@@ -238,13 +377,25 @@ export function HostPurchases({
               <article key={item.id} className="grid items-start gap-4 lg:grid-cols-2">
                 <CartDetails order={order}>
                   {item.status === "cart" ? (
-                    <p className="mt-3">{km ? "បង់តាម QR" : "QR transfer"}</p>
+                    <p className="mt-3">
+                      {template?.paymentMode === "bakong"
+                        ? km
+                          ? "KHQR · ការទូទាត់ប្រាក់ពិត"
+                          : "KHQR · Real payment"
+                        : template?.paymentMode === "sandbox"
+                          ? km
+                            ? "សាកល្បងប៉ុណ្ណោះ"
+                            : "Sandbox · No money moves"
+                          : km
+                            ? "បង់តាម QR"
+                            : "QR transfer"}
+                    </p>
                   ) : (
                     <>
                       <p className="mt-2 wrap-anywhere">
                         {km ? "លេខបញ្ជាទិញ" : "Order ID"} · {item.id}
                       </p>
-                      <Payment item={item} locale={locale} />
+                      <Payment item={item} locale={locale} onPaid={onPaid} />
                     </>
                   )}
                 </CartDetails>
@@ -270,16 +421,32 @@ export function HostPurchases({
             );
           }
           return (
-            <article key={item.id} className={card + " wrap-anywhere"}>
-              <h2 className="font-en text-xl">{item.title}</h2>
-              <p>
-                {km ? "កញ្ចប់ស្ទូឌីយោ" : "Studio plan"} · {money(item.totalCents)} USD
-              </p>
-              {item.status === "paid" && <Payment item={item} locale={locale} />}
-              {item.status === "pending" && (
-                <p>{km ? "កំពុងរង់ចាំការផ្ទៀងផ្ទាត់" : "Awaiting payment verification"}</p>
+            <article
+              key={item.id}
+              className={card + " flex flex-wrap items-center gap-4 wrap-anywhere"}
+            >
+              {cover && (
+                <Image
+                  src={cover}
+                  alt=""
+                  width={62}
+                  height={86}
+                  className="h-[86px] rounded-md object-cover"
+                />
               )}
-              <div className="mt-3 flex flex-wrap gap-3">
+              <div className="mr-auto">
+                <h2 className="font-en text-xl">
+                  {km && template ? template.titleKm : item.title}
+                </h2>
+                <p>
+                  {km ? "កញ្ចប់ស្ទូឌីយោ" : "Studio plan"} · {money(item.totalCents)} USD
+                </p>
+                {item.status === "paid" && <Payment item={item} locale={locale} />}
+                {item.status === "pending" && (
+                  <p>{km ? "កំពុងរង់ចាំការផ្ទៀងផ្ទាត់" : "Awaiting payment verification"}</p>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-3">
                 {open(item)}
                 {item.status === "cart" && remove(item)}
               </div>
@@ -288,19 +455,84 @@ export function HostPurchases({
         })}
       {mode !== "invitations" &&
         data &&
+        !showCatalog &&
         !rows.length &&
         (selected !== null ? (
           <p role="alert">{km ? "រកមិនឃើញការបញ្ជាទិញ" : "Order unavailable."}</p>
         ) : (
-          <>
-            <p>
-              {km
-                ? "កន្ត្រកទទេ។ ខាងក្រោមជាគំរូប៉ុណ្ណោះ។"
-                : "Your cart is empty. The example below is a preview only."}
+          <div className={card}>
+            <p className="mb-3">
+              {km ? "សូមជ្រើសរើសធៀបដើម្បីទូទាត់។" : "Choose an invitation to start checkout."}
             </p>
-            {children}
-          </>
+            <Link className={primary} href={invitationsPath}>
+              {km ? "ធៀបរបស់ខ្ញុំ" : "My invitations"}
+            </Link>
+          </div>
         ))}
+      {showCatalog && (
+        <section className="space-y-4 pt-3">
+          <div>
+            <h2 className="font-en text-3xl">{km ? "គំរូធៀប" : "Invitation templates"}</h2>
+            <p className="mt-1 text-sm text-[#714735]" role="status">
+              {templates[0].paymentMode === "bakong"
+                ? km
+                  ? "ការទូទាត់ប្រាក់ពិតតាម KHQR · បង់សម្រាប់ធៀបមួយម្ដងៗ"
+                  : "Live KHQR · Each template is paid separately with real money."
+                : km
+                  ? "សាកល្បងប៉ុណ្ណោះ · គ្មានការផ្ទេរប្រាក់"
+                  : "Sandbox · No money will move."}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {templates.map((template) => {
+              const item = byInvitation.get(template.id);
+              const name = km ? template.titleKm : template.title;
+              return (
+                <article
+                  key={template.id}
+                  className="overflow-hidden rounded-xl border border-[#e2cebc] bg-[#fdfbf8]"
+                >
+                  <TemplateCover design={template.template} km={km} />
+                  <div className="space-y-3 p-4">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="font-en text-xl">{name}</h3>
+                      <span className="text-sm font-semibold">
+                        {money(template.priceCents)} USD
+                      </span>
+                    </div>
+                    {item ? (
+                      <Link
+                        className={action}
+                        href={
+                          item.paymentMode === "sandbox" && item.status === "paid"
+                            ? ordersPath
+                            : localizePath(locale, purchasePath(item))
+                        }
+                      >
+                        {item.status === "cart"
+                          ? km
+                            ? "ក្នុងកន្ត្រក · ទូទាត់ប្រាក់"
+                            : "In cart · Checkout"
+                          : item.status === "pending"
+                            ? km
+                              ? "បន្តទូទាត់"
+                              : "Resume payment"
+                            : km
+                              ? "បានទិញរួច"
+                              : "Purchased"}
+                      </Link>
+                    ) : (
+                      <button className={primary} disabled={busy} onClick={() => add(template.id)}>
+                        {km ? "បន្ថែមទៅកន្ត្រក" : "Add to cart"}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </section>
   );
 }
