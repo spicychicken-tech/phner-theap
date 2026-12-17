@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Calendar,
   Edit3,
@@ -10,7 +10,6 @@ import {
   EyeOff,
   MailOpen,
   MapPin,
-  Plus,
   QrCode,
   RotateCcw,
   Search,
@@ -20,11 +19,19 @@ import {
 } from "lucide-react";
 import { InvitationShareModal } from "@/components/features/invitation/InvitationShareModal";
 import { localizePath } from "@/i18n/config";
+import {
+  formatInvitationAddress,
+  formatInvitationDate,
+  formatInvitationTime,
+} from "@/lib/invitation-form";
+import { getInvitationDrafts, type InvitationDraft } from "@/lib/invitations";
+import { CreateInvitationLink } from "./CreateInvitationLink";
 import { useHostSession } from "./host-session-context";
 
 type InvitationStatusTab = "all" | "upcoming" | "drafts" | "past" | "trash";
 
 interface HostInvitationItem {
+  draft?: InvitationDraft;
   id: string;
   slug: string;
   titleEn: string;
@@ -151,20 +158,35 @@ function matchesTab(
   return item.status === "published" && isPastDate(item.eventDate, todayIso);
 }
 
-function formatDate(isoDate: string, locale: "en" | "km"): string {
-  const parsed = new Date(`${isoDate}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return isoDate;
-  return parsed.toLocaleDateString(locale === "km" ? "km-KH" : "en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+function draftRow(draft: InvitationDraft): HostInvitationItem {
+  return {
+    draft,
+    id: draft.id,
+    slug: "",
+    titleEn: draft.title,
+    titleKm: draft.title,
+    categoryEn: draft.event.eventName,
+    categoryKm: draft.event.eventName,
+    eventDate: draft.event.eventDate,
+    venueEn: draft.event.venueName,
+    venueKm: draft.event.venueName,
+    status: "draft",
+    isDeleted: false,
+    rsvpAttending: 0,
+    rsvpPending: 0,
+  };
 }
 
 export function HostInvitationsView() {
+  const { user } = useHostSession();
+  const created = useSearchParams().get("created");
+  return <InvitationList key={user.id + ":" + (created ?? "")} created={created} />;
+}
+
+function InvitationList({ created }: { created: string | null }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { locale } = useHostSession();
+  const { locale, user } = useHostSession();
   const isKhmer = locale === "km";
 
   const statusParam = searchParams.get("status");
@@ -172,8 +194,25 @@ export function HostInvitationsView() {
     ? statusParam
     : "all";
 
-  const [invitations, setInvitations] =
-    useState<HostInvitationItem[]>(INITIAL_INVITATIONS);
+  const [samples, setSamples] = useState<HostInvitationItem[]>(INITIAL_INVITATIONS);
+  const [drafts, setDrafts] = useState<InvitationDraft[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(() => {
+    if (user.role !== "host") return;
+    const controller = new AbortController();
+    getInvitationDrafts(controller.signal)
+      .then((items) => {
+        if (!controller.signal.aborted) {
+          setDrafts(items);
+          setLoadFailed(false);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLoadFailed(true);
+      });
+    return () => controller.abort();
+  }, [user.role]);
+  const invitations = useMemo(() => [...drafts.map(draftRow), ...samples], [drafts, samples]);
   const [searchQuery, setSearchQuery] = useState("");
   const [shareTarget, setShareTarget] = useState<HostInvitationItem | null>(null);
 
@@ -212,7 +251,7 @@ export function HostInvitationsView() {
   }
 
   function handleTogglePublish(id: string) {
-    setInvitations((prev) =>
+    setSamples((prev) =>
       prev.map((item) =>
         item.id === id
           ? { ...item, status: item.status === "published" ? "draft" : "published" }
@@ -233,12 +272,12 @@ export function HostInvitationsView() {
       rsvpAttending: 0,
       rsvpPending: 0,
     };
-    setInvitations((prev) => [copy, ...prev]);
+    setSamples((prev) => [copy, ...prev]);
     selectTab("drafts");
   }
 
   function handleMoveToTrash(id: string) {
-    setInvitations((prev) =>
+    setSamples((prev) =>
       prev.map((item) =>
         item.id === id ? { ...item, isDeleted: true } : item
       )
@@ -246,7 +285,7 @@ export function HostInvitationsView() {
   }
 
   function handleRestore(id: string) {
-    setInvitations((prev) =>
+    setSamples((prev) =>
       prev.map((item) =>
         item.id === id ? { ...item, isDeleted: false } : item
       )
@@ -309,15 +348,18 @@ export function HostInvitationsView() {
           </p>
         </div>
 
-        <Link
-          href={localizePath(locale, "/templates")}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#48232d] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#5e2f3c]"
-        >
-          <Plus size={16} aria-hidden="true" />
-          <span>{isKhmer ? "បង្កើតធៀបថ្មី" : "Create Invitation"}</span>
-        </Link>
+        <CreateInvitationLink locale={locale} />
       </div>
 
+      {loadFailed ? (
+        <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">
+          {isKhmer ? "មិនអាចទាញយកសេចក្តីព្រាងបានទេ។ សូមផ្ទុកទំព័រឡើងវិញ។" : "Could not load your saved drafts. Refresh the page to try again."}
+        </p>
+      ) : drafts.some((draft) => draft.id === created) && (
+        <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
+          {isKhmer ? "បានរក្សាទុកធៀបជាសេចក្តីព្រាង។" : "Invitation saved as a private draft."}
+        </p>
+      )}
       {/* Filter Tabs & Search */}
       <section className="overflow-hidden rounded-2xl border border-[#efe2e5] bg-white">
         <div className="flex flex-col justify-between gap-3 border-b border-[#f2e6e9] px-4 py-3 sm:flex-row sm:items-center sm:px-6">
@@ -430,7 +472,8 @@ export function HostInvitationsView() {
                       >
                         {badge.label}
                       </span>
-                      <span className="rounded-full bg-[#fdf1f3] px-2.5 py-0.5 text-xs font-medium text-[#9e435a]">
+                      {!item.draft && <span className="text-xs text-[#775e65]">{isKhmer ? "គំរូ" : "Sample"}</span>}
+                      <span className="max-w-full truncate rounded-full bg-[#fdf1f3] px-2.5 py-0.5 text-xs font-medium text-[#9e435a]">
                         {isKhmer ? item.categoryKm : item.categoryEn}
                       </span>
                     </div>
@@ -442,7 +485,7 @@ export function HostInvitationsView() {
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6b5359]">
                       <span className="inline-flex items-center gap-1.5">
                         <Calendar size={13} aria-hidden="true" className="text-[#9e6f7a]" />
-                        <span>{formatDate(item.eventDate, locale)}</span>
+                        <span>{formatInvitationDate(item.eventDate, locale)}</span>
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <MapPin size={13} aria-hidden="true" className="text-[#9e6f7a]" />
@@ -461,72 +504,78 @@ export function HostInvitationsView() {
                     </div>
                   </div>
 
-                  {/* Row Actions */}
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {item.isDeleted ? (
-                      <button
-                        type="button"
-                        onClick={() => handleRestore(item.id)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#48232d] bg-white px-3.5 py-1.5 text-xs font-medium text-[#48232d] transition hover:bg-[#fdf1f3]"
-                      >
-                        <RotateCcw size={13} aria-hidden="true" />
-                        <span>{isKhmer ? "ស្តារឡើងវិញ" : "Restore"}</span>
-                      </button>
-                    ) : (
-                      <>
-                        {item.status === "published" && (
+                  {item.draft ? (
+                    <div className="min-w-0 text-sm text-[#6b5359] [overflow-wrap:anywhere]">
+                      <p>{formatInvitationTime(item.draft.event)}</p>
+                      <p>{formatInvitationAddress(item.draft.event)}</p>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {item.isDeleted ? (
+                        <button
+                          type="button"
+                          onClick={() => handleRestore(item.id)}
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#48232d] bg-white px-3.5 py-1.5 text-xs font-medium text-[#48232d] transition hover:bg-[#fdf1f3]"
+                        >
+                          <RotateCcw size={13} aria-hidden="true" />
+                          <span>{isKhmer ? "ស្តារឡើងវិញ" : "Restore"}</span>
+                        </button>
+                      ) : (
+                        <>
+                          {item.status === "published" && (
+                            <button
+                              type="button"
+                              onClick={() => setShareTarget(item)}
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#48232d] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#5e2f3c]"
+                            >
+                              <QrCode size={13} aria-hidden="true" />
+                              <span>{isKhmer ? "តំណ & QR" : "Link & QR"}</span>
+                            </button>
+                          )}
+
                           <button
                             type="button"
-                            onClick={() => setShareTarget(item)}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#48232d] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#5e2f3c]"
+                            onClick={() => handleTogglePublish(item.id)}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e6d5d9] bg-white px-3 py-1.5 text-xs font-medium text-[#48232d] transition hover:border-[#48232d]"
                           >
-                            <QrCode size={13} aria-hidden="true" />
-                            <span>{isKhmer ? "តំណ & QR" : "Link & QR"}</span>
+                            {item.status === "published" ? (
+                              <EyeOff size={13} aria-hidden="true" />
+                            ) : (
+                              <Eye size={13} aria-hidden="true" />
+                            )}
+                            <span>
+                              {item.status === "published"
+                                ? isKhmer
+                                  ? "ឈប់ផ្សាយ"
+                                  : "Unpublish"
+                                : isKhmer
+                                  ? "ផ្សាយ"
+                                  : "Publish"}
+                            </span>
                           </button>
-                        )}
 
-                        <button
-                          type="button"
-                          onClick={() => handleTogglePublish(item.id)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e6d5d9] bg-white px-3 py-1.5 text-xs font-medium text-[#48232d] transition hover:border-[#48232d]"
-                        >
-                          {item.status === "published" ? (
-                            <EyeOff size={13} aria-hidden="true" />
-                          ) : (
-                            <Eye size={13} aria-hidden="true" />
-                          )}
-                          <span>
-                            {item.status === "published"
-                              ? isKhmer
-                                ? "ឈប់ផ្សាយ"
-                                : "Unpublish"
-                              : isKhmer
-                                ? "ផ្សាយ"
-                                : "Publish"}
-                          </span>
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDuplicate(item)}
+                            title={isKhmer ? "ចម្លងធៀប" : "Duplicate"}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e6d5d9] bg-white px-3 py-1.5 text-xs font-medium text-[#6b5359] transition hover:border-[#48232d] hover:text-[#48232d]"
+                          >
+                            <Edit3 size={13} aria-hidden="true" />
+                            <span>{isKhmer ? "ចម្លង" : "Duplicate"}</span>
+                          </button>
 
-                        <button
-                          type="button"
-                          onClick={() => handleDuplicate(item)}
-                          title={isKhmer ? "ចម្លងធៀប" : "Duplicate"}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e6d5d9] bg-white px-3 py-1.5 text-xs font-medium text-[#6b5359] transition hover:border-[#48232d] hover:text-[#48232d]"
-                        >
-                          <Edit3 size={13} aria-hidden="true" />
-                          <span>{isKhmer ? "ចម្លង" : "Duplicate"}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleMoveToTrash(item.id)}
-                          aria-label={isKhmer ? "លុបទៅធុងសំរាម" : "Move to trash"}
-                          className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[#f2d6da] bg-white p-2 text-[#b42318] transition hover:bg-red-50"
-                        >
-                          <Trash2 size={14} aria-hidden="true" />
-                        </button>
-                      </>
-                    )}
-                  </div>
+                          <button
+                            type="button"
+                            onClick={() => handleMoveToTrash(item.id)}
+                            aria-label={isKhmer ? "លុបទៅធុងសំរាម" : "Move to trash"}
+                            className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[#f2d6da] bg-white p-2 text-[#b42318] transition hover:bg-red-50"
+                          >
+                            <Trash2 size={14} aria-hidden="true" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </article>
               );
             })}

@@ -54,6 +54,7 @@ export function HostSidebar({ locale, pathname, name }: SidebarProps) {
             const href = localizePath(locale, path);
             const selected =
               pathname === href ||
+              (path === "/invitations" && pathname.startsWith(href + "/")) ||
               (path === "/orders" && pathname.startsWith(localizePath(locale, "/cart/")));
             return (
               <Link

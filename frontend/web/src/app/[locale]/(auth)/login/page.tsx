@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { safeReturnPath } from "@/i18n/config";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AlertCircle, Lock, Mail } from "lucide-react";
 import { AuthCard } from "@/components/features/auth/AuthCard";
@@ -23,7 +23,9 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "";
 
-  const [locale, setLocale] = useState<"en" | "km">("en");
+  const params = useParams<{ locale: "en" | "km" }>();
+  const [locale, setLocale] = useState(params.locale);
+  const destination = safeReturnPath(nextPath, locale);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<LoginErrors>({});
@@ -75,8 +77,7 @@ function LoginForm() {
 
     try {
       await loginUser({ email: email.trim(), password });
-      const safeTarget = safeReturnPath(nextPath,locale);
-      router.push(safeTarget);
+      router.replace(destination);
       router.refresh();
     } catch (err) {
       setServerError(
@@ -104,7 +105,7 @@ function LoginForm() {
         <>
           {isKhmer ? "មិនទាន់មានគណនីមែនទេ? " : "Don’t have an account? "}
           <Link
-            href={`/${locale}/register`}
+            href={`/${locale}/register${nextPath ? "?next=" + encodeURIComponent(destination) : ""}`}
             className="font-semibold text-[#48232d] hover:underline"
           >
             {isKhmer ? "បង្កើតគណនី" : "Sign up"}
