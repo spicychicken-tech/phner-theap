@@ -137,12 +137,6 @@ Open a pull request that has the task ID, what changed, how you tested it, and p
 
 We do not judge people by number of commits or lines of code. We look at code, reviews, testing, design and documents, with proof.
 
-### Local Graphify files
-
-Git ignores `graphify-out/`. If you use Graphify, run `graphify update .` from the repository root after cloning or pulling source changes. Each teammate generates their own graph, reports and caches. Keep them out of commits.
-
-When you first pull the change that stops tracking this folder, Git may remove the old tracked copies. Save any snapshots you want to keep outside the repository before updating. You can regenerate the current graph afterward.
-
 ## Weekly check
 
 Every week the team checks progress and makes sure the issues, this repository and the course website say the same thing. We answer these questions: which tasks are done and what is the proof, what is blocked or late, what did we show or test, did the scope, dates, owners or risks change, and what is next.

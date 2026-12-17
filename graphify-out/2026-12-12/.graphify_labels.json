@@ -1,0 +1,13 @@
+{
+  "4": "Admin Package Dependencies",
+  "5": "Web Package Dependencies",
+  "7": "Backend TypeScript Configuration",
+  "9": "Admin TypeScript Configuration",
+  "10": "Web TypeScript Configuration",
+  "11": "Host and Guest ERD",
+  "13": "Backend Package Scripts",
+  "16": "Backend Jest Configuration",
+  "18": "Web API Client",
+  "19": "Nest CLI Configuration",
+  "20": "Frontend ESLint Configuration"
+}
