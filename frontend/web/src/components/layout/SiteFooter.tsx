@@ -24,8 +24,8 @@ const celebrationLinks = [
 const hostGuestLinks = [
   { href: "/login", label: "hostSignIn" },
   { href: "/dashboard", label: "liveRsvp" },
-  { href: "/profile", label: "invitationStudio" },
-  { href: "/templates", label: "guestLinks" },
+  { href: "/invitations/create", label: "invitationStudio" },
+  { href: "/guests", label: "guestLinks" },
   { href: "/templates", label: "giftQr" },
 ] as const;
 
@@ -43,9 +43,10 @@ export function SiteFooter({
   const exploreLinks = [
     { href: "/", label: labels.home },
     { href: "/templates", label: copy.invitationTemplates, popular: true },
-    { href: "/pricing", label: copy.pricingAndPlans },
-    { href: "/how-it-works", label: labels.howItWorks },
-    { href: "/about", label: copy.about },
+    { href: "#pricing", label: copy.pricingAndPlans },
+    { href: "#how-it-works", label: labels.howItWorks },
+    { href: "#features", label: labels.features },
+    { href: "/help", label: labels.help },
     { href: "/news", label: labels.news },
   ];
 
@@ -59,7 +60,7 @@ export function SiteFooter({
                 <Sparkles aria-hidden="true" size={13} />
                 {copy.calloutEyebrow}
               </p>
-              <h1 id="callout-title">{copy.calloutTitle}</h1>
+              <h2 id="callout-title">{copy.calloutTitle}</h2>
               <p className={styles.calloutDescription}>{copy.calloutDescription}</p>
             </div>
             <div className={styles.calloutActions}>

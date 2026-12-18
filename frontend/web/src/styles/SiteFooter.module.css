@@ -45,7 +45,7 @@
   flex: 0 0 auto;
 }
 
-.calloutCopy h1 {
+.calloutCopy h2 {
   margin: 0;
   color: #48232d;
   font-size: clamp(20px, 1.8vw, 26px);
@@ -340,7 +340,7 @@
   letter-spacing: normal;
 }
 
-.calloutCopy h1:lang(km) {
+.calloutCopy h2:lang(km) {
   line-height: 1.55;
 }
 

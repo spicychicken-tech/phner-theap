@@ -1,0 +1,232 @@
+﻿.preview, .cover {
+  display: grid;
+  position: relative;
+  container-type: inline-size;
+  color: #f9d892;
+  text-align: center;
+  background: #210508;
+  overflow: hidden;
+}
+.preview {
+  height: 100%;
+  place-items: center;
+  background: #210508;
+  --paper: url("/images/royal-lotus/paper-maroon.webp");
+}
+.preview button { cursor: pointer; }
+.preview button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+.start, .preview .cover { width: 100%; height: 100%; aspect-ratio: auto; }
+.cover {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  background: #550b14;
+  place-items: center;
+  align-content: center;
+  gap: 3cqw;
+  font: 400 5cqw/1.7 Moulpali, var(--font-khmer);
+  text-shadow: 0 2px 4px #35030a;
+}
+.cover::before, .guest::before, .letter > span:last-child { animation: enter .4s 4s both; }
+.letter::before {
+  content: "";
+  position: absolute;
+  inset: 10% 4% 2%;
+  border: 1px solid #efc482aa;
+  outline: 1px solid #efc48244;
+  outline-offset: -6px;
+  pointer-events: none;
+}
+.cover strong, .scene strong, .details strong {
+  font: 400 5cqw/1.8 Moul, var(--font-khmer);
+  color: #ffe4a6;
+}
+.mark {
+  width: 44%;
+  aspect-ratio: 1.17;
+  background: url("/images/royal-lotus/monogram.webp") center / contain no-repeat;
+}
+.start .cover { gap: 4.5cqw; }
+.cover .guest {
+  position: relative;
+  width: 84%;
+  padding: 4cqw 0;
+  background: #38050d66;
+}
+.guest::before { inset: 0; }
+.corners {
+  position: absolute;
+  inset: 2% 1%;
+  pointer-events: none;
+  background: url("/images/royal-lotus/corner.svg") top left / 8% no-repeat;
+}
+.corners:nth-child(2) { scale: -1 1; }
+.corners:nth-child(3) { scale: 1 -1; }
+.corners:nth-child(4) { scale: -1; }
+.scene > .corners { inset: 7% 8%; opacity: .6; background-size: 18%; }
+.letter .corners { inset: 6%; background-size: 11%; }
+.cover small { margin-top: 2cqw; font-size: 3.7cqw; }
+.tap {
+  width: 27%;
+  aspect-ratio: 1.5;
+  margin-left: 16%;
+  background: url("/images/royal-lotus/tap-hand.webp") center / contain no-repeat;
+}
+.tap::before {
+  content: "";
+  display: block;
+  width: 43%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #f6d097aa;
+  transform: translate(-30%, -30%);
+  box-shadow: 0 0 20px #ffdc8555;
+}
+.names, .back, .skip, .notice {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  font: 500 14px/1.5 var(--font-khmer);
+}
+.names { top: 21px; left: 5%; font-size: 4cqw; }
+.back ~ .names { left: 16%; }
+.back, .skip, .notice {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #a58256;
+  background: #210508;
+  border-radius: 9px;
+}
+.skip { right: 64px; left: auto; padding: 0 10px; }
+.notice { inset: auto 10% 4%; }
+.preview video { width: 100%; max-height: 100dvh; }
+.scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+
+  animation: scene 5.6s both;
+}
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  z-index: -1;
+  background: linear-gradient(#200407c9, #130206ec), url("/images/royal-lotus/couple.jpg") center / cover;
+  filter: blur(10px);
+}
+.scene > strong { position: absolute; top: 20%; animation: vanish 1s 1.3s both; }
+.envelope {
+  width: 88%;
+  aspect-ratio: 1.04;
+  position: relative;
+
+  font: 500 4cqw/1.6 Moul, var(--font-khmer);
+  animation: lower 5.6s both;
+}
+.envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #410810 var(--paper);
+  box-shadow: 0 12px 32px #000b;
+  animation: vanish .6s 3.9s both;
+}
+.envelope > div { position: absolute; inset: 0; }
+.envelope .flap {
+  z-index: 3;
+  background: linear-gradient(#a3535844, #41040966), var(--paper);
+  clip-path: polygon(0 0,100% 0,50% 49%);
+  transform-origin: top;
+  padding-top: 6%;
+  animation: unfold 1s 2s both, vanish .6s 3.9s both;
+}
+.pocket {
+  padding-top: 81%;
+  background: linear-gradient(135deg, transparent 49%, #35040baa 50%, transparent 51%),
+    linear-gradient(45deg, transparent 49%, #35040baa 50%, transparent 51%), var(--paper);
+  clip-path: polygon(0 0,50% 49%,100% 0,100% 100%,0 100%);
+  font-family: var(--font-khmer);
+  border: 1px solid #a6764d;
+  animation: vanish .6s 3.9s both;
+}
+.envelope .seal {
+  inset: 39% 40% auto;
+  aspect-ratio: 1;
+  z-index: 4;
+  background: url("/images/royal-lotus/wax-seal.svg") center / contain;
+  filter: drop-shadow(1px 4px 5px #220006);
+  animation: vanish .55s 1.4s both;
+}
+.envelope .letter {
+  inset: 5%;
+  display: grid;
+  place-content: center;
+  gap: 4cqw;
+  background: radial-gradient(#7c1a28, #39070e);
+  border: 1px solid #d4a460;
+  animation: lift 5.6s both;
+}
+.letter::before { inset: 5%; }
+.letter::after {
+  content: "";
+  width: 12%;
+  height: 10%;
+  position: absolute;
+  top: 13%;
+  left: 44%;
+  background: url("/images/royal-lotus/crest.svg") center / contain no-repeat;
+}
+.pages {
+  position: absolute;
+  inset: 64px 3% 2%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pages:has(+ .notice) { bottom: calc(4% + 58px); }
+.pages > img { margin-top: 12px; width: 100%; border-radius: 9px; }
+.details {
+  width: 100%;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  background: linear-gradient(#380406dc,#5b0a10b8,#260205f2), url("/images/royal-lotus/couple.jpg") center / cover;
+  border-radius: 9px;
+  border: 1px solid #dbad6b99;
+  font: 400 4.5cqw/1.8 Moulpali, var(--font-khmer);
+}
+
+.details i { font: italic 5cqw Georgia, serif; }
+.details p { font-size: 8cqw; }
+.details time { padding: 5% 4%; border-block: 1px solid #dbad6b99; font-size: 5cqw; }
+.crest { width: 24%; height: 11%; background: url("/images/royal-lotus/template-2-crest.png") center / contain no-repeat; }
+@keyframes scene { 0%,100% { opacity: 0; } 6%,94% { opacity: 1; } }
+@keyframes vanish { to { opacity: 0; } }
+@keyframes unfold { 55% { z-index: 3; } 56%,100% { z-index: 0; } to { transform: perspective(900px) rotateX(180deg); color: transparent; } }
+@keyframes lower { 0%,38% { transform: translateY(0); } 60%,100% { transform: translateY(14%); } }
+@keyframes lift {
+  0%,52% { transform: translateY(0); }
+  70% { transform: translateY(-29%); }
+  85%,100% { transform: translateY(-20%) scale(1.07); }
+}
+@keyframes enter { from { opacity: 0; translate: 0 12px; } }
+@keyframes drift { to { translate: 0 -6%; } }
+@keyframes pulse { to { filter: brightness(1.3); } }
+@keyframes silk { from { background-size: max(100%, 51dvh) auto; } to { background-size: max(106%, 54dvh) auto; } }
+@keyframes press { to { scale: .9; } }
+@media (prefers-reduced-motion: no-preference) {
+  .start .cover { animation: silk 18s ease-in-out alternate infinite; }
+  .start .cover > *, .details { animation: enter 1s both; }
+  .start .mark { animation: enter 1s both, drift 3.5s ease-in-out infinite alternate; }
+  .start .guest { animation: enter 1s .35s both, pulse 1.5s infinite alternate; }
+  .start .tap { animation: enter 1s .6s both, press 1s infinite alternate; transform-origin: top left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene, .scene * { animation-duration: 1ms !important; animation-delay: 0s !important; }
+}

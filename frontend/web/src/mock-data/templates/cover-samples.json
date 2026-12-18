@@ -1,0 +1,27 @@
+{
+  "engagement": {
+    "title": "Engagement",
+    "mark": "S & V",
+    "subtitle": "Sokha and Vanna"
+  },
+  "birthday": {
+    "title": "Birthday party",
+    "mark": "25",
+    "subtitle": "Sreyneang"
+  },
+  "housewarming": {
+    "title": "Housewarming",
+    "mark": "Home",
+    "subtitle": "The Dara family"
+  },
+  "graduation": {
+    "title": "Graduation",
+    "mark": "2026",
+    "subtitle": "Sophea"
+  },
+  "wedding": {
+    "title": "Wedding invitation",
+    "mark": "D & S",
+    "subtitle": "Dara and Sophea"
+  }
+}

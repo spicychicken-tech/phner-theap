@@ -17,12 +17,120 @@ export const en = {
     close: "Close the envelope",
     linkHint: "Looking for an invitation? Ask your host to resend the link.",
   },
+  home: {
+    eyebrow: "Cambodian digital invitations",
+    title: "Your celebration,",
+    accent: "beautifully invited.",
+    description: "Create invitations in Khmer and English, share a link or QR code, and keep track of every RSVP.",
+    start: "Create invitation",
+    featured: "Featured templates",
+    close: "Close preview",
+    preview: "Preview",
+    features: [
+      "Write your invitation in Khmer and English.",
+      "Send each guest a personal link or QR code.",
+      "Track replies and read wishes from your guests."
+    ],
+    browse: "View all templates",
+    startFree: "Start for free",
+    plans: [
+      [
+        "Free",
+        "Every new account includes basic invitation designs."
+      ],
+      [
+        "Subscription",
+        "Use premium designs across all invitations for a month or a year."
+      ],
+      [
+        "One-time",
+        "Unlock premium features for a single invitation."
+      ]
+    ],
+    search: "Search templates",
+    colors: "Filter by color",
+    occasions: {
+      all: "All",
+      wedding: "Wedding",
+      engagement: "Engagement",
+      birthday: "Birthday",
+      housewarming: "Housewarming",
+      graduation: "Graduation",
+    },
+    compact: "Compact grid",
+    lotusPreview: {
+      open: "Open invitation",
+      skip: "Skip intro",
+      back: "Back to cover",
+      loading: "Loading film…",
+      unavailable: "Film unavailable. Showing the invitation.",
+    },
+    tones: {
+      maroon: "Maroon",
+      all: "All colors",
+      green: "Green",
+      pink: "Pink",
+      blue: "Blue",
+      gold: "Gold",
+      ivory: "Ivory"
+    },
+    grid: "Grid view",
+    list: "List view",
+    results: "Designs",
+    empty: "No designs match these filters.",
+    reset: "Clear filters",
+    faq: [
+      [
+        "How do I preview an invitation?",
+        "Open Templates and select a cover. Close it with the × button or press Escape to return to the collection."
+      ],
+      [
+        "Can I browse without an account?",
+        "Yes. Browse and preview every design before signing up. Choose Create invitation on the homepage to register."
+      ],
+      [
+        "How do I change languages?",
+        "Choose EN or ខ្មែរ in the navigation bar. You’ll stay on the same page."
+      ],
+      [
+        "How do I open an invitation I received?",
+        "Follow the personal link or scan the QR code from your host. Ask them for a fresh link if it doesn’t open."
+      ]
+    ],
+    updates: [
+      [
+        "Six wedding designs",
+        "Explore floral covers from Orchid to Jade Fern. Select any card to see its full invitation cover."
+      ],
+      [
+        "A faster way to browse",
+        "Find designs by name, description or color. Switch between a gallery and a compact list without losing your filters."
+      ],
+      [
+        "Khmer and English navigation",
+        "Switch languages on the homepage, in the library or while reading Help."
+      ]
+    ],
+    covers: {
+      royal: "Golden lotus on maroon silk",
+      orchid: "White orchids and soft sage silk",
+      rose: "Garden roses on blush satin",
+      blue: "Blue silk and lily of the valley",
+      gold: "Gilded stems in warm lamplight",
+      pearl: "Calla lilies and ivory linen",
+      jade: "White blossoms and deep green ferns",
+    },
+    steps: [
+      "Choose a design for your celebration.",
+      "Add your names, date and venue in Khmer or English.",
+      "Share a link or QR code and track replies."
+    ]
+  },
   header: {
     desktopEyebrow: "Cambodia’s digital invitation platform",
     mobileEyebrow: "Digital invitations",
     chooseLanguage: "Choose language",
     homeLabel: "Phner Theap home",
-    beta: "Beta version",
     navigation: "Main navigation",
     signIn: "Sign in",
     accountMenu: "Account menu",
@@ -97,7 +205,9 @@ export const en = {
     templates: "Templates",
     pricing: "Pricing",
     howItWorks: "How it works",
-    about: "About us",
+    features: "Features",
+    help: "Help",
+    catalog: "Open template library",
     news: "What’s new",
   },
   footer: {

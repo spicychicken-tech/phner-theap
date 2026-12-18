@@ -1,0 +1,300 @@
+{
+  "id": "royal",
+  "revision": 1,
+  "schemaVersion": 1,
+  "preset": "lotus-envelope",
+  "canvas": {
+    "width": 720,
+    "height": 1280,
+    "background": "#550b14"
+  },
+  "assets": {
+    "splash": "/images/royal-lotus/splash-lotus-maroon.jpg",
+    "monogram": "/images/royal-lotus/monogram.webp",
+    "tap": "/images/royal-lotus/tap-hand.webp",
+    "crest": "/images/royal-lotus/template-2-crest.png",
+    "portrait": "/images/royal-lotus/hero-angkor-seated.jpg",
+    "intro": "/images/royal-lotus/intro.mp4"
+  },
+  "sections": [
+    {
+      "id": "cover",
+      "layers": [
+        {
+          "id": "background",
+          "type": "image",
+          "assetId": "splash",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 720,
+            "height": 1280
+          },
+          "editable": []
+        },
+        {
+          "id": "monogram",
+          "type": "image",
+          "assetId": "monogram",
+          "frame": {
+            "x": 200,
+            "y": 140,
+            "width": 320,
+            "height": 260
+          },
+          "editable": []
+        },
+        {
+          "id": "heading",
+          "type": "text",
+          "sample": {
+            "km": "សិរីមង្គលអាពាហ៍ពិពាហ៍"
+          },
+          "lang": "km",
+          "frame": {
+            "x": 36,
+            "y": 430,
+            "width": 648,
+            "height": 95
+          },
+          "color": "#ffe4a6",
+          "fontSize": 36,
+          "editable": [
+            "text",
+            "color",
+            "position"
+          ],
+          "binding": "event.eventName"
+        },
+        {
+          "id": "welcome",
+          "type": "text",
+          "sample": {
+            "km": "សូមគោរពអញ្ជើញ"
+          },
+          "lang": "km",
+          "frame": {
+            "x": 36,
+            "y": 540,
+            "width": 648,
+            "height": 85
+          },
+          "color": "#ffe4a6",
+          "fontSize": 34,
+          "editable": [
+            "text",
+            "color",
+            "position"
+          ]
+        },
+        {
+          "id": "guest",
+          "type": "text",
+          "sample": {
+            "km": "ភ្ញៀវកិត្តិយស"
+          },
+          "lang": "km",
+          "frame": {
+            "x": 36,
+            "y": 655,
+            "width": 648,
+            "height": 105
+          },
+          "color": "#ffe4a6",
+          "fontSize": 40,
+          "editable": [
+            "text",
+            "color",
+            "position"
+          ]
+        },
+        {
+          "id": "prompt",
+          "type": "text",
+          "sample": {
+            "km": "—　សូមចុចបើកធៀប　—"
+          },
+          "lang": "km",
+          "frame": {
+            "x": 36,
+            "y": 800,
+            "width": 648,
+            "height": 75
+          },
+          "color": "#ffe4a6",
+          "fontSize": 26,
+          "editable": [
+            "text",
+            "color",
+            "position"
+          ]
+        },
+        {
+          "id": "tap",
+          "type": "image",
+          "assetId": "tap",
+          "frame": {
+            "x": 310,
+            "y": 890,
+            "width": 178,
+            "height": 120
+          },
+          "editable": []
+        }
+      ]
+    },
+    {
+      "id": "details",
+      "layers": [
+        {
+          "id": "crest",
+          "type": "image",
+          "assetId": "crest",
+          "frame": {
+            "x": 265,
+            "y": 60,
+            "width": 190,
+            "height": 155
+          },
+          "editable": []
+        },
+        {
+          "id": "heading",
+          "type": "text",
+          "sample": {
+            "km": "សិរីមង្គលអាពាហ៍ពិពាហ៍"
+          },
+          "lang": "km",
+          "frame": {
+            "x": 36,
+            "y": 260,
+            "width": 648,
+            "height": 100
+          },
+          "color": "#ffe4a6",
+          "fontSize": 36,
+          "editable": [
+            "text",
+            "color",
+            "position"
+          ],
+          "binding": "event.eventName"
+        },
+        {
+          "id": "english-title",
+          "type": "text",
+          "sample": {
+            "en": "The Wedding Invitation"
+          },
+          "lang": "en",
+          "frame": {
+            "x": 36,
+            "y": 370,
+            "width": 648,
+            "height": 75
+          },
+          "color": "#ffe4a6",
+          "fontSize": 34,
+          "editable": [
+            "text",
+            "color",
+            "position"
+          ]
+        },
+        {
+          "id": "names",
+          "type": "text",
+          "sample": {
+            "km": "ឡុង សុវណ្ណារិទ្ធិ\n&\nចាង ដានី"
+          },
+          "lang": "km",
+          "frame": {
+            "x": 36,
+            "y": 475,
+            "width": 648,
+            "height": 310
+          },
+          "color": "#ffe4a6",
+          "fontSize": 52,
+          "editable": [
+            "text",
+            "color",
+            "position"
+          ]
+        },
+        {
+          "id": "english-names",
+          "type": "text",
+          "sample": {
+            "en": "Long Sovannarith & Chang Dany"
+          },
+          "lang": "en",
+          "frame": {
+            "x": 36,
+            "y": 810,
+            "width": 648,
+            "height": 70
+          },
+          "color": "#ffe4a6",
+          "fontSize": 32,
+          "editable": [
+            "text",
+            "color",
+            "position"
+          ]
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "sample": {
+            "km": "ថ្ងៃអាទិត្យ　២០　ធ្នូ　២០២៦"
+          },
+          "lang": "km",
+          "frame": {
+            "x": 36,
+            "y": 920,
+            "width": 648,
+            "height": 80
+          },
+          "color": "#ffe4a6",
+          "fontSize": 34,
+          "editable": [
+            "text",
+            "color",
+            "position"
+          ]
+        },
+        {
+          "id": "lunar-date",
+          "type": "text",
+          "sample": {
+            "km": "ត្រូវនឹង ថ្ងៃអាទិត្យ ១១កើត ខែមិគសិរ\nឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០"
+          },
+          "lang": "km",
+          "frame": {
+            "x": 36,
+            "y": 1040,
+            "width": 648,
+            "height": 160
+          },
+          "color": "#ffe4a6",
+          "fontSize": 29,
+          "editable": [
+            "text",
+            "color",
+            "position"
+          ]
+        }
+      ]
+    }
+  ],
+  "envelope": {
+    "names": "ឡុង សុវណ្ណារិទ្ធិ  &  ចាង ដានី",
+    "heading": "សិរីមង្គលអាពាហ៍ពិពាហ៍",
+    "welcome": "សូមគោរពអញ្ជើញ",
+    "guest": "ភ្ញៀវកិត្តិយស",
+    "date": "២០ · ១២ · ២០២៦",
+    "filmAssetId": "intro",
+    "photoAssetId": "portrait"
+  }
+}
