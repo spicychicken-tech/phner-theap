@@ -1,0 +1,163 @@
+[
+  {
+    "id": "royal",
+    "occasion": "wedding",
+    "tone": "maroon",
+    "name": "Royal Lotus",
+    "featured": false,
+    "preset": "lotus-envelope",
+    "caption": "royal"
+  },
+  {
+    "id": "orchid",
+    "occasion": "wedding",
+    "tone": "green",
+    "name": "Orchid",
+    "ink": "#314738",
+    "panel": "#f8f4e8",
+    "featured": true,
+    "preset": "photo-cover",
+    "thumbnail": "/images/home/orchid-cover.jpg",
+    "caption": "orchid"
+  },
+  {
+    "id": "rose",
+    "occasion": "wedding",
+    "tone": "pink",
+    "name": "Rosewater",
+    "ink": "#683f4d",
+    "panel": "#faeeea",
+    "featured": true,
+    "preset": "photo-cover",
+    "thumbnail": "/images/home/rose-cover.jpg",
+    "caption": "rose"
+  },
+  {
+    "id": "blue",
+    "occasion": "wedding",
+    "tone": "blue",
+    "name": "Moonflower",
+    "ink": "#354d64",
+    "panel": "#edf1f3",
+    "featured": true,
+    "preset": "photo-cover",
+    "thumbnail": "/images/home/blue-cover.jpg",
+    "caption": "blue"
+  },
+  {
+    "id": "gold",
+    "occasion": "wedding",
+    "tone": "gold",
+    "name": "Amberlight",
+    "ink": "#f9e4aa",
+    "panel": "#3b2317",
+    "featured": false,
+    "preset": "photo-cover",
+    "thumbnail": "/images/home/gold-cover.jpg",
+    "caption": "gold"
+  },
+  {
+    "id": "pearl",
+    "occasion": "wedding",
+    "tone": "ivory",
+    "name": "Ivory Pearl",
+    "ink": "#564736",
+    "panel": "#f8f3e7",
+    "featured": false,
+    "preset": "photo-cover",
+    "thumbnail": "/images/home/pearl-cover.jpg",
+    "caption": "pearl"
+  },
+  {
+    "id": "jade",
+    "occasion": "wedding",
+    "tone": "green",
+    "name": "Jade Fern",
+    "ink": "#edf2da",
+    "panel": "#1c352a",
+    "featured": false,
+    "preset": "photo-cover",
+    "thumbnail": "/images/home/jade-cover.jpg",
+    "caption": "jade"
+  },
+  {
+    "id": "lotus",
+    "occasion": "engagement",
+    "tone": "pink",
+    "name": "Lotus Blush",
+    "ink": "#832c49",
+    "panel": "#ffded7",
+    "featured": false,
+    "preset": "ornament-cover"
+  },
+  {
+    "id": "celadon",
+    "occasion": "engagement",
+    "tone": "green",
+    "name": "Celadon",
+    "ink": "#fce2a0",
+    "panel": "#16483f",
+    "featured": false,
+    "preset": "ornament-cover"
+  },
+  {
+    "id": "confetti",
+    "occasion": "birthday",
+    "tone": "gold",
+    "name": "Golden Hour",
+    "ink": "#733313",
+    "panel": "#ffdf93",
+    "featured": false,
+    "preset": "ornament-cover"
+  },
+  {
+    "id": "midnight",
+    "occasion": "birthday",
+    "tone": "blue",
+    "name": "Midnight Wish",
+    "ink": "#ffdfaf",
+    "panel": "#192e55",
+    "featured": false,
+    "preset": "ornament-cover"
+  },
+  {
+    "id": "terrace",
+    "occasion": "housewarming",
+    "tone": "ivory",
+    "name": "Sunlit Terrace",
+    "ink": "#804427",
+    "panel": "#fff3db",
+    "featured": false,
+    "preset": "ornament-cover"
+  },
+  {
+    "id": "grove",
+    "occasion": "housewarming",
+    "tone": "green",
+    "name": "Olive Grove",
+    "ink": "#2c4739",
+    "panel": "#d1dfba",
+    "featured": false,
+    "preset": "ornament-cover"
+  },
+  {
+    "id": "laurel",
+    "occasion": "graduation",
+    "tone": "blue",
+    "name": "Blue Laurel",
+    "ink": "#213e69",
+    "panel": "#d9eaff",
+    "featured": false,
+    "preset": "ornament-cover"
+  },
+  {
+    "id": "honors",
+    "occasion": "graduation",
+    "tone": "gold",
+    "name": "Golden Honors",
+    "ink": "#f8d993",
+    "panel": "#542035",
+    "featured": false,
+    "preset": "ornament-cover"
+  }
+]
