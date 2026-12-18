@@ -48,7 +48,32 @@ for (const { locale, alternate, title, navigation, heading, footer } of localize
     assert.ok(html.includes(`<html lang="${locale}"`));
     assert.ok(html.includes(`<title>${title}</title>`));
     assert.ok(html.includes(`aria-label="${navigation}"`));
-    assert.ok(html.includes(`<h1 id="callout-title">${heading}</h1>`));
+    assert.ok(html.includes(`<h2 id="callout-title">${heading}</h2>`));
+    assert.equal(html.match(/<h1[ >]/g)?.length, 1);
+    assert.ok(html.includes(locale === "en" ? "Your celebration," : "ពិធីពិសេសរបស់អ្នក"));
+    for (const id of ["home", "how-it-works", "features", "pricing", "templates"]) {
+      assert.ok(html.includes('id="' + id + '"'));
+      assert.ok(html.includes('href="/' + locale + '#' + id + '"'));
+    }
+    assert.ok(html.includes(locale === "km" ? "ផ្កាកុលាបលើសាតាំងពណ៌ផ្កាឈូក" : "Garden roses on blush satin"));
+    for (const page of ["templates", "help", "news"]) {
+      const path = "/" + locale + "/" + page;
+      assert.ok(html.includes('href="' + path + '"'));
+      const response = await fetch(new URL(path, baseUrl));
+      assert.equal(response.status, 200);
+      const content = await response.text();
+      assert.ok(content.includes('href="/' + alternate + '/' + page + '"'));
+      if (page === "templates") {
+        assert.ok(content.includes('type="search"'));
+        assert.equal(content.match(/aria-haspopup="dialog"/g)?.length, 15);
+        assert.ok(content.includes("Royal Lotus"));
+        assert.ok(content.includes("Golden Honors"));
+        for (const cover of ["orchid", "rose", "blue", "gold", "pearl", "jade"]) {
+          assert.ok(content.includes('"/images/home/' + cover + '-cover.jpg"'));
+        }
+      }
+    }
+    assert.ok(html.includes(`href="/${locale}/register"`));
     assert.ok(html.includes(`href="/${locale}/privacy">${footer}</a>`));
     const languageNav = html.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
     assert.match(languageNav, /hrefLang="en"[^>]*href="\/en">.*?<span>EN<\/span>.*?hrefLang="km"[^>]*href="\/km">.*?<span>ខ្មែរ<\/span>/s);

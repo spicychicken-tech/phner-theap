@@ -32,11 +32,13 @@ import { type AuthUser, getCurrentUser, logoutUser } from "@/lib/auth";
 import styles from "@/styles/SiteHeader.module.css";
 
 const navigation = [
-  { href: "/", label: "home" },
-  { href: "/templates", label: "templates" },
-  { href: "/pricing", label: "pricing" },
-  { href: "/how-it-works", label: "howItWorks" },
-  { href: "/about", label: "about" },
+  { href: "#home", label: "home" },
+  { href: "#how-it-works", label: "howItWorks" },
+  { href: "#features", label: "features" },
+  { href: "#pricing", label: "pricing" },
+  { href: "#templates", label: "templates" },
+  { href: "/templates", label: "catalog" },
+  { href: "/help", label: "help" },
   { href: "/news", label: "news" },
 ] as const;
 
@@ -143,8 +145,8 @@ export function SiteHeader({
   function isNavActive(itemHref: string): boolean {
     if (host) return false;
     const localized = localizePath(locale, itemHref);
-    if (itemHref === "/") {
-      return pathname === localized || pathname === `${localized}/`;
+    if (itemHref === "#home") {
+      return pathname === localizePath(locale) || pathname === `${localizePath(locale)}/`;
     }
     return pathname === localized || pathname.startsWith(`${localized}/`);
   }

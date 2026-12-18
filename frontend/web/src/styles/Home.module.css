@@ -1,0 +1,167 @@
+.home {
+  color: var(--ink);
+  background: #fffafa;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 44vw;
+  background: var(--blush);
+}
+
+.hero img {
+  z-index: -1;
+  object-fit: cover;
+  object-position: 54% center;
+}
+
+.copy {
+  margin-left: 7%;
+  width: 39%;
+  padding: 4vw 0;
+}
+
+.eyebrow, .actions, .actions a, .section h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.eyebrow {
+  font: 600 clamp(11px, .88vw, 16px) "Kantumruy Pro", system-ui, sans-serif;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.eyebrow:lang(km) { letter-spacing: normal; font-size: 16px; }
+
+.hero h1 {
+  margin: 1.6vw 0;
+  font-size: 4.65vw;
+  letter-spacing: -.044em;
+  line-height: 1.13;
+  font-weight: 500;
+}
+
+.hero em {
+  display: block;
+  color: var(--rose);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.hero h1:lang(km), .hero em:lang(km) {
+  font: 600 3.75vw/1.55 "Kantumruy Pro", system-ui, sans-serif;
+  letter-spacing: normal;
+}
+
+.description, .steps {
+  color: #623945;
+  font: 400 clamp(16px, 1.3vw, 25px)/1.65 "Kantumruy Pro", system-ui, sans-serif;
+}
+
+.description { max-width: 25em; }
+
+.actions {
+  margin-top: 2.3vw;
+  flex-wrap: wrap;
+}
+
+.actions a {
+  justify-content: center;
+  padding: .95em 1.45em;
+  border-radius: 40px;
+  border: 1px solid var(--ink);
+  font: 600 clamp(14px, 1.06vw, 20px) "Kantumruy Pro", system-ui, sans-serif;
+}
+
+.actions a:first-child, .actions a:hover {
+  background: var(--ink);
+  color: white;
+}
+
+.actions a:first-child:hover { background: var(--rose); }
+
+.section { padding: 4vw 7%; text-align: center; }
+.section:nth-child(odd) { background: var(--blush); }
+.section h2 {
+  justify-content: center;
+  gap: 22px;
+  font-size: clamp(28px, 2.75vw, 56px);
+  letter-spacing: -.025em;
+  margin-bottom: 2.5vw;
+}
+
+.section h2::before, .section h2::after {
+  content: "";
+  width: 68px;
+  height: 1px;
+  background: var(--line);
+}
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6vw; }
+.steps svg { margin: 0 auto 14px; color: var(--rose); }
+
+@media (max-width: 1150px) {
+  .copy { margin-left: 5%; width: 41%; }
+  .actions a { padding: 13px; gap: 7px; }
+}
+
+@media (max-width: 900px) {
+  .hero { display: block; padding-bottom: 78vw; }
+  .hero img {
+    top: auto !important;
+    height: 78vw !important;
+    object-position: right;
+    mask-image: linear-gradient(transparent, black 15%);
+  }
+  .copy { margin: auto; width: 92%; text-align: center; padding: 42px 0 12px; }
+  .hero h1 { font-size: min(10.7vw, 70px); margin: 18px 0; }
+  .hero h1:lang(km), .hero em:lang(km) { font-size: min(8.4vw, 50px); }
+  .description { margin: auto; max-width: 32em; text-wrap: balance; }
+  .eyebrow, .actions { justify-content: center; }
+  .actions { margin-top: 24px; gap: 9px; }
+  .section { padding: 36px 5%; }
+  .section h2 { margin-bottom: 25px; gap: 12px; }
+  .section h2::before, .section h2::after { width: 8vw; }
+  .steps { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 430px) {
+  .actions a { padding-inline: 12px; }
+  .actions svg { display: none; }
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 36px;
+  padding: 14px 24px;
+  border-radius: 30px;
+  background: var(--ink);
+  color: white;
+  font: 600 15px/1.5 "Kantumruy Pro", system-ui, sans-serif;
+}
+.more:hover { background: var(--rose); }
+.steps h3 { margin-bottom: 10px; font: 500 26px var(--font-khmer); color: var(--ink); }
+
+.page {
+  background: linear-gradient(var(--blush), #fffafa 320px);
+  color: var(--ink);
+  padding: clamp(36px, 4vw, 72px) 6% 80px;
+  min-height: 72svh;
+}
+.page h1 {
+  font: 500 clamp(38px, 4vw, 64px)/1.4 var(--font-en);
+  text-align: center;
+  margin-bottom: 32px;
+}
+.page h1:lang(km) { font-family: var(--font-khmer); }
+.reading { max-width: 760px; margin: auto; }
+.reading details, .reading article { border-bottom: 1px solid var(--line); padding: 20px 0; }
+.reading summary, .reading h2 { font-size: clamp(19px, 2vw, 26px); font-weight: 500; }
+.reading summary { cursor: pointer; }
+.reading p { font: 16px/1.75 "Kantumruy Pro", system-ui, sans-serif; margin-top: 12px; }
