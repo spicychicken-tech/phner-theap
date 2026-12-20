@@ -1,0 +1,38 @@
+name: Approved project task
+description: Track implementation and completion evidence for an existing PT task.
+title: "PT-XXX: "
+body:
+  - type: input
+    id: task
+    attributes:
+      label: Task ID
+      description: Use the existing ID from plan.md (PT-001 to PT-056).
+      placeholder: PT-003
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Owner and planned dates
+      description: Copy the owner and dates from plan.md; this form does not change the plan.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Approved acceptance criteria
+      description: Copy the relevant acceptance criteria and list dependencies.
+    validations:
+      required: true
+  - type: textarea
+    id: implementation
+    attributes:
+      label: Implementation plan
+      description: List the smallest changes needed, affected apps, and relevant tests.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Completion evidence
+      description: Add PRs, CI runs, test results, screenshots, and teammate review before closing.
