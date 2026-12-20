@@ -48,8 +48,7 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     href: "/templates",
     labelEn: "Templates",
     labelKm: "គំរូធៀបអញ្ជើញ",
-    sprint: "S2",
-    status: "upcoming",
+    status: "active",
     icon: Palette,
   },
   {

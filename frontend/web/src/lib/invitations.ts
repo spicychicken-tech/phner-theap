@@ -6,6 +6,7 @@ export interface TemplateChoice {
   id: string;
   name: Record<Locale, string>;
   ceremony: Record<Locale, string>;
+  previewImage: string;
 }
 
 export function getCreationOptions(signal: AbortSignal) {

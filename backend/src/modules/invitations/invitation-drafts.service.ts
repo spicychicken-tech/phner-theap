@@ -13,10 +13,12 @@ export class InvitationDraftsService {
   ) {}
 
   async create(hostId: string, input: CreateInvitationDto) {
-    const { templateId, title, event } = this.creation.validate(input).data;
+    const templateSnapshot = await this.creation.selectedTemplate(input);
+    const { templateId, title, event } = input;
     const draft = await this.invitations.create({
       hostId: new Types.ObjectId(hostId),
       templateId,
+      templateSnapshot,
       title,
       event,
       status: "draft",

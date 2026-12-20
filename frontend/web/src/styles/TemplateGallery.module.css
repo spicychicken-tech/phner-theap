@@ -156,6 +156,7 @@
   border-radius: 9px;
   padding: 9px;
 }
+.useTemplate { position: absolute; z-index: 4; bottom: 16px; left: 50%; transform: translateX(-50%); border-radius: 999px; padding: 12px 20px; background: #48232d; color: white; white-space: nowrap; font-weight: 600; }
 .dialog::backdrop { background: #35181eca; }
 .dialog > button {
   position: absolute;

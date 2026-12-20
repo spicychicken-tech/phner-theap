@@ -609,9 +609,9 @@
     "semantic_hash": ""
   },
   "frontend/web/src/app/[locale]/(public)/page.tsx": {
-    "mtime": 1797561040.4455204,
-    "seen": 1797561058.9210594,
-    "ast_hash": "f7190fb45646860ca6372db3f244cfa5",
+    "mtime": 1797561348.9546905,
+    "seen": 1797561370.4961398,
+    "ast_hash": "dea932cb00a4ca45f1301fca241ef001",
     "semantic_hash": ""
   },
   "frontend/web/src/app/[locale]/layout.tsx": {
@@ -927,9 +927,9 @@
     "semantic_hash": ""
   },
   "frontend/web/src/app/[locale]/(public)/templates/page.tsx": {
-    "mtime": 1797561040.4455204,
-    "seen": 1797561058.9210606,
-    "ast_hash": "470070e07e7646ca358b89a3b0d1195d",
+    "mtime": 1797561348.9556918,
+    "seen": 1797561370.496141,
+    "ast_hash": "b77284cb1b594e766c3a9b32efcc7523",
     "semantic_hash": ""
   },
   "frontend/web/src/styles/Home.module.css": {
@@ -2103,9 +2103,9 @@
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/templates/InvitationCover.tsx": {
-    "mtime": 1797561040.4455204,
-    "seen": 1797561058.9210892,
-    "ast_hash": "ed94dad1827bd15a60d9a83ae0ad72e0",
+    "mtime": 1797561348.9546905,
+    "seen": 1797561370.496168,
+    "ast_hash": "f2df62c63885eb7f616d048601184973",
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/templates/TemplateSection.tsx": {
@@ -2145,21 +2145,21 @@
     "semantic_hash": ""
   },
   "plans/invitation-templates.md": {
-    "mtime": 1797558482.861283,
-    "seen": 1797558855.5636597,
-    "ast_hash": "7c20e8256c537ca34b197571e4a3db23",
+    "mtime": 1797561348.9556918,
+    "seen": 1797561370.496221,
+    "ast_hash": "f3aafd3cd0c0f8749ec44e98a18ef8cb",
     "semantic_hash": ""
   },
-  "frontend/web/src/components/features/templates/LotusPreview.tsx": {
-    "mtime": 1797561040.4446173,
-    "seen": 1797561058.9210906,
-    "ast_hash": "76164691410dc1393c853cc9ea1f517c",
+  "frontend/web/src/components/features/templates/LotusEnvelope.tsx": {
+    "mtime": 1797561348.9546905,
+    "seen": 1797561370.4961689,
+    "ast_hash": "7ff67964378b34598560bdab9848ea3b",
     "semantic_hash": ""
   },
-  "frontend/web/src/components/features/templates/TemplateGallery.tsx": {
-    "mtime": 1797561040.4446173,
-    "seen": 1797561058.9210913,
-    "ast_hash": "da41b4bc71bdb57eb49fb0b1fe465523",
+  "frontend/web/src/components/features/templates/TemplateBrowser.tsx": {
+    "mtime": 1797561348.9546905,
+    "seen": 1797561370.49617,
+    "ast_hash": "4c3535eb035cea532e7b4f7b5da87433",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {
