@@ -1,9 +1,11 @@
 ## Task and result
 
-Task: PT-XXX  
-Related issue: #
+Plan task: PT-XXX (from `plan.md`)
 
-Describe the problem and the resulting behavior. Include the task ID in the PR title.
+Related GitHub issue (optional):
+
+Describe the problem and the resulting behavior. Reference the plan task for context;
+a GitHub issue is not required.
 
 ## Changes
 

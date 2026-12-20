@@ -5,7 +5,6 @@
 | File                       | Purpose                                                             |
 | -------------------------- | ------------------------------------------------------------------- |
 | `workflows/ci.yml`         | Node 22 lint, types, unit tests, builds, API E2E, and locale checks |
-| `workflows/pr-checks.yml`  | Matching approved task ID in branch and PR title                    |
 | `PULL_REQUEST_TEMPLATE.md` | Summary, validation, risks, review, and completion evidence         |
 | `ISSUE_TEMPLATE/`          | Approved tasks, bugs, and scope/architecture change proposals       |
 | `dependabot.yml`           | Weekly npm and Actions update PRs, without automatic merging        |
@@ -64,14 +63,15 @@ still need to be configured by a maintainer:
    - A pull request and at least one teammate approval.
    - Dismissal of stale approvals and resolution of review conversations.
    - Successful checks: `Quality (backend)`, `Quality (web)`, `Quality (admin)`,
-     `API and locale integration`, and `PR task and branch`.
+     and `API and locale integration`.
    - Block force pushes and branch deletion; restrict bypasses to the team's approved policy.
 3. Enable Dependabot alerts, dependency graph, and private vulnerability reporting where available.
 4. Assign a real teammate as reviewer on each PR. No CODEOWNERS entries are invented here.
 
-Dependabot's own PRs are exempt from human branch/title naming checks. Human branches
-must use `feature/PT-XXX-short-description`; their PR title must contain the same
-approved ID. The PR check reads the event JSON as data and never evaluates its text as shell code.
+Task planning stays in `plan.md`; creating matching GitHub Issues is optional.
+CI does not enforce task IDs or branch/PR naming and does not look up GitHub Issues.
+If `PR task and branch` was previously configured as a required status check,
+remove it from the repository ruleset or branch protection settings.
 
 References: [workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax),
 [issue forms](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms),
