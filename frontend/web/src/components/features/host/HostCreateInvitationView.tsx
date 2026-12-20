@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ChevronLeft, Pencil, Save } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, Eye, Pencil, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { localizePath } from "@/i18n/config";
@@ -11,6 +11,8 @@ import {
   checkInvitation,
   createInvitationDraft,
   getCreationOptions,
+  publishInvitation,
+  updateInvitationDraft,
   type TemplateChoice,
 } from "@/lib/invitations";
 import { useHostSession } from "./host-session-context";
@@ -40,8 +42,10 @@ export function HostCreateInvitationView({
   const [{ step, review }, setStage] = useState<Stage>({ step: "template" });
   const [errors, setErrors] = useState<FormErrors>({});
   const [failure, setFailure] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<"validate" | "save" | "publish" | null>(null);
+  const [savedDraftId, setSavedDraftId] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
+  const busy = busyAction !== null;
   const heading = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const selected = options?.find((item) => item.id === templateId);
@@ -69,6 +73,7 @@ export function HostCreateInvitationView({
   function resetForm() {
     formRef.current?.reset();
     setTemplateId(initialTemplateId);
+    setSavedDraftId(null);
     setDirty(false);
     goTo({ step: "template" });
   }
@@ -79,30 +84,59 @@ export function HostCreateInvitationView({
     router.push(invitationsPath);
   }
 
-  async function processInvitation(action: "validate" | "save", details: InvitationDetails) {
+  async function processInvitation(
+    action: "validate" | "save" | "publish",
+    details: InvitationDetails
+  ) {
     if (busy) return;
-    setBusy(true);
+    setBusyAction(action);
     setFailure("");
+    let persistedDraftId = savedDraftId;
     try {
       if (action === "validate") {
         const review = await checkInvitation(details);
         goTo({ step: "review", review });
-      } else {
-        const id = await createInvitationDraft(details);
+      } else if (action === "save") {
+        if (persistedDraftId) {
+          await updateInvitationDraft(persistedDraftId, {
+            title: details.title,
+            event: details.event,
+          });
+        } else {
+          persistedDraftId = await createInvitationDraft(details);
+          setSavedDraftId(persistedDraftId);
+        }
         resetForm();
-        router.replace(`${invitationsPath}?status=drafts&created=${id}`);
+        router.replace(`${invitationsPath}?status=drafts&created=${persistedDraftId}`);
+      } else {
+        if (persistedDraftId) {
+          await updateInvitationDraft(persistedDraftId, {
+            title: details.title,
+            event: details.event,
+          });
+        } else {
+          persistedDraftId = await createInvitationDraft(details);
+          setSavedDraftId(persistedDraftId);
+        }
+        await publishInvitation(persistedDraftId);
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const nextTab = details.event.eventDate < todayIso ? "past" : "upcoming";
+        resetForm();
+        router.replace(`${invitationsPath}?status=${nextTab}&published=${persistedDraftId}`);
       }
     } catch (error) {
       const status = error instanceof ApiError ? error.status : undefined;
       if (status === 401 || status === 403) {
         setFailure(copy.signInAgain);
+      } else if (action === "publish") {
+        setFailure(persistedDraftId ? copy.publishFailed : copy.saveFailed);
       } else if (action === "save") {
         setFailure(copy.saveFailed);
       } else {
         setFailure(status === 400 ? copy.invalidDetails : copy.checkFailed);
       }
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   }
 
@@ -225,7 +259,7 @@ export function HostCreateInvitationView({
                 type="button"
                 className={
                   "min-h-11 px-1 text-sm font-semibold text-[#775e65] hover:underline " +
-                  (review ? "col-span-2 row-start-2 sm:mr-auto" : "mr-auto")
+                  (review ? "col-span-2 row-start-3 sm:mr-auto" : "mr-auto")
                 }
                 onClick={cancel}
               >
@@ -242,21 +276,38 @@ export function HostCreateInvitationView({
                 </button>
               )}
               {review ? (
-                <button
-                  type="button"
-                  className={primary + " max-sm:px-2"}
-                  onClick={() => processInvitation("save", review)}
-                >
-                  <Save size={16} aria-hidden />
-                  {busy ? (
-                    copy.saving
-                  ) : (
-                    <>
-                      <span className="sm:hidden">{copy.saveShort}</span>
-                      <span className="hidden sm:inline">{copy.saveDraft}</span>
-                    </>
-                  )}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className={secondary + " max-sm:px-2"}
+                    onClick={() => processInvitation("save", review)}
+                  >
+                    <Save size={16} aria-hidden />
+                    {busyAction === "save" ? (
+                      copy.saving
+                    ) : (
+                      <>
+                        <span className="sm:hidden">{copy.saveShort}</span>
+                        <span className="hidden sm:inline">{copy.saveDraft}</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    className={primary + " col-span-2 max-sm:px-2"}
+                    onClick={() => processInvitation("publish", review)}
+                  >
+                    <Eye size={16} aria-hidden />
+                    {busyAction === "publish" ? (
+                      copy.publishing
+                    ) : (
+                      <>
+                        <span className="sm:hidden">{copy.publishShort}</span>
+                        <span className="hidden sm:inline">{copy.publishNow}</span>
+                      </>
+                    )}
+                  </button>
+                </>
               ) : (
                 <button key={step} type="submit" className={primary}>
                   {step === "template" ? copy.continue : busy ? copy.checking : copy.reviewDetails}

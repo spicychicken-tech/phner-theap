@@ -24,8 +24,14 @@ import {
   formatInvitationDate,
   formatInvitationTime,
 } from "@/lib/invitation-form";
-import { getInvitationDrafts, type InvitationDraft } from "@/lib/invitations";
+import {
+  getInvitationDrafts,
+  publishInvitation,
+  unpublishInvitation,
+  type InvitationDraft,
+} from "@/lib/invitations";
 import { CreateInvitationLink } from "./CreateInvitationLink";
+import { InvitationEditModal } from "./InvitationEditModal";
 import { useHostSession } from "./host-session-context";
 
 type InvitationStatusTab = "all" | "upcoming" | "drafts" | "past" | "trash";
@@ -170,7 +176,7 @@ function draftRow(draft: InvitationDraft): HostInvitationItem {
     eventDate: draft.event.eventDate,
     venueEn: draft.event.venueName,
     venueKm: draft.event.venueName,
-    status: "draft",
+    status: draft.status,
     isDeleted: false,
     rsvpAttending: 0,
     rsvpPending: 0,
@@ -179,11 +185,25 @@ function draftRow(draft: InvitationDraft): HostInvitationItem {
 
 export function HostInvitationsView() {
   const { user } = useHostSession();
-  const created = useSearchParams().get("created");
-  return <InvitationList key={user.id + ":" + (created ?? "")} created={created} />;
+  const searchParams = useSearchParams();
+  const created = searchParams.get("created");
+  const published = searchParams.get("published");
+  return (
+    <InvitationList
+      key={`${user.id}:${created ?? ""}:${published ?? ""}`}
+      created={created}
+      published={published}
+    />
+  );
 }
 
-function InvitationList({ created }: { created: string | null }) {
+function InvitationList({
+  created,
+  published,
+}: {
+  created: string | null;
+  published: string | null;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { locale, user } = useHostSession();
@@ -197,6 +217,10 @@ function InvitationList({ created }: { created: string | null }) {
   const [samples, setSamples] = useState<HostInvitationItem[]>(INITIAL_INVITATIONS);
   const [drafts, setDrafts] = useState<InvitationDraft[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [editingDraft, setEditingDraft] = useState<InvitationDraft | null>(null);
+  const [actionNotice, setActionNotice] = useState("");
+  const [actionError, setActionError] = useState("");
   useEffect(() => {
     if (user.role !== "host") return;
     const controller = new AbortController();
@@ -248,6 +272,60 @@ function InvitationList({ created }: { created: string | null }) {
     router.replace(`${localizePath(locale, "/invitations")}?status=${tab}`, {
       scroll: false,
     });
+  }
+
+  async function handleToggleSavedPublish(draft: InvitationDraft) {
+    if (busyId) return;
+    const isCurrentlyPublished = draft.status === "published";
+    setBusyId(draft.id);
+    setActionError("");
+    setActionNotice("");
+    try {
+      const updated = isCurrentlyPublished
+        ? await unpublishInvitation(draft.id)
+        : await publishInvitation(draft.id);
+      setDrafts((prev) =>
+        prev.map((item) =>
+          item.id === draft.id ? { ...item, status: updated.status } : item
+        )
+      );
+      setActionNotice(
+        updated.status === "published"
+          ? isKhmer
+            ? "បានផ្សាយធៀបអញ្ជើញរួចរាល់។"
+            : "Invitation published."
+          : isKhmer
+            ? "បានឈប់ផ្សាយ និងរក្សាទុកជាសេចក្តីព្រាងវិញ។"
+            : "Invitation unpublished and moved back to drafts."
+      );
+    } catch {
+      setActionError(
+        isCurrentlyPublished
+          ? isKhmer
+            ? "មិនអាចឈប់ផ្សាយធៀបបានទេ។ សូមសាកម្ដងទៀត។"
+            : "Could not unpublish this invitation. Please try again."
+          : isKhmer
+            ? "មិនអាចផ្សាយធៀបបានទេ។ សូមសាកម្ដងទៀត។"
+            : "Could not publish this invitation. Please try again."
+      );
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  function handleSavedFromModal(updated: InvitationDraft, publishedNow: boolean) {
+    setDrafts((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+    setEditingDraft(null);
+    setActionError("");
+    setActionNotice(
+      publishedNow
+        ? isKhmer
+          ? "បានរក្សាទុក និងផ្សាយធៀបអញ្ជើញរួចរាល់។"
+          : "Changes saved and invitation published."
+        : isKhmer
+          ? "បានរក្សាទុកការកែប្រែធៀបអញ្ជើញ។"
+          : "Invitation changes saved."
+    );
   }
 
   function handleTogglePublish(id: string) {
@@ -353,7 +431,19 @@ function InvitationList({ created }: { created: string | null }) {
 
       {loadFailed ? (
         <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">
-          {isKhmer ? "មិនអាចទាញយកសេចក្តីព្រាងបានទេ។ សូមផ្ទុកទំព័រឡើងវិញ។" : "Could not load your saved drafts. Refresh the page to try again."}
+          {isKhmer ? "មិនអាចទាញយកសេចក្តីព្រាងបានទេ។ សូមផ្ទុកទំព័រឡើងវិញ។" : "Could not load your saved invitations. Refresh the page to try again."}
+        </p>
+      ) : actionError ? (
+        <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">
+          {actionError}
+        </p>
+      ) : actionNotice ? (
+        <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
+          {actionNotice}
+        </p>
+      ) : published && drafts.some((draft) => draft.id === published) ? (
+        <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
+          {isKhmer ? "បានផ្សាយធៀបអញ្ជើញរួចរាល់។" : "Invitation published."}
         </p>
       ) : drafts.some((draft) => draft.id === created) && (
         <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
@@ -502,13 +592,70 @@ function InvitationList({ created }: { created: string | null }) {
                         </span>
                       </span>
                     </div>
+
+                    {item.draft && (
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6b5359] [overflow-wrap:anywhere]">
+                        <span>{formatInvitationTime(item.draft.event)}</span>
+                        {formatInvitationAddress(item.draft.event) && (
+                          <span>{formatInvitationAddress(item.draft.event)}</span>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {item.draft ? (
-                    <div className="min-w-0 text-sm text-[#6b5359] [overflow-wrap:anywhere]">
-                      <p>{formatInvitationTime(item.draft.event)}</p>
-                      <p>{formatInvitationAddress(item.draft.event)}</p>
-                    </div>
+                    (() => {
+                      const savedDraft = item.draft;
+                      const isPublished = savedDraft.status === "published";
+                      const isBusy = busyId === savedDraft.id;
+                      return (
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleToggleSavedPublish(savedDraft)}
+                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition disabled:opacity-60 ${
+                              isPublished
+                                ? "border border-[#e6d5d9] bg-white text-[#48232d] hover:border-[#48232d]"
+                                : "bg-[#48232d] text-white hover:bg-[#5e2f3c]"
+                            }`}
+                          >
+                            {isPublished ? (
+                              <EyeOff size={13} aria-hidden="true" />
+                            ) : (
+                              <Eye size={13} aria-hidden="true" />
+                            )}
+                            <span>
+                              {isBusy
+                                ? isPublished
+                                  ? isKhmer
+                                    ? "កំពុងឈប់ផ្សាយ..."
+                                    : "Unpublishing..."
+                                  : isKhmer
+                                    ? "កំពុងផ្សាយ..."
+                                    : "Publishing..."
+                                : isPublished
+                                  ? isKhmer
+                                    ? "ឈប់ផ្សាយ"
+                                    : "Unpublish"
+                                  : isKhmer
+                                    ? "ផ្សាយ"
+                                    : "Publish"}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => setEditingDraft(savedDraft)}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e6d5d9] bg-white px-3.5 py-1.5 text-xs font-medium text-[#48232d] transition hover:border-[#48232d] disabled:opacity-60"
+                          >
+                            <Edit3 size={13} aria-hidden="true" />
+                            <span>{isKhmer ? "កែប្រែ" : "Edit"}</span>
+                          </button>
+                        </div>
+                      );
+                    })()
                   ) : (
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
                       {item.isDeleted ? (
@@ -593,6 +740,13 @@ function InvitationList({ created }: { created: string | null }) {
           defaultLocale={locale}
         />
       )}
+
+      <InvitationEditModal
+        invitation={editingDraft}
+        locale={locale}
+        onClose={() => setEditingDraft(null)}
+        onSaved={handleSavedFromModal}
+      />
     </div>
   );
 }

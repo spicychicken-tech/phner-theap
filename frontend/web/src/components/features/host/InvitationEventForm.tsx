@@ -61,14 +61,25 @@ function SectionHeading({
   );
 }
 
+function readDefaultValue(
+  name: EventField["name"],
+  defaultValues?: Partial<InvitationDetails>
+) {
+  if (!defaultValues) return undefined;
+  if (name === "title") return defaultValues.title;
+  return defaultValues.event?.[name];
+}
+
 function EventFields({
   locale,
   errors,
   fields,
+  defaultValues,
 }: {
   locale: Locale;
   errors: FormErrors;
   fields: EventField[];
+  defaultValues?: Partial<InvitationDetails>;
 }) {
   const { invitation: copy } = getMessages(locale);
   return (
@@ -89,6 +100,7 @@ function EventFields({
               type={type ?? "text"}
               required={!optional}
               maxLength={max}
+              defaultValue={readDefaultValue(name, defaultValues)}
               aria-invalid={!!error}
               aria-describedby={error ? name + "-error" : undefined}
               className={inputStyle}
@@ -105,11 +117,24 @@ function EventFields({
   );
 }
 
-export function InvitationEventForm({ locale, errors }: { locale: Locale; errors: FormErrors }) {
+export function InvitationEventForm({
+  locale,
+  errors,
+  defaultValues,
+}: {
+  locale: Locale;
+  errors: FormErrors;
+  defaultValues?: Partial<InvitationDetails>;
+}) {
   return sections.map((section) => (
     <section key={section.id} className="space-y-4 border-t border-[#efe2e5] pt-5">
       <SectionHeading section={section} locale={locale} />
-      <EventFields locale={locale} fields={section.fields} errors={errors} />
+      <EventFields
+        locale={locale}
+        fields={section.fields}
+        errors={errors}
+        defaultValues={defaultValues}
+      />
     </section>
   ));
 }
