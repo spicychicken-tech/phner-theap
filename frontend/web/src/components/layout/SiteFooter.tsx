@@ -60,7 +60,7 @@ export function SiteFooter({
                 <Sparkles aria-hidden="true" size={13} />
                 {copy.calloutEyebrow}
               </p>
-              <h2 id="callout-title">{copy.calloutTitle}</h2>
+              <h1 id="callout-title">{copy.calloutTitle}</h1>
               <p className={styles.calloutDescription}>{copy.calloutDescription}</p>
             </div>
             <div className={styles.calloutActions}>
