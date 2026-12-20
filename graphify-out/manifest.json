@@ -2270,64 +2270,16 @@
     "ast_hash": "ab6faa3aed92c28b2b0e302ece0236bf",
     "semantic_hash": ""
   },
-  ".github/ISSUE_TEMPLATE/bug.yml": {
-    "mtime": 1797743349.118581,
-    "seen": 1797743743.3634923,
-    "ast_hash": "aad87ceb33256ad670718f30daec811f",
-    "semantic_hash": ""
-  },
-  ".github/ISSUE_TEMPLATE/config.yml": {
-    "mtime": 1797743349.118581,
-    "seen": 1797743743.3634975,
-    "ast_hash": "8d9be4d9db3b0f9982a866ffa01c4f2c",
-    "semantic_hash": ""
-  },
-  ".github/ISSUE_TEMPLATE/scope-change.yml": {
-    "mtime": 1797743349.118581,
-    "seen": 1797743743.3634999,
-    "ast_hash": "c48d935c1dc6eb51a6c3a531696f534a",
-    "semantic_hash": ""
-  },
-  ".github/ISSUE_TEMPLATE/task.yml": {
-    "mtime": 1797743349.1195817,
-    "seen": 1797743743.363501,
-    "ast_hash": "94d0e10c1bc0b2ebe47fe86e1acd1114",
-    "semantic_hash": ""
-  },
-  ".github/dependabot.yml": {
-    "mtime": 1797743349.121584,
-    "seen": 1797743743.3635023,
-    "ast_hash": "be1e71765c873adc326da22bd07a3547",
-    "semantic_hash": ""
-  },
   ".github/workflows/ci.yml": {
-    "mtime": 1797743349.1225815,
-    "seen": 1797743743.3635035,
-    "ast_hash": "90bdd0e7fe5550ce8a13958d6af04e11",
-    "semantic_hash": ""
-  },
-  ".github/CONTRIBUTING.md": {
-    "mtime": 1797743739.498455,
-    "seen": 1797743743.3637242,
-    "ast_hash": "866e082fd8be07cdd67282d360ccf17d",
-    "semantic_hash": ""
-  },
-  ".github/PULL_REQUEST_TEMPLATE.md": {
-    "mtime": 1797743739.483456,
-    "seen": 1797743743.363725,
-    "ast_hash": "1bae605653aec324d2354827572db958",
+    "mtime": 1797744147.731935,
+    "seen": 1797744157.3294175,
+    "ast_hash": "e3aae6460a38cbcb76f29e965e167b49",
     "semantic_hash": ""
   },
   ".github/README.md": {
-    "mtime": 1797743739.523487,
-    "seen": 1797743743.3637261,
-    "ast_hash": "599147d73bc4774ca6fd6d3198fb8041",
-    "semantic_hash": ""
-  },
-  ".github/SECURITY.md": {
-    "mtime": 1797743349.121584,
-    "seen": 1797743743.3637266,
-    "ast_hash": "b4dc423fd54f4d8d5122a413aa231de8",
+    "mtime": 1797744146.8222065,
+    "seen": 1797744157.3296776,
+    "ast_hash": "d9f95a40ad825aa9a9178d5aae5d9ec4",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

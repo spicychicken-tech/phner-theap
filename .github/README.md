@@ -1,78 +1,32 @@
-# GitHub automation (PT-003)
+# Continuous integration (PT-003)
 
-## Included files
+Only CI is configured in this directory. There are no dependency update bots,
+PR naming checks, PR templates, or issue forms.
 
-| File                       | Purpose                                                             |
-| -------------------------- | ------------------------------------------------------------------- |
-| `workflows/ci.yml`         | Node 22 lint, types, unit tests, builds, API E2E, and locale checks |
-| `PULL_REQUEST_TEMPLATE.md` | Summary, validation, risks, review, and completion evidence         |
-| `ISSUE_TEMPLATE/`          | Approved tasks, bugs, and scope/architecture change proposals       |
-| `dependabot.yml`           | Weekly npm and Actions update PRs, without automatic merging        |
-| `CONTRIBUTING.md`          | Project contribution and review workflow                            |
-| `SECURITY.md`              | Private vulnerability reporting guidance                            |
+`workflows/ci.yml` runs on branch pushes and manual dispatches. New pushes cancel
+older CI runs on the same branch. Opening or editing a PR does not start another run.
 
-## CI behavior
+## Checks
 
-CI runs for pull requests to `main`, pushes to `main`, and manual dispatches. All apps
-are checked on every run so changes in shared configuration cannot silently skip a
-required check. New commits cancel older runs for the same PR or branch.
+- Node.js 22, using `.nvmrc`.
+- Separate `npm ci` installs for backend, web, and admin using their lockfiles.
+- Lint, TypeScript checks, unit tests, and builds for all three apps.
+- Backend unit test coverage, retained for seven days.
+- API E2E tests, including Fonts, against a disposable MongoDB replica set.
+- Locale tests against the seeded API and the built web app.
+- Application logs on integration failure, retained for seven days.
 
-Each app installs from its own lockfile with `npm ci`. Frontends generate route types
-before type checking. The backend collects coverage without introducing a new threshold.
-Coverage is retained for seven days when its test step runs.
+CI uses synthetic configuration and needs no production credentials or repository
+secrets. It does not create PRs, merge changes, or deploy the application.
+Existing lint or test failures remain failures; they are not bypassed.
 
-The independent integration job starts only the existing Compose MongoDB service,
-waits for its replica set, and runs every backend E2E suite. `FONT_TEST_MONGODB_URI`
-is explicitly set so Fonts tests run. External payment/font calls in the E2E tests
-are mocked. CI supplies synthetic credentials; repository secrets are unnecessary.
+## Removing the previous automation on GitHub
 
-Integration then builds the API and web app, seeds its disposable database, starts
-both apps, waits for HTTP readiness, and runs the locale tests against that build.
-Failed application logs are retained for seven days. The job cleans up MongoDB volumes.
-No deployment, production database access, publishing, or automatic merging is configured.
+The configuration changes take effect after they are pushed. The removal of
+`dependabot.yml` must reach the default branch to stop configured version-update PRs.
+Existing Dependabot PRs and branches are separate GitHub objects and may still need
+to be closed or deleted.
 
-Backend lint currently reports errors in existing source files. CI deliberately reports
-those failures and does not bypass them. Fix them before requiring a green CI merge.
-
-## Local checks
-
-Run these from each app directory after `npm ci`:
-
-| App     | Commands                                                                                                                                                                                                                                    |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend | `npm run lint`, `npm run typecheck`, `npm run test:cov -- --runInBand`, `npm run build`                                                                                                                                                     |
-| Admin   | `npm exec --no -- next typegen`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`                                                                                                                                           |
-| Web     | `npm exec --no -- next typegen`, `npm run lint`, `npm run typecheck`, `node --experimental-strip-types --test tests/invitation-form.test.mjs tests/orders.test.mjs tests/qr-code.test.mjs tests/template-catalog.test.mjs`, `npm run build` |
-
-For API E2E tests, start the local MongoDB replica set with
-`docker compose up --detach --wait mongodb`. Set `FONT_TEST_MONGODB_URI` to a local,
-dedicated test MongoDB replica set URI and run `npm run test:e2e -- --runInBand` from
-`backend`. Tests create and drop their own databases; never use a shared or production server.
-
-For locale tests, run the seeded API and the web production build, then run
-`npm run test:locales` from `frontend/web`. `LOCALE_TEST_URL` chooses the web origin;
-`NEXT_PUBLIC_API_URL` must match the API used to build the frontend.
-
-## Maintainer setup on GitHub
-
-These files configure workflows and templates after they are pushed. Repository settings
-still need to be configured by a maintainer:
-
-1. Allow GitHub Actions, with default workflow token permissions set to read-only.
-2. After CI has run once, add a ruleset or branch protection rule for `main` requiring:
-   - A pull request and at least one teammate approval.
-   - Dismissal of stale approvals and resolution of review conversations.
-   - Successful checks: `Quality (backend)`, `Quality (web)`, `Quality (admin)`,
-     and `API and locale integration`.
-   - Block force pushes and branch deletion; restrict bypasses to the team's approved policy.
-3. Enable Dependabot alerts, dependency graph, and private vulnerability reporting where available.
-4. Assign a real teammate as reviewer on each PR. No CODEOWNERS entries are invented here.
-
-Task planning stays in `plan.md`; creating matching GitHub Issues is optional.
-CI does not enforce task IDs or branch/PR naming and does not look up GitHub Issues.
-If `PR task and branch` was previously configured as a required status check,
-remove it from the repository ruleset or branch protection settings.
-
-References: [workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax),
-[issue forms](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms),
-[Dependabot options](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference).
+If GitHub's **Dependabot security updates** setting is enabled, disable that setting
+to stop its automatic security-update PRs as well. Dependabot alerts can stay enabled.
+Remove the old `PR task and branch` required check if it was added to branch protection.
