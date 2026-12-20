@@ -5,6 +5,7 @@ import { defaultLocale, locales, localizePath } from "./src/i18n/config";
 const nextConfig: NextConfig = {
   async redirects() {
     return [
+      { source: "/templates", destination: localizePath(defaultLocale, "/templates"), permanent: false },
       { source: "/", destination: localizePath(defaultLocale), permanent: false },
     ];
   },

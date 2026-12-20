@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, LayoutGrid, MailOpen, Send, PenLine, Flower2, Languages, QrCode, CalendarCheck } from "lucide-react";
-import { TemplateBrowser } from "@/components/features/templates/TemplateBrowser";
+import { PublishedGallery } from "@/components/features/templates/PublishedGallery";
 import { localizePath } from "@/i18n/config";
 import { getRouteLocale, type LocaleParams } from "@/i18n/getRouteLocale";
 import { getMessages } from "@/i18n/messages";
@@ -29,7 +29,7 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
       </section>
       <section className={styles.section} id="templates">
         <h2>{home.featured}</h2>
-        <TemplateBrowser copy={home} featured />
+        <PublishedGallery locale={locale} copy={home} featured />
         <Link className={styles.more} href={localizePath(locale, "/templates")}>
           {home.browse}<ArrowRight size={18} aria-hidden />
         </Link>

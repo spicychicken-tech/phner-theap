@@ -163,7 +163,7 @@ export const km = {
     review: "ពិនិត្យ",
     location: "ទីតាំង",
     chooseTemplate: "ជ្រើសរើសគំរូធៀប",
-    sampleTemplates: "គំរូសម្រាប់សាកល្បង។ អ្នកអាចប្ដូរគំរូមុនពេលពិនិត្យព័ត៌មាន។",
+    sampleTemplates: "អ្នកអាចប្ដូរគំរូមុនពេលពិនិត្យព័ត៌មាន។",
     selectedTemplate: "គំរូដែលបានជ្រើសរើស",
     changeTemplate: "ប្ដូរគំរូធៀប",
     change: "ប្ដូរ",

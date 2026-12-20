@@ -161,7 +161,7 @@ export const en = {
     review: "Review",
     location: "Location",
     chooseTemplate: "Choose a template",
-    sampleTemplates: "These are sample templates. You can change your selection before review.",
+    sampleTemplates: "You can change your selection before review.",
     selectedTemplate: "Selected template",
     changeTemplate: "Change template",
     change: "Change",

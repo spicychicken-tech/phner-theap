@@ -65,11 +65,14 @@ for (const { locale, alternate, title, navigation, heading, footer } of localize
       assert.ok(content.includes('href="/' + alternate + '/' + page + '"'));
       if (page === "templates") {
         assert.ok(content.includes('type="search"'));
-        assert.equal(content.match(/aria-haspopup="dialog"/g)?.length, 15);
-        assert.ok(content.includes("Royal Lotus"));
-        assert.ok(content.includes("Golden Honors"));
-        for (const cover of ["orchid", "rose", "blue", "gold", "pearl", "jade"]) {
-          assert.ok(content.includes('"/images/home/' + cover + '-cover.jpg"'));
+        const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1";
+        const published = await fetch(api + "/templates");
+        assert.equal(published.status, 200);
+        const catalog = await published.json();
+        assert.equal(content.match(/aria-haspopup="dialog"/g)?.length ?? 0, catalog.length);
+        for (const item of catalog) {
+          const escaped = item.name[locale].replaceAll("&", "&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#x27;");
+          assert.ok(content.includes(escaped));
         }
       }
     }
