@@ -13,6 +13,9 @@ import { InvitationsModule } from "../src/modules/invitations/invitations.module
 describe("PT-021 host invitation form", () => {
   const database = "pt021_test_" + randomUUID().replaceAll("-", "");
   const path = "/api/v1/host/invitations";
+  const trustedOrigin =
+    (process.env.CORS_ORIGINS ?? "http://localhost:3000").split(",")[0]?.trim() ||
+    "http://localhost:3000";
   const event = {
     eventName: "ពិធីខួបកំណើត",
     eventDate: "2028-02-29",
@@ -227,7 +230,7 @@ describe("PT-021 host invitation form", () => {
     const create = () => request(server).post(path).set("Cookie", cookie).send(input);
     await create().set("Origin", "https://untrusted.example").expect(403);
     expect(await drafts.countDocuments()).toBe(0);
-    const response = await create().set("Origin", "http://localhost:3000").expect(201);
+    const response = await create().set("Origin", trustedOrigin).expect(201);
     const { id, status } = response.body as { id: string; status: string };
     expect(id).toMatch(/^[a-f0-9]{24}$/);
     expect(status).toBe("draft");
@@ -250,7 +253,7 @@ describe("PT-021 host invitation form", () => {
     const created = await request(server)
       .post(path)
       .set("Cookie", cookie)
-      .set("Origin", "http://localhost:3000")
+      .set("Origin", trustedOrigin)
       .send(input)
       .expect(201);
     const { id } = created.body as { id: string };
@@ -301,7 +304,7 @@ describe("PT-021 host invitation form", () => {
     await request(server)
       .patch(`${path}/${id}`)
       .set("Cookie", cookie)
-      .set("Origin", "http://localhost:3000")
+      .set("Origin", trustedOrigin)
       .send(updatedPayload)
       .expect(200, {
         id,
@@ -315,7 +318,7 @@ describe("PT-021 host invitation form", () => {
     await request(server)
       .patch(`${path}/${id}/publish`)
       .set("Cookie", cookie)
-      .set("Origin", "http://localhost:3000")
+      .set("Origin", trustedOrigin)
       .expect(200, { id, status: "published" });
 
     const publishedDoc = await drafts.findOne({ _id });
@@ -333,7 +336,7 @@ describe("PT-021 host invitation form", () => {
     await request(server)
       .patch(`${path}/${id}/unpublish`)
       .set("Cookie", cookie)
-      .set("Origin", "http://localhost:3000")
+      .set("Origin", trustedOrigin)
       .expect(200, { id, status: "draft" });
 
     const unpublishedDoc = await drafts.findOne({ _id });
