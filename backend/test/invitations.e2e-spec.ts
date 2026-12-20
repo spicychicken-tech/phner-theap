@@ -60,6 +60,15 @@ describe("PT-021 host invitation form", () => {
     await app.init();
     server = app.getHttpServer() as Server;
     db = app.get<Connection>(getConnectionToken());
+    const category = await db
+      .collection("categories")
+      .insertOne({ slug: "birthday", name: { en: "Birthday", km: "ខួបកំណើត" }, isActive: true });
+    await db.collection("templates").insertOne({
+      id: input.templateId,
+      categoryId: category.insertedId.toString(),
+      status: "active",
+      name: { en: "Rose", km: "កុលាប" },
+    });
     await db.collection("users").insertMany(
       [host, otherHost, admin].map((_id) => ({
         _id,
@@ -74,6 +83,78 @@ describe("PT-021 host invitation form", () => {
   afterAll(async () => {
     if (db?.name === database) await db.dropDatabase();
     await app?.close();
+  });
+
+  it("publishes, edits, hides and retires an admin template across both catalogs", async () => {
+    const route = "/api/v1/admin/templates";
+    const category = await db.collection("categories").findOne({ slug: "birthday" });
+    const draft = {
+      name: { en: "Garden", km: "សួន" },
+      categoryId: String(category!._id),
+      style: "Floral",
+      previewImage: "https://example.org/cover.jpg",
+      priceCents: 550,
+      status: "draft",
+    };
+    await request(server).post(route).send(draft).expect(401);
+    await request(server).post(route).set(auth()).send(draft).expect(403);
+    await request(server)
+      .post(route)
+      .set(auth(admin))
+      .send({ ...draft, priceCents: -1 })
+      .expect(400);
+    const created = await request(server).post(route).set(auth(admin)).send(draft).expect(201);
+    const id = (created.body as { id: string }).id;
+    const detail = "/api/v1/templates/" + id;
+    await request(server).get(detail).expect(404);
+    await request(server)
+      .put(route + "/" + id)
+      .set(auth(admin))
+      .send({ ...draft, status: "active", revision: 0 })
+      .expect(200);
+    await request(server)
+      .get(detail)
+      .expect(200)
+      .expect((res) => expect((res.body as { priceCents: number }).priceCents).toBe(550));
+    await request(server)
+      .get(path + "/creation-options")
+      .set(auth())
+      .expect(200)
+      .expect((res) =>
+        expect(res.body).toEqual(expect.arrayContaining([expect.objectContaining({ id })]))
+      );
+    await request(server)
+      .post(path + "/validate")
+      .set(auth())
+      .send({ ...input, templateId: id })
+      .expect(200);
+    await request(server)
+      .put(route + "/" + id)
+      .set(auth(admin))
+      .send({ ...draft, revision: 0 })
+      .expect(409);
+    await request(server)
+      .put(route + "/" + id)
+      .set(auth(admin))
+      .send({ ...draft, revision: 1 })
+      .expect(200);
+    await request(server)
+      .post(path)
+      .set(auth())
+      .send({ ...input, templateId: id })
+      .expect(400);
+    await request(server)
+      .delete(route + "/" + id + "?revision=2")
+      .set(auth(admin))
+      .expect(200);
+    await request(server).get(detail).expect(404);
+    await request(server)
+      .get(route)
+      .set(auth(admin))
+      .expect(200)
+      .expect((res) =>
+        expect(res.body).not.toEqual(expect.arrayContaining([expect.objectContaining({ id })]))
+      );
   });
 
   it("requires an active host to review, create and list drafts", async () => {

@@ -33,6 +33,9 @@ export class Invitation {
   @Prop({ required: true })
   templateId!: string;
 
+  @Prop({ type: MongoSchema.Types.Mixed, immutable: true })
+  templateSnapshot?: Record<string, unknown>;
+
   @Prop({ required: true, maxlength: 150 })
   title!: string;
 
