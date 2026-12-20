@@ -1,12 +1,12 @@
 # Graph Report - phner-theap  (2026-12-18)
 
 ## Corpus Check
-- 240 files · ~198,347 words
+- 240 files · ~198,349 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 6, .example 3, .ico 2)
 
 ## Summary
-- 1816 nodes · 4260 edges · 88 communities (62 shown, 26 thin omitted)
+- 1816 nodes · 4262 edges · 87 communities (62 shown, 25 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 100 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
@@ -100,7 +100,6 @@
 - CategoriesController
 - km.ts
 - ForgotPasswordDto
-- app/layout.tsx
 - config.ts
 
 ## God Nodes (most connected - your core abstractions)
@@ -134,7 +133,7 @@
 - **Per-event guest RSVP** — docs_database_host_guest_invitations, docs_database_host_guest_invitation_events, docs_database_host_guest_guests, docs_database_host_guest_rsvp_responses [EXTRACTED 1.00]
 - **Two Next.js clients use one NestJS API and shared MongoDB database** — docs_project_structure_main_frontend, docs_project_structure_admin_frontend, docs_project_structure_nest_backend, docs_project_structure_shared_mongodb [EXTRACTED 1.00]
 
-## Communities (88 total, 26 thin omitted)
+## Communities (87 total, 25 thin omitted)
 
 ### Community 0 - "MVP Scope (draft)"
 Cohesion: 0.11
@@ -193,8 +192,8 @@ Cohesion: 0.20
 Nodes (7): catalogSummary(), FontsService, fontWeights(), installedView(), validateId(), validateSelection(), variantWeight()
 
 ### Community 15 - "localizePath"
-Cohesion: 0.12
-Nodes (23): HostHeader(), HostLayout(), HostSessionLayout(), handleSignedOut(), palette, PublicLayout(), Page(), HostSessionProvider() (+15 more)
+Cohesion: 0.13
+Nodes (21): HostHeader(), HostLayout(), HostSessionLayout(), handleSignedOut(), palette, PublicLayout(), HostSessionProvider(), HostSidebar() (+13 more)
 
 ### Community 16 - "Backend Jest Configuration"
 Cohesion: 0.22
@@ -289,7 +288,7 @@ Cohesion: 0.22
 Nodes (8): PHONE_MESSAGE, PHONE_REGEX, STRONG_PASSWORD_MESSAGE, STRONG_PASSWORD_REGEX, trimText(), class-transformer, class-validator, @nestjs/swagger
 
 ### Community 46 - "HostCreateInvitationView.tsx"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (33): CreateInvitationPage(), CreateFromTemplatePage(), Props, SelectedTemplate(), HostCreateInvitationView(), cancel(), goTo(), processInvitation() (+25 more)
 
 ### Community 47 - "qr-code.ts"
@@ -325,8 +324,8 @@ Cohesion: 0.06
 Nodes (27): AuthModule, FontsModule, HealthController, HealthModule, Invitation, InvitationEvent, InvitationSchema, InvitationsModule (+19 more)
 
 ### Community 56 - "catalog.ts"
-Cohesion: 0.15
-Nodes (17): InvitationCover(), ornaments, Corners(), Envelope(), LotusCover(), LotusPreview(), TemplateSection(), CatalogEntry (+9 more)
+Cohesion: 0.14
+Nodes (17): InvitationCover(), ornaments, Corners(), Envelope(), LotusCover(), LotusEnvelope(), TemplateSection(), CatalogEntry (+9 more)
 
 ### Community 57 - "create-category.dto.ts"
 Cohesion: 0.20
@@ -345,7 +344,7 @@ Cohesion: 0.34
 Nodes (14): AdminOverviewValidationError, asArray(), asCount(), asCountChange(), asFiniteChange(), asFiniteNumber(), asRecord(), asString() (+6 more)
 
 ### Community 65 - "Invitation templates for admin, host and guest"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (9): Admin workflow, API handoff for the pilot, Host and guest workflow, Integration sequence and evidence, Invitation templates for admin, host and guest, Proposed folders and responsibilities, Proposed JSON format, The first design to carry through the system (+1 more)
 
 ### Community 70 - "admin/src/lib/auth.ts"
@@ -361,8 +360,8 @@ Cohesion: 0.22
 Nodes (3): AddItem, ConfirmTransfer, OrderId
 
 ### Community 75 - "SiteHeader.tsx"
-Cohesion: 0.21
-Nodes (14): formatLongDate(), GuestInvitationView(), InvitationShareModal(), InvitationShareModalContent(), InvitationShareModalProps, navigation, downloadQrPng(), downloadQrSvg() (+6 more)
+Cohesion: 0.14
+Nodes (20): HostSessionContext, HostSessionContextValue, formatLongDate(), GuestInvitationView(), switchLocaleHref(), InvitationShareModalContent(), InvitationShareModalProps, navigation (+12 more)
 
 ### Community 76 - "BakongKHQR"
 Cohesion: 0.25
@@ -373,36 +372,36 @@ Cohesion: 0.25
 Nodes (7): Checks, Configure live USD checkout, How confirmation works, Manual fallback, PT-038 · Personal KHQR checkout, Run a school demo, Test a real USD 0.10 transfer in development
 
 ### Community 80 - "HostFavoritesView.tsx"
-Cohesion: 0.21
-Nodes (8): HostFavoritesPage(), HostSessionContext, HostSessionContextValue, FavoriteCategory, FavoriteTemplateItem, HostFavoritesView(), INITIAL_FAVORITES, AuthUser
+Cohesion: 0.32
+Nodes (5): HostFavoritesPage(), FavoriteCategory, FavoriteTemplateItem, HostFavoritesView(), INITIAL_FAVORITES
 
 ### Community 84 - "km.ts"
 Cohesion: 0.36
 Nodes (5): Translate a page, Web localization, en, messages, km
 
 ### Community 87 - "config.ts"
-Cohesion: 0.25
-Nodes (9): nextConfig, GlobalNotFound(), metadata, LocalizedNotFound(), InvitationNotFound(), defaultLocale, isLocale(), languageNames (+1 more)
+Cohesion: 0.19
+Nodes (9): metadata, nextConfig, GlobalNotFound(), metadata, LocalizedNotFound(), InvitationNotFound(), defaultLocale, isLocale() (+1 more)
 
 ## Knowledge Gaps
 - **10 isolated node(s):** `khqrData`, `Feature Freeze on 19 January 2027`, `Final Delivery on 22 January 2027`, `GIC ITC Course Progress Tracker`, `Asset License Traceability` (+5 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 610 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `NestJS REST API` connect `NestJS REST API` to `M14 Admin pages (MVP requirement)`, `M11 Cart, payment and plans (MVP requirement)`, `main.ts`, `Planned Invitations Module`, `PT-036 Guest: Open invitation by link or QR (real data) (planned)`, `M03 Templates (MVP requirement)`?**
-  _High betweenness centrality (0.116) - this node is a cross-community bridge._
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
 - **What connects `khqrData`, `Feature Freeze on 19 January 2027`, `Final Delivery on 22 January 2027` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `MVP Scope (draft)` be split into smaller, more focused modules?**
   _Cohesion score 0.1067193675889328 - nodes in this community are weakly interconnected._
 - **Why does `@nestjs/common` connect `@nestjs/common` to `google-fonts.service.ts`, `backend/package.json`, `fonts.service.ts`, `categories.controller.ts`, `categories.service.ts`, `@nestjs/mongoose`, `main.ts`, `dependencies`, `AuthenticatedUser`, `schemas/index.ts`, `fonts.controller.ts`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._
 - **Should `backend/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.05224963715529753 - nodes in this community are weakly interconnected._
-- **Why does `localizePath()` connect `localizePath` to `SiteHeader.tsx`, `HostCreateInvitationView.tsx`, `HostFavoritesView.tsx`, `getMessages`, `HostInvitationsView.tsx`, `web/src/lib/auth.ts`, `HostPurchases.tsx`, `config.ts`?**
-  _High betweenness centrality (0.085) - this node is a cross-community bridge._
+- **Why does `Roles()` connect `Roles` to `NestJS REST API`, `AdminCategoriesController`, `@nestjs/common`, `AuthenticatedUser`, `categories.controller.ts`, `CreateInvitationDto`, `AuthController`, `AuthenticatedUser`, `fonts.controller.ts`?**
+  _High betweenness centrality (0.071) - this node is a cross-community bridge._
 - **Should `Admin Package Dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.07207207207207207 - nodes in this community are weakly interconnected._
