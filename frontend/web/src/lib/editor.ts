@@ -462,9 +462,12 @@ export function createStarterDesign(invitation: EditableInvitation): EditorDesig
 }
 
 export function getHostInvitation(id: string): Promise<EditableInvitation> {
-  return apiFetch<EditableInvitation>(`/host/invitations/${encodeURIComponent(id)}`, {
-    cache: "no-store",
-  });
+  return apiFetch<EditableInvitation>(
+    `/host/invitations/${encodeURIComponent(id)}/design`,
+    {
+      cache: "no-store",
+    }
+  );
 }
 
 export function saveInvitationDesign(

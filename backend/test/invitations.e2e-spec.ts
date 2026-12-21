@@ -13,6 +13,9 @@ import { InvitationsModule } from "../src/modules/invitations/invitations.module
 describe("PT-021 host invitation form", () => {
   const database = "pt021_test_" + randomUUID().replaceAll("-", "");
   const path = "/api/v1/host/invitations";
+  const trustedOrigin =
+    (process.env.CORS_ORIGINS ?? "http://localhost:3000").split(",")[0]?.trim() ||
+    "http://localhost:3000";
   const event = {
     eventName: "ពិធីខួបកំណើត",
     eventDate: "2028-02-29",
@@ -60,6 +63,15 @@ describe("PT-021 host invitation form", () => {
     await app.init();
     server = app.getHttpServer() as Server;
     db = app.get<Connection>(getConnectionToken());
+    const category = await db
+      .collection("categories")
+      .insertOne({ slug: "birthday", name: { en: "Birthday", km: "ខួបកំណើត" }, isActive: true });
+    await db.collection("templates").insertOne({
+      id: input.templateId,
+      categoryId: category.insertedId.toString(),
+      status: "active",
+      name: { en: "Rose", km: "កុលាប" },
+    });
     await db.collection("users").insertMany(
       [host, otherHost, admin].map((_id) => ({
         _id,
@@ -74,6 +86,78 @@ describe("PT-021 host invitation form", () => {
   afterAll(async () => {
     if (db?.name === database) await db.dropDatabase();
     await app?.close();
+  });
+
+  it("publishes, edits, hides and retires an admin template across both catalogs", async () => {
+    const route = "/api/v1/admin/templates";
+    const category = await db.collection("categories").findOne({ slug: "birthday" });
+    const draft = {
+      name: { en: "Garden", km: "សួន" },
+      categoryId: String(category!._id),
+      style: "Floral",
+      previewImage: "https://example.org/cover.jpg",
+      priceCents: 550,
+      status: "draft",
+    };
+    await request(server).post(route).send(draft).expect(401);
+    await request(server).post(route).set(auth()).send(draft).expect(403);
+    await request(server)
+      .post(route)
+      .set(auth(admin))
+      .send({ ...draft, priceCents: -1 })
+      .expect(400);
+    const created = await request(server).post(route).set(auth(admin)).send(draft).expect(201);
+    const id = (created.body as { id: string }).id;
+    const detail = "/api/v1/templates/" + id;
+    await request(server).get(detail).expect(404);
+    await request(server)
+      .put(route + "/" + id)
+      .set(auth(admin))
+      .send({ ...draft, status: "active", revision: 0 })
+      .expect(200);
+    await request(server)
+      .get(detail)
+      .expect(200)
+      .expect((res) => expect((res.body as { priceCents: number }).priceCents).toBe(550));
+    await request(server)
+      .get(path + "/creation-options")
+      .set(auth())
+      .expect(200)
+      .expect((res) =>
+        expect(res.body).toEqual(expect.arrayContaining([expect.objectContaining({ id })]))
+      );
+    await request(server)
+      .post(path + "/validate")
+      .set(auth())
+      .send({ ...input, templateId: id })
+      .expect(200);
+    await request(server)
+      .put(route + "/" + id)
+      .set(auth(admin))
+      .send({ ...draft, revision: 0 })
+      .expect(409);
+    await request(server)
+      .put(route + "/" + id)
+      .set(auth(admin))
+      .send({ ...draft, revision: 1 })
+      .expect(200);
+    await request(server)
+      .post(path)
+      .set(auth())
+      .send({ ...input, templateId: id })
+      .expect(400);
+    await request(server)
+      .delete(route + "/" + id + "?revision=2")
+      .set(auth(admin))
+      .expect(200);
+    await request(server).get(detail).expect(404);
+    await request(server)
+      .get(route)
+      .set(auth(admin))
+      .expect(200)
+      .expect((res) =>
+        expect(res.body).not.toEqual(expect.arrayContaining([expect.objectContaining({ id })]))
+      );
   });
 
   it("requires an active host to review, create and list drafts", async () => {
@@ -146,7 +230,7 @@ describe("PT-021 host invitation form", () => {
     const create = () => request(server).post(path).set("Cookie", cookie).send(input);
     await create().set("Origin", "https://untrusted.example").expect(403);
     expect(await drafts.countDocuments()).toBe(0);
-    const response = await create().set("Origin", "http://localhost:3000").expect(201);
+    const response = await create().set("Origin", trustedOrigin).expect(201);
     const { id, status } = response.body as { id: string; status: string };
     expect(id).toMatch(/^[a-f0-9]{24}$/);
     expect(status).toBe("draft");
@@ -161,5 +245,112 @@ describe("PT-021 host invitation form", () => {
     await request(server).get(path).set(auth(otherHost)).expect(200, []);
     await drafts.updateOne({ _id }, { $set: { deletedAt: new Date() } });
     await request(server).get(path).set(auth()).expect(200, []);
+  });
+
+  it("saves edits, publishes, and unpublishes an invitation only for its owner (PT-027)", async () => {
+    const drafts = db.collection("invitations");
+    const cookie = "phner_theap_token=" + auth().Authorization.slice(7);
+    const created = await request(server)
+      .post(path)
+      .set("Cookie", cookie)
+      .set("Origin", trustedOrigin)
+      .send(input)
+      .expect(201);
+    const { id } = created.body as { id: string };
+    const _id = new Types.ObjectId(id);
+
+    const updatedPayload = {
+      title: "Dara’s 25th Birthday",
+      event: {
+        ...event,
+        endTime: "21:30",
+        venueName: "Diamond Hall",
+        province: "Phnom Penh",
+      },
+    };
+
+    // Auth, role, ownership, origin, and validation enforcement
+    await request(server).get(`${path}/${id}`).expect(401);
+    await request(server).get(`${path}/${id}`).set(auth(admin)).expect(403);
+    await request(server).get(`${path}/${id}`).set(auth(otherHost)).expect(404);
+    await request(server).get(`${path}/invalid-id`).set(auth()).expect(400);
+
+    await request(server)
+      .patch(`${path}/${id}`)
+      .set("Cookie", cookie)
+      .set("Origin", "https://untrusted.example")
+      .send(updatedPayload)
+      .expect(403);
+
+    await request(server)
+      .patch(`${path}/${id}`)
+      .set(auth())
+      .send({ ...updatedPayload, status: "published" })
+      .expect(400);
+
+    await request(server)
+      .patch(`${path}/${id}`)
+      .set(auth())
+      .send({ ...updatedPayload, event: { ...updatedPayload.event, endTime: "16:00" } })
+      .expect(400);
+
+    await request(server)
+      .patch(`${path}/${id}`)
+      .set(auth(otherHost))
+      .send(updatedPayload)
+      .expect(404);
+
+    // Save updated draft details
+    await request(server)
+      .patch(`${path}/${id}`)
+      .set("Cookie", cookie)
+      .set("Origin", trustedOrigin)
+      .send(updatedPayload)
+      .expect(200, {
+        id,
+        templateId: input.templateId,
+        status: "draft",
+        ...updatedPayload,
+      });
+
+    // Publish
+    await request(server).patch(`${path}/${id}/publish`).set(auth(otherHost)).expect(404);
+    await request(server)
+      .patch(`${path}/${id}/publish`)
+      .set("Cookie", cookie)
+      .set("Origin", trustedOrigin)
+      .expect(200, { id, status: "published" });
+
+    const publishedDoc = await drafts.findOne({ _id });
+    expect(publishedDoc?.status).toBe("published");
+    expect(publishedDoc?.publishedAt).toBeInstanceOf(Date);
+
+    await request(server)
+      .get(`${path}?status=published`)
+      .set(auth())
+      .expect(200, [{ id, templateId: input.templateId, status: "published", ...updatedPayload }]);
+    await request(server).get(`${path}?status=draft`).set(auth()).expect(200, []);
+
+    // Unpublish back to draft
+    await request(server).patch(`${path}/${id}/unpublish`).set(auth(otherHost)).expect(404);
+    await request(server)
+      .patch(`${path}/${id}/unpublish`)
+      .set("Cookie", cookie)
+      .set("Origin", trustedOrigin)
+      .expect(200, { id, status: "draft" });
+
+    const unpublishedDoc = await drafts.findOne({ _id });
+    expect(unpublishedDoc?.status).toBe("draft");
+    expect(unpublishedDoc?.publishedAt).toBeUndefined();
+
+    await request(server)
+      .get(`${path}?status=draft`)
+      .set(auth())
+      .expect(200, [{ id, templateId: input.templateId, status: "draft", ...updatedPayload }]);
+
+    // Soft-deleted invitations cannot be published or unpublished
+    await drafts.updateOne({ _id }, { $set: { deletedAt: new Date() } });
+    await request(server).patch(`${path}/${id}/publish`).set(auth()).expect(404);
+    await request(server).patch(`${path}/${id}/unpublish`).set(auth()).expect(404);
   });
 });

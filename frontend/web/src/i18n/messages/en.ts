@@ -161,7 +161,7 @@ export const en = {
     review: "Review",
     location: "Location",
     chooseTemplate: "Choose a template",
-    sampleTemplates: "These are sample templates. You can change your selection before review.",
+    sampleTemplates: "You can change your selection before review.",
     selectedTemplate: "Selected template",
     changeTemplate: "Change template",
     change: "Change",
@@ -192,6 +192,9 @@ export const en = {
     saving: "Saving…",
     saveDraft: "Save draft",
     saveShort: "Save draft",
+    publishing: "Publishing…",
+    publishNow: "Publish",
+    publishShort: "Publish",
     retry: "Retry",
     hostOnly: "Sign in as a host to create an invitation.",
     loadFailed: "Could not load template choices.",
@@ -199,6 +202,8 @@ export const en = {
     invalidDetails: "Check your template and event details, then try again.",
     checkFailed: "Could not check your details. Please try again.",
     saveFailed: "Could not confirm the save. Check My Invitations before trying again.",
+    publishFailed:
+      "Your draft was saved, but publishing failed. You can publish it from My Invitations or try again.",
   },
   navigation: {
     home: "Home",

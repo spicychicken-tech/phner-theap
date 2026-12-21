@@ -1,0 +1,152 @@
+import { BadRequestException, NotFoundException } from "@nestjs/common";
+import { Types, type Model } from "mongoose";
+import type { Invitation } from "./invitation.schema";
+import { InvitationDraftsService } from "./invitation-drafts.service";
+import type { InvitationsService } from "./invitations.service";
+
+function createQueryChain<T>(result: T) {
+  return {
+    select: jest.fn().mockReturnThis(),
+    sort: jest.fn().mockReturnThis(),
+    lean: jest.fn().mockReturnThis(),
+    exec: jest.fn().mockResolvedValue(result),
+  };
+}
+
+describe("InvitationDraftsService (PT-027)", () => {
+  const hostId = new Types.ObjectId().toHexString();
+  const invitationId = new Types.ObjectId().toHexString();
+  const baseEvent = {
+    eventName: "ពិធីមង្គលការ",
+    eventDate: "2028-02-29",
+    startTime: "09:00",
+    endTime: "12:00",
+    venueName: "Diamond Hall",
+  };
+
+  function makeSubject() {
+    const createMock = jest.fn();
+    const findMock = jest.fn();
+    const findOneMock = jest.fn();
+    const findOneAndUpdateMock = jest.fn();
+    const model = {
+      create: createMock,
+      find: findMock,
+      findOne: findOneMock,
+      findOneAndUpdate: findOneAndUpdateMock,
+    } as unknown as Model<Invitation>;
+
+    const creation = {
+      selectedTemplate: jest.fn().mockResolvedValue({ id: "tpl-royal" }),
+      validateEventWindow: jest.fn((event: { startTime: string; endTime?: string }) => {
+        if (event.endTime && event.endTime <= event.startTime) {
+          throw new BadRequestException("End time must be after start time");
+        }
+      }),
+    } as unknown as InvitationsService;
+
+    return {
+      findMock,
+      findOneMock,
+      findOneAndUpdateMock,
+      service: new InvitationDraftsService(model, creation),
+    };
+  }
+
+  it("rejects malformed invitation IDs before querying MongoDB", async () => {
+    const { findOneMock, service } = makeSubject();
+    await expect(service.findOne(hostId, "not-an-id")).rejects.toThrow(BadRequestException);
+    await expect(service.publish(hostId, "not-an-id")).rejects.toThrow(BadRequestException);
+    await expect(service.unpublish(hostId, "not-an-id")).rejects.toThrow(BadRequestException);
+    expect(findOneMock).not.toHaveBeenCalled();
+  });
+
+  it("lists both draft and published invitations and passes status filters", async () => {
+    const { findMock, service } = makeSubject();
+    const record = {
+      _id: new Types.ObjectId(invitationId),
+      templateId: "tpl-royal",
+      title: "Sokha & Dara",
+      status: "published",
+      event: baseEvent,
+    };
+    findMock.mockReturnValue(createQueryChain([record]));
+
+    const listed = await service.list(hostId, "published");
+    expect(findMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "published",
+        deletedAt: null,
+      })
+    );
+    expect(listed).toEqual([
+      {
+        id: invitationId,
+        templateId: "tpl-royal",
+        title: "Sokha & Dara",
+        status: "published",
+        event: baseEvent,
+      },
+    ]);
+  });
+
+  it("validates event times and enforces ownership when updating an invitation", async () => {
+    const { findOneAndUpdateMock, service } = makeSubject();
+
+    await expect(
+      service.update(hostId, invitationId, {
+        title: "Updated",
+        event: { ...baseEvent, endTime: "08:00" },
+      })
+    ).rejects.toThrow(BadRequestException);
+    expect(findOneAndUpdateMock).not.toHaveBeenCalled();
+
+    findOneAndUpdateMock.mockReturnValue(createQueryChain(null));
+    await expect(
+      service.update(hostId, invitationId, {
+        title: "Updated",
+        event: baseEvent,
+      })
+    ).rejects.toThrow(NotFoundException);
+  });
+
+  it("publishes a complete invitation and unpublishes back to draft", async () => {
+    const { findOneMock, findOneAndUpdateMock, service } = makeSubject();
+    const _id = new Types.ObjectId(invitationId);
+
+    findOneMock.mockReturnValue(createQueryChain({ title: "Sokha & Dara", event: baseEvent }));
+    findOneAndUpdateMock
+      .mockReturnValueOnce(createQueryChain({ _id, status: "published" }))
+      .mockReturnValueOnce(createQueryChain({ _id, status: "draft" }));
+
+    await expect(service.publish(hostId, invitationId)).resolves.toEqual({
+      id: invitationId,
+      status: "published",
+    });
+    const calls = findOneAndUpdateMock.mock.calls as unknown[][];
+    const publishUpdate = calls[0]?.[1] as {
+      $set?: { status?: string; publishedAt?: Date };
+    };
+    expect(publishUpdate.$set?.status).toBe("published");
+    expect(publishUpdate.$set?.publishedAt).toBeInstanceOf(Date);
+
+    await expect(service.unpublish(hostId, invitationId)).resolves.toEqual({
+      id: invitationId,
+      status: "draft",
+    });
+    expect(findOneAndUpdateMock).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ _id, deletedAt: null }),
+      { $set: { status: "draft" }, $unset: { publishedAt: 1 } },
+      { new: true }
+    );
+  });
+
+  it("throws BadRequestException if trying to publish an incomplete invitation", async () => {
+    const { findOneMock, findOneAndUpdateMock, service } = makeSubject();
+    findOneMock.mockReturnValue(createQueryChain({ title: "   ", event: baseEvent }));
+
+    await expect(service.publish(hostId, invitationId)).rejects.toThrow(BadRequestException);
+    expect(findOneAndUpdateMock).not.toHaveBeenCalled();
+  });
+});

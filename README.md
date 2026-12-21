@@ -115,6 +115,12 @@ This project uses **Next.js** (`frontend/web`, `frontend/admin`) and **NestJS + 
 
 5. Check `http://localhost:4000/api/v1/health` to confirm `"database": { "status": "connected" }`.
 
+### Invitation template catalog
+
+From `backend`, run `npm run seed` to load the 15 starter designs and their ceremony categories into the configured MongoDB database. Rerunning the seed preserves admin edits and retired templates.
+
+Sign in on the admin site and open **Templates**. Save a draft to keep it private, or choose **Active** with an active category to publish it in the Host gallery at `/templates`. Preview images accept HTTPS URLs and bundled `/images/…` paths from the Host site. Premium amounts use USD.
+
 ## Working with Git
 
 Make one branch for each task:

@@ -146,6 +146,9 @@ export class Invitation {
   @Prop({ required: true })
   templateId!: string;
 
+  @Prop({ type: MongoSchema.Types.Mixed, immutable: true })
+  templateSnapshot?: Record<string, unknown>;
+
   @Prop({ required: true, maxlength: 150 })
   title!: string;
 
@@ -157,6 +160,9 @@ export class Invitation {
 
   @Prop({ required: true, default: "draft", enum: ["draft", "published", "deleted"] })
   status!: string;
+
+  @Prop()
+  publishedAt?: Date;
 
   @Prop()
   deletedAt?: Date;

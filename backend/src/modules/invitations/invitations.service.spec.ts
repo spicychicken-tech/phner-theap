@@ -1,6 +1,6 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 import { Types } from "mongoose";
+import type { TemplatesService } from "../templates/templates.service";
 import { InvitationDraftsService } from "./invitation-drafts.service";
 import { InvitationsService } from "./invitations.service";
 
@@ -42,22 +42,26 @@ const sampleDesign = {
 };
 
 describe("Invitation creation", () => {
-  const service = new InvitationsService(new ConfigService({ NODE_ENV: "development" }));
+  const service = new InvitationsService({
+    published: jest.fn().mockResolvedValue([{ id: input.templateId }]),
+  } as unknown as TemplatesService);
 
-  it("returns checked details without generating an invitation ID", () => {
-    expect(service.validate(input)).toEqual({ valid: true, data: input });
+  it("returns checked details without generating an invitation ID", async () => {
+    await expect(service.validate(input)).resolves.toEqual({ valid: true, data: input });
   });
 
-  it.each(["16:59", "17:00"])("rejects end time %s", (endTime) => {
-    expect(() => service.validate({ ...input, event: { ...input.event, endTime } })).toThrow(
-      BadRequestException
-    );
+  it.each(["16:59", "17:00"])("rejects end time %s", async (endTime) => {
+    await expect(
+      service.validate({ ...input, event: { ...input.event, endTime } })
+    ).rejects.toThrow(BadRequestException);
   });
 
-  it("does not offer or accept development templates in production", () => {
-    const production = new InvitationsService(new ConfigService({ NODE_ENV: "production" }));
-    expect(production.creationOptions()).toEqual([]);
-    expect(() => production.validate(input)).toThrow(BadRequestException);
+  it("rejects a template removed from the published catalog", async () => {
+    const production = new InvitationsService({
+      published: jest.fn().mockResolvedValue([]),
+    } as unknown as TemplatesService);
+    await expect(production.creationOptions()).resolves.toEqual([]);
+    await expect(production.validate(input)).rejects.toThrow(BadRequestException);
   });
 });
 
@@ -82,7 +86,9 @@ describe("InvitationDraftsService (PT-026 editor design)", () => {
         }),
       }),
     };
-    const creation = new InvitationsService(new ConfigService({ NODE_ENV: "development" }));
+    const creation = new InvitationsService({
+      published: jest.fn().mockResolvedValue([{ id: input.templateId }]),
+    } as unknown as TemplatesService);
     return {
       service: new InvitationDraftsService(model as never, creation),
       model,

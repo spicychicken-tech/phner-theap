@@ -1,38 +1,30 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
+import { TemplatesService } from "../templates/templates.service";
 import { CreateInvitationDto } from "./dto/create-invitation.dto";
-
-// PT-012 will supply eligible templates. Keep this temporary selection out of production.
-const samples = [
-  {
-    id: "tpl-rose-confetti",
-    name: { en: "Minimalist Rose Soirée", km: "រាត្រីខួបកំណើតបែបទំនើប" },
-    ceremony: { en: "Birthday", km: "ខួបកំណើត" },
-  },
-  {
-    id: "tpl-emerald-ivory",
-    name: { en: "Emerald Courtyard Blessing", km: "សិរីមង្គលគេហដ្ឋាន" },
-    ceremony: { en: "House blessing", km: "ឡើងគេហដ្ឋានថ្មី" },
-  },
-];
 
 @Injectable()
 export class InvitationsService {
-  constructor(private readonly config: ConfigService) {}
+  constructor(private readonly templates: TemplatesService) {}
 
   creationOptions() {
-    const env = this.config.get<string>("NODE_ENV");
-    return env === "development" || env === "test" ? samples : [];
+    return this.templates.published();
   }
 
-  validate(input: CreateInvitationDto) {
-    if (!this.creationOptions().some((option) => option.id === input.templateId)) {
-      throw new BadRequestException("Template unavailable");
-    }
-    const { startTime, endTime } = input.event;
-    if (endTime && endTime <= startTime) {
+  validateEventWindow(event: { startTime: string; endTime?: string }) {
+    if (event.endTime && event.endTime <= event.startTime) {
       throw new BadRequestException("End time must be after start time");
     }
+  }
+
+  async selectedTemplate(input: CreateInvitationDto) {
+    const [template] = await this.templates.published(input.templateId);
+    if (!template) throw new BadRequestException("Template unavailable");
+    this.validateEventWindow(input.event);
+    return template;
+  }
+
+  async validate(input: CreateInvitationDto) {
+    await this.selectedTemplate(input);
     return { valid: true, data: input };
   }
 }

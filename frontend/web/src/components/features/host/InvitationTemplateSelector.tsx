@@ -1,4 +1,5 @@
-import { Check, Flower2, LayoutTemplate, Sprout } from "lucide-react";
+import Image from "next/image";
+import { Check, LayoutTemplate } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import type { TemplateChoice } from "@/lib/invitations";
@@ -29,8 +30,7 @@ export function InvitationTemplateSelector({
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         {options.map((option) => {
           const active = selected?.id === option.id;
-          const green = option.id === "tpl-emerald-ivory";
-          const Motif = green ? Sprout : Flower2;
+
           return (
             <label
               key={option.id}
@@ -59,23 +59,7 @@ export function InvitationTemplateSelector({
               >
                 {active && <Check size={16} strokeWidth={3} />}
               </span>
-              <div
-                aria-hidden
-                className={
-                  "grid h-28 place-items-center rounded-xl sm:h-52 " +
-                  (green
-                    ? "bg-gradient-to-br from-[#e9f2eb] to-[#c2d8c8] text-[#3c6955]"
-                    : "bg-gradient-to-br from-[#fff0ec] to-[#f0c4ca] text-[#9b4560]")
-                }
-              >
-                <div className="rounded-t-full bg-[#fffdf6] p-1.5 shadow-md sm:p-2">
-                  <div className="flex h-20 w-16 flex-col items-center justify-center gap-2 rounded-t-full border border-current/40 sm:h-36 sm:w-28 sm:gap-3">
-                    <Motif size={33} strokeWidth={1.25} />
-                    <span className="h-px w-1/2 bg-current/60" />
-                    <span className="h-px w-1/3 bg-current/40" />
-                  </div>
-                </div>
-              </div>
+              <Image unoptimized width={360} height={220} src={option.previewImage} alt="" className="h-28 w-full rounded-xl bg-[#fff7f6] object-contain sm:h-52" />
               <span className="block px-2 pt-3 font-semibold">{option.name[locale]}</span>
               <span className="block px-2 pb-2 pt-1 text-sm text-[#775e65]">
                 {option.ceremony[locale]}

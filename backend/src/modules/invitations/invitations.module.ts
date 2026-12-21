@@ -1,3 +1,4 @@
+import { TemplatesModule } from "../templates/templates.module";
 import { Module } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
 import { OrdersModule } from "../orders/orders.module";
@@ -8,6 +9,7 @@ import { InvitationsService } from "./invitations.service";
 
 @Module({
   imports: [
+    TemplatesModule,
     MongooseModule.forFeature([{ name: Invitation.name, schema: InvitationSchema }]),
     OrdersModule,
   ],
