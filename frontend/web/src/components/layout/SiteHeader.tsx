@@ -17,6 +17,7 @@ import {
   Settings,
   Sparkles,
   User,
+  Users,
   X,
 } from "lucide-react";
 import { CambodiaFlagIcon, UkFlagIcon } from "@/components/ui/LocaleFlags";
@@ -310,6 +311,15 @@ export function SiteHeader({
                       >
                         <MailOpen size={16} aria-hidden="true" />
                         <span>{copy.myInvitations}</span>
+                      </Link>
+                      <Link
+                        href={localizePath(locale, "/guests")}
+                        role="menuitem"
+                        className={styles.dropdownItem}
+                        onClick={() => setProfileOpen(false)}
+                      >
+                        <Users size={16} aria-hidden="true" />
+                        <span>{copy.guests}</span>
                       </Link>
                       <Link
                         href={localizePath(locale, "/favorites")}

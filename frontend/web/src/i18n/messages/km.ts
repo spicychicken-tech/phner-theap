@@ -138,6 +138,7 @@ export const km = {
     accountMenu: "ម៉ឺនុយគណនី",
     dashboard: "ផ្ទាំងគ្រប់គ្រង",
     myInvitations: "ធៀបអញ្ជើញរបស់ខ្ញុំ",
+    guests: "ភ្ញៀវ",
     favorites: "គំរូដែលចូលចិត្ត",
     orders: "ការបញ្ជាទិញ",
     profile: "ព័ត៌មានគណនី",

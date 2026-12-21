@@ -8,6 +8,7 @@ import {
   ReceiptText,
   Settings,
   Sparkles,
+  Users,
 } from "lucide-react";
 import { localizePath, type Locale } from "@/i18n/config";
 import styles from "@/styles/HostSidebar.module.css";
@@ -16,6 +17,7 @@ import { Bilingual } from "./Bilingual";
 const links = [
   { icon: House, en: "Dashboard", km: "ផ្ទាំងគ្រប់គ្រង", path: "/dashboard" },
   { icon: Mail, en: "My invitations", km: "ធៀបរបស់ខ្ញុំ", path: "/invitations" },
+  { icon: Users, en: "Guests", km: "ភ្ញៀវ", path: "/guests" },
   { icon: Heart, en: "Favorites", km: "ចំណូលចិត្ត", path: "/favorites" },
   { icon: ReceiptText, en: "Orders", km: "ការបញ្ជាទិញ", path: "/orders" },
   { icon: Settings, en: "Account", km: "គណនី", path: "/profile" },

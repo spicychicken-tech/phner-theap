@@ -136,6 +136,7 @@ export const en = {
     accountMenu: "Account menu",
     dashboard: "Dashboard",
     myInvitations: "My invitations",
+    guests: "Guests",
     favorites: "Favorites",
     orders: "Orders",
     profile: "Profile",

@@ -376,18 +376,18 @@ export function CategoriesDirectory() {
       )}
 
       {/* 3 Interactive KPI Summary Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-3">
         {/* Card 1: Total Categories (Deep Emerald Feature Card) */}
         <button
           type="button"
           onClick={() => setStatusFilter("all")}
-          className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F3B31] to-[#184E41] p-5 text-left text-[#F6F1E0] shadow-sm transition-all hover:shadow-md cursor-pointer ${
+          className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br from-[#0F3B31] to-[#184E41] p-5 text-left text-[#F6F1E0] shadow-xs transition-all hover:shadow-md cursor-pointer ${
             statusFilter === "all"
-              ? "ring-2 ring-[#C9A24B] ring-offset-2 ring-offset-[#F5F8F6]"
-              : "opacity-95 hover:opacity-100"
+              ? "border-[#C9A24B] ring-2 ring-[#C9A24B]/35"
+              : "border-[#0F3B31] hover:border-[#C9A24B]/60"
           }`}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex w-full items-center justify-between gap-2">
             <span className="text-xs font-semibold tracking-wide text-[#EFE6C8]/90">
               {locale === "km" ? (
                 <span className="font-khmer">ប្រភេទពិធីសរុប</span>
@@ -397,13 +397,13 @@ export function CategoriesDirectory() {
             </span>
           </div>
 
-          <div className="mt-3">
-            <span className="text-3xl font-bold tracking-tight text-white [font-variant-numeric:lining-nums_tabular-nums]">
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="text-3xl font-bold leading-none tracking-tight text-white [font-variant-numeric:lining-nums_tabular-nums]">
               {counts.totalAll}
             </span>
           </div>
 
-          <p className="mt-2.5 text-xs text-[#EFE6C8]/75">
+          <p className="mt-3 min-h-[18px] text-xs leading-[18px] text-[#EFE6C8]/75">
             {locale === "km" ? (
               <span className="font-khmer">គាំទ្រភាសាខ្មែរ និងអង់គ្លេសពេញលេញ</span>
             ) : (
@@ -416,13 +416,13 @@ export function CategoriesDirectory() {
         <button
           type="button"
           onClick={() => setStatusFilter("active")}
-          className={`group relative overflow-hidden rounded-2xl border bg-white p-5 text-left shadow-2xs transition-all hover:border-[#0F3B31]/50 hover:shadow-sm cursor-pointer ${
+          className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-white p-5 text-left shadow-2xs transition-all hover:border-[#0F3B31]/50 hover:shadow-sm cursor-pointer ${
             statusFilter === "active"
               ? "border-[#0F3B31] ring-2 ring-[#0F3B31]/20"
               : "border-[#DCE6DF]"
           }`}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex w-full items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#536860]">
               <span
                 aria-hidden="true"
@@ -440,7 +440,7 @@ export function CategoriesDirectory() {
           </div>
 
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight text-[#0F3B31] [font-variant-numeric:lining-nums_tabular-nums]">
+            <span className="text-3xl font-bold leading-none tracking-tight text-[#0F3B31] [font-variant-numeric:lining-nums_tabular-nums]">
               {counts.activeCount}
             </span>
             <span className="text-xs text-[#536860] [font-variant-numeric:lining-nums_tabular-nums]">
@@ -448,11 +448,13 @@ export function CategoriesDirectory() {
             </span>
           </div>
 
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#E5F1E8]">
-            <div
-              className="h-full rounded-full bg-[#31A24C] transition-all duration-300"
-              style={{ width: `${activeRatio}%` }}
-            />
+          <div className="mt-3 flex min-h-[18px] w-full items-center">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5F1E8]">
+              <div
+                className="h-full rounded-full bg-[#31A24C] transition-all duration-300"
+                style={{ width: `${activeRatio}%` }}
+              />
+            </div>
           </div>
         </button>
 
@@ -460,13 +462,13 @@ export function CategoriesDirectory() {
         <button
           type="button"
           onClick={() => setStatusFilter("hidden")}
-          className={`group relative overflow-hidden rounded-2xl border bg-white p-5 text-left shadow-2xs transition-all hover:border-[#C9A24B] hover:shadow-sm cursor-pointer ${
+          className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-white p-5 text-left shadow-2xs transition-all hover:border-[#C9A24B] hover:shadow-sm cursor-pointer ${
             statusFilter === "hidden"
               ? "border-[#C9A24B] ring-2 ring-[#C9A24B]/25"
               : "border-[#DCE6DF]"
           }`}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex w-full items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#536860]">
               <EyeOff className="h-3.5 w-3.5 text-[#9A7422]" />
               {locale === "km" ? (
@@ -481,7 +483,7 @@ export function CategoriesDirectory() {
           </div>
 
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight text-[#7A5C1E] [font-variant-numeric:lining-nums_tabular-nums]">
+            <span className="text-3xl font-bold leading-none tracking-tight text-[#7A5C1E] [font-variant-numeric:lining-nums_tabular-nums]">
               {counts.hiddenCount}
             </span>
             <span className="text-xs text-[#536860] [font-variant-numeric:lining-nums_tabular-nums]">
@@ -489,7 +491,7 @@ export function CategoriesDirectory() {
             </span>
           </div>
 
-          <p className="mt-2.5 text-xs text-[#536860]">
+          <p className="mt-3 min-h-[18px] text-xs leading-[18px] text-[#536860]">
             {locale === "km" ? (
               <span className="font-khmer">លាក់ទុកដោយមិនលុបប្រវត្តិ</span>
             ) : (
@@ -645,38 +647,38 @@ export function CategoriesDirectory() {
       ) : viewMode === "table" ? (
         <div className="overflow-hidden rounded-2xl border border-[#DCE6DF] bg-white shadow-2xs">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-[#DCE6DF] text-left text-sm">
+            <table className="min-w-[820px] w-full table-fixed divide-y divide-[#DCE6DF] text-left text-sm">
               <thead className="bg-[#0F3B31] text-xs font-semibold text-[#EFE6C8]">
                 <tr>
-                  <th scope="col" className="px-4 py-3.5 w-32">
+                  <th scope="col" className="w-28 px-4 py-3.5">
                     {locale === "km" ? (
                       <span className="font-khmer">លំដាប់</span>
                     ) : (
                       "Order"
                     )}
                   </th>
-                  <th scope="col" className="px-4 py-3.5">
+                  <th scope="col" className="w-[24%] px-4 py-3.5">
                     {locale === "km" ? (
                       <span className="font-khmer">ឈ្មោះអង់គ្លេស</span>
                     ) : (
                       "Name (EN)"
                     )}
                   </th>
-                  <th scope="col" className="px-4 py-3.5">
+                  <th scope="col" className="w-[28%] px-4 py-3.5">
                     {locale === "km" ? (
                       <span className="font-khmer">ឈ្មោះខ្មែរ</span>
                     ) : (
                       "Name (KM)"
                     )}
                   </th>
-                  <th scope="col" className="px-4 py-3.5">
+                  <th scope="col" className="w-36 px-4 py-3.5">
                     {locale === "km" ? (
                       <span className="font-khmer">ស្ថានភាព</span>
                     ) : (
                       "Status"
                     )}
                   </th>
-                  <th scope="col" className="px-4 py-3.5 text-center">
+                  <th scope="col" className="w-68 px-4 py-3.5 text-center">
                     {locale === "km" ? (
                       <span className="font-khmer">សកម្មភាព</span>
                     ) : (

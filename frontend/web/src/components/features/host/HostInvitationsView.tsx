@@ -653,6 +653,14 @@ function InvitationList({
                             <Edit3 size={13} aria-hidden="true" />
                             <span>{isKhmer ? "កែប្រែ" : "Edit"}</span>
                           </button>
+
+                          <Link
+                            href={`${localizePath(locale, "/guests")}?invitationId=${encodeURIComponent(savedDraft.id)}`}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#e6d5d9] bg-white px-3.5 py-1.5 text-xs font-medium text-[#48232d] transition hover:border-[#48232d]"
+                          >
+                            <Users size={13} aria-hidden="true" />
+                            <span>{isKhmer ? "ភ្ញៀវ" : "Guests"}</span>
+                          </Link>
                         </div>
                       );
                     })()
