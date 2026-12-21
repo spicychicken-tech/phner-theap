@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 interface SpectrumColorPickerProps {
   value: string;
@@ -61,25 +61,19 @@ export function SpectrumColorPicker({
   value,
   onChange,
 }: SpectrumColorPickerProps) {
-  const [hsv, setHsv] = useState(() => hexToHsv(value));
-  const [hexInput, setHexInput] = useState(value.toUpperCase());
+  const hsv = useMemo(() => hexToHsv(value), [value]);
+  const [draftHex, setDraftHex] = useState<string | null>(null);
+  const hexInput = draftHex ?? value.toUpperCase();
   const areaRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
-
-  useEffect(() => {
-    setHsv(hexToHsv(value));
-    setHexInput(value.toUpperCase());
-  }, [value]);
 
   function pickFromArea(clientX: number, clientY: number) {
     const rect = areaRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0 || rect.height === 0) return;
     const s = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
     const v = Math.min(100, Math.max(0, 100 - ((clientY - rect.top) / rect.height) * 100));
-    const next = { ...hsv, s, v };
-    setHsv(next);
-    const hex = hsvToHex(next.h, next.s, next.v);
-    setHexInput(hex);
+    const hex = hsvToHex(hsv.h, s, v);
+    setDraftHex(null);
     onChange(hex);
   }
 
@@ -125,10 +119,8 @@ export function SpectrumColorPicker({
         aria-label="Hue spectrum"
         onChange={(e) => {
           const h = Number(e.target.value);
-          const next = { ...hsv, h };
-          setHsv(next);
-          const hex = hsvToHex(next.h, next.s, next.v);
-          setHexInput(hex);
+          const hex = hsvToHex(h, hsv.s, hsv.v);
+          setDraftHex(null);
           onChange(hex);
         }}
         style={{
@@ -151,12 +143,13 @@ export function SpectrumColorPicker({
           aria-label="Hex color code"
           onChange={(e) => {
             const raw = e.target.value.toUpperCase();
-            setHexInput(raw);
+            setDraftHex(raw);
             if (/^#[0-9A-F]{6}$/.test(raw)) {
-              setHsv(hexToHsv(raw));
+              setDraftHex(null);
               onChange(raw);
             }
           }}
+          onBlur={() => setDraftHex(null)}
           className="h-7 flex-1 rounded-lg border border-[#f1dfe2] bg-white px-2 font-mono text-xs text-[#1f2433] outline-none focus:border-[#48232d]"
         />
       </div>

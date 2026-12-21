@@ -119,14 +119,7 @@ export class DesignLayerDto {
   @IsOptional()
   @IsIn(["none", "fade", "slide-up", "zoom", "float", "type-in", "pulse-glow", "shimmer"])
   animation?:
-    | "none"
-    | "fade"
-    | "slide-up"
-    | "zoom"
-    | "float"
-    | "type-in"
-    | "pulse-glow"
-    | "shimmer";
+    "none" | "fade" | "slide-up" | "zoom" | "float" | "type-in" | "pulse-glow" | "shimmer";
 
   @ApiProperty({ example: 1, minimum: 0.25, maximum: 3, required: false })
   @IsOptional()

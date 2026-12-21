@@ -159,9 +159,7 @@ export class InvitationDraftsService {
     if (!this.orders) return;
     const { premium } = await this.orders.premium(hostId, id);
     if (!premium) {
-      throw new ForbiddenException(
-        "Purchase this invitation template before customizing"
-      );
+      throw new ForbiddenException("Purchase this invitation template before customizing");
     }
   }
 
@@ -192,11 +190,7 @@ export class InvitationDraftsService {
     };
   }
 
-  async updateDesign(
-    hostId: string,
-    id: string,
-    design: UpdateInvitationDesignDto
-  ) {
+  async updateDesign(hostId: string, id: string, design: UpdateInvitationDesignDto) {
     if (!Types.ObjectId.isValid(id)) {
       throw new NotFoundException("Invitation not found");
     }

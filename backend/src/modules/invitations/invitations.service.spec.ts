@@ -112,12 +112,8 @@ describe("InvitationDraftsService (PT-026 editor design)", () => {
 
   it("throws NotFoundException for invalid or unowned invitation ID", async () => {
     const { service } = createService(null);
-    await expect(service.getById(hostId, "not-an-object-id")).rejects.toThrow(
-      NotFoundException
-    );
-    await expect(service.getById(hostId, invId.toHexString())).rejects.toThrow(
-      NotFoundException
-    );
+    await expect(service.getById(hostId, "not-an-object-id")).rejects.toThrow(NotFoundException);
+    await expect(service.getById(hostId, invId.toHexString())).rejects.toThrow(NotFoundException);
   });
 
   it("updates and returns the invitation design for the owner", async () => {
@@ -130,11 +126,7 @@ describe("InvitationDraftsService (PT-026 editor design)", () => {
       design: sampleDesign,
     });
 
-    const updated = await service.updateDesign(
-      hostId,
-      invId.toHexString(),
-      sampleDesign
-    );
+    const updated = await service.updateDesign(hostId, invId.toHexString(), sampleDesign);
     expect(model.findOneAndUpdate).toHaveBeenCalledTimes(1);
     expect(updated.design).toEqual(sampleDesign);
   });

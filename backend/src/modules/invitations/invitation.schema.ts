@@ -86,14 +86,7 @@ export class InvitationDesignLayer {
     enum: ["none", "fade", "slide-up", "zoom", "float", "type-in", "pulse-glow", "shimmer"],
   })
   animation?:
-    | "none"
-    | "fade"
-    | "slide-up"
-    | "zoom"
-    | "float"
-    | "type-in"
-    | "pulse-glow"
-    | "shimmer";
+    "none" | "fade" | "slide-up" | "zoom" | "float" | "type-in" | "pulse-glow" | "shimmer";
 
   @Prop({ default: 1, min: 0.25, max: 3 })
   animationSpeed?: number;

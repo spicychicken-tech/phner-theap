@@ -38,24 +38,22 @@ function EditorPageContent() {
     };
   }, [id, queryPalette, queryTemplate, queryTitle]);
 
-  const [invitation, setInvitation] = useState<EditableInvitation | null>(
-    () => sampleInvitation
-  );
+  const [fetchedInvitation, setFetchedInvitation] =
+    useState<EditableInvitation | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [paymentRequired, setPaymentRequired] = useState(false);
 
+  const invitation = sampleInvitation ?? fetchedInvitation;
+
   useEffect(() => {
     if (sampleInvitation) {
-      setInvitation(sampleInvitation);
-      setError(null);
-      setPaymentRequired(false);
       return;
     }
 
     let active = true;
     getHostInvitation(id)
       .then((data) => {
-        if (active) setInvitation(data);
+        if (active) setFetchedInvitation(data);
       })
       .catch((err) => {
         if (!active) return;
@@ -86,7 +84,7 @@ function EditorPageContent() {
     };
   }, [id, isKhmer, locale, router, sampleInvitation]);
 
-  if (error) {
+  if (error && !sampleInvitation) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#fff7f6] px-4 text-center">
         <p className="text-sm font-medium text-[#48232d]">{error}</p>
