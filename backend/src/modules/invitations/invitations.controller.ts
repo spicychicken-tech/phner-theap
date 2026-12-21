@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, HttpCode, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Header, HttpCode, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Roles } from "../../common/decorators/roles.decorator";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
@@ -7,6 +7,7 @@ import { InvitationOriginGuard } from "./invitation-origin.guard";
 import { InvitationDraftsService } from "./invitation-drafts.service";
 import { RolesGuard } from "../../common/guards/roles.guard";
 import { CreateInvitationDto } from "./dto/create-invitation.dto";
+import { UpdateInvitationDesignDto } from "./dto/update-invitation-design.dto";
 import { InvitationsService } from "./invitations.service";
 
 @ApiTags("Host Invitations")
@@ -40,6 +41,25 @@ export class InvitationsController {
   @ApiOperation({ summary: "Get available template choices for the invitation form" })
   creationOptions() {
     return this.invitations.creationOptions();
+  }
+
+  @Get(":id")
+  @Header("Cache-Control", "private, no-store")
+  @ApiOperation({ summary: "Get a single invitation owned by the signed-in host" })
+  getOne(@CurrentUser() user: AuthenticatedUser, @Param("id") id: string) {
+    return this.drafts.getById(user.id, id);
+  }
+
+  @Patch(":id/design")
+  @UseGuards(InvitationOriginGuard)
+  @Header("Cache-Control", "private, no-store")
+  @ApiOperation({ summary: "Save canvas, text, and colour design for an invitation" })
+  updateDesign(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("id") id: string,
+    @Body() design: UpdateInvitationDesignDto
+  ) {
+    return this.drafts.updateDesign(user.id, id, design);
   }
 
   @Post("validate")

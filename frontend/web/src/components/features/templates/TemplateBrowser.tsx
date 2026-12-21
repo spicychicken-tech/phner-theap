@@ -1,14 +1,18 @@
 "use client";
 
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { InvitationCover } from "./InvitationCover";
 import { useRef, useState } from "react";
-import { ArrowUpRight, Grid3X3, LayoutGrid, List, Search, X } from "lucide-react";
+import { ArrowUpRight, Grid3X3, LayoutGrid, List, Search, Sparkles, X } from "lucide-react";
 import type { Messages } from "@/i18n/messages";
 import { designs, type Design, royalLotus } from "@/lib/templates/catalog";
 import { LotusEnvelope } from "./LotusEnvelope";
 import styles from "@/styles/TemplateGallery.module.css";
 
 export function TemplateBrowser({ copy, featured = false }: { copy: Messages["home"]; featured?: boolean }) {
+  const params = useParams<{ locale?: string }>();
+  const locale = params?.locale === "km" ? "km" : "en";
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<Design | null>(null);
 
@@ -99,6 +103,16 @@ export function TemplateBrowser({ copy, featured = false }: { copy: Messages["ho
         onClose={() => setSelected(null)}>
         {selected?.preset === "lotus-envelope" ? <LotusEnvelope design={royalLotus} copy={copy.lotusPreview} />
           : selected && <InvitationCover design={selected} />}
+        {selected ? (
+          <Link
+            href={`/${locale}/editor/demo?template=${encodeURIComponent(selected.id)}&title=${encodeURIComponent(selected.name)}&palette=${encodeURIComponent(selected.tone)}`}
+            onClick={() => dialog.current?.close()}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#48232d] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#5e2f3c]"
+          >
+            <Sparkles size={14} aria-hidden />
+            <span>{locale === "km" ? "រចនាគំរូនេះ" : "Customize this template"}</span>
+          </Link>
+        ) : null}
         <button aria-label={copy.close} onClick={() => dialog.current?.close()}><X /></button>
       </dialog>
     </>

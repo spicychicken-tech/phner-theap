@@ -554,6 +554,14 @@ function InvitationList({ created }: { created: string | null }) {
                             </span>
                           </button>
 
+                          <Link
+                            href={localizePath(locale, `/editor/${item.id}`)}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#48232d] bg-[#48232d] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#5e2f3c]"
+                          >
+                            <Sparkles size={13} aria-hidden="true" />
+                            <span>{isKhmer ? "រចនា" : "Customize"}</span>
+                          </Link>
+
                           <button
                             type="button"
                             onClick={() => handleDuplicate(item)}

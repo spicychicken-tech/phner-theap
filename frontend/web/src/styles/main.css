@@ -56,9 +56,165 @@ button {
   animation: authErrorIn 180ms ease-out both;
 }
 
+@keyframes editorCanvasIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.editor-canvas-enter {
+  animation: editorCanvasIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes editorToolbarIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.editor-toolbar-enter {
+  animation: editorToolbarIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cardFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cardSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardZoom {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes cardFloat {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+  50% { transform: translate(-50%, -50%) translateY(-5px); }
+}
+
+@keyframes cardEnvelope {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateX(18deg) scale(0.92) translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) scale(1) translateY(0);
+  }
+}
+
+@keyframes cardCurtain {
+  0% {
+    opacity: 0.2;
+    clip-path: inset(0 50% 0 50% round 16px);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 16px);
+  }
+}
+
+@keyframes elTypeIn {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes elPulseGlow {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 0 rgba(201, 162, 75, 0));
+  }
+  50% {
+    opacity: 0.92;
+    filter: drop-shadow(0 0 10px rgba(201, 162, 75, 0.45));
+  }
+}
+
+@keyframes elShimmer {
+  0% {
+    opacity: 0.75;
+    filter: brightness(0.95);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.18);
+  }
+  100% {
+    opacity: 0.75;
+    filter: brightness(0.95);
+  }
+}
+
+.anim-el-fade {
+  animation: cardFade 550ms ease-out both;
+}
+
+.anim-el-slide-up {
+  animation: cardSlideUp 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-el-zoom {
+  animation: cardZoom 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-el-float {
+  animation: cardFloat 2.8s ease-in-out infinite;
+}
+
+.anim-el-envelope {
+  animation: cardEnvelope 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-el-curtain {
+  animation: cardCurtain 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-el-type-in {
+  animation: elTypeIn 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-el-pulse-glow {
+  animation: elPulseGlow 2.4s ease-in-out infinite;
+}
+
+.anim-el-shimmer {
+  animation: elShimmer 2.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-panel-enter,
-  .auth-error-enter {
+  .auth-error-enter,
+  .editor-canvas-enter,
+  .editor-toolbar-enter,
+  .anim-el-fade,
+  .anim-el-slide-up,
+  .anim-el-zoom,
+  .anim-el-float,
+  .anim-el-envelope,
+  .anim-el-curtain,
+  .anim-el-type-in,
+  .anim-el-pulse-glow,
+  .anim-el-shimmer {
     animation: none;
   }
 }
