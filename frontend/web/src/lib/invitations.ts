@@ -27,9 +27,11 @@ export async function checkInvitation(details: InvitationDetails) {
   return result.data;
 }
 
+export type InvitationStatus = "draft" | "published";
+
 export interface InvitationDraft extends InvitationDetails {
   id: string;
-  status: "draft";
+  status: InvitationStatus;
 }
 
 export async function createInvitationDraft(details: InvitationDetails) {
@@ -45,4 +47,37 @@ export async function createInvitationDraft(details: InvitationDetails) {
 
 export function getInvitationDrafts(signal: AbortSignal) {
   return apiFetch<InvitationDraft[]>("/host/invitations", { cache: "no-store", signal });
+}
+
+export function updateInvitationDraft(
+  id: string,
+  details: Pick<InvitationDetails, "title" | "event">
+) {
+  return apiFetch<InvitationDraft>(`/host/invitations/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(details),
+  });
+}
+
+async function transitionInvitationStatus(
+  id: string,
+  action: "publish" | "unpublish",
+  expectedStatus: InvitationStatus
+) {
+  const result = await apiFetch<Pick<InvitationDraft, "id" | "status">>(
+    `/host/invitations/${encodeURIComponent(id)}/${action}`,
+    { method: "PATCH" }
+  );
+  if (result.id !== id || result.status !== expectedStatus) {
+    throw new Error("Invalid invitation status response");
+  }
+  return result;
+}
+
+export function publishInvitation(id: string) {
+  return transitionInvitationStatus(id, "publish", "published");
+}
+
+export function unpublishInvitation(id: string) {
+  return transitionInvitationStatus(id, "unpublish", "draft");
 }

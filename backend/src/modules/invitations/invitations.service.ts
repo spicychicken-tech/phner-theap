@@ -10,12 +10,16 @@ export class InvitationsService {
     return this.templates.published();
   }
 
+  validateEventWindow(event: { startTime: string; endTime?: string }) {
+    if (event.endTime && event.endTime <= event.startTime) {
+      throw new BadRequestException("End time must be after start time");
+    }
+  }
+
   async selectedTemplate(input: CreateInvitationDto) {
     const [template] = await this.templates.published(input.templateId);
     if (!template) throw new BadRequestException("Template unavailable");
-    const { startTime, endTime } = input.event;
-    if (endTime && endTime <= startTime)
-      throw new BadRequestException("End time must be after start time");
+    this.validateEventWindow(input.event);
     return template;
   }
 

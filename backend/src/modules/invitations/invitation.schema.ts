@@ -46,6 +46,9 @@ export class Invitation {
   status!: string;
 
   @Prop()
+  publishedAt?: Date;
+
+  @Prop()
   deletedAt?: Date;
 }
 
