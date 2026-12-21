@@ -19,6 +19,7 @@ import { InvitationDraftsService } from "./invitation-drafts.service";
 import { RolesGuard } from "../../common/guards/roles.guard";
 import { CreateInvitationDto } from "./dto/create-invitation.dto";
 import { QueryInvitationsDto } from "./dto/query-invitations.dto";
+import { UpdateInvitationDesignDto } from "./dto/update-invitation-design.dto";
 import { UpdateInvitationDto } from "./dto/update-invitation.dto";
 import { InvitationsService } from "./invitations.service";
 
@@ -61,6 +62,27 @@ export class InvitationsController {
   @ApiOperation({ summary: "Get one invitation owned by the signed-in host" })
   findOne(@CurrentUser() user: AuthenticatedUser, @Param("id") id: string) {
     return this.drafts.findOne(user.id, id);
+  }
+
+  @Get(":id/design")
+  @Header("Cache-Control", "private, no-store")
+  @ApiParam({ name: "id", description: "Invitation ObjectId" })
+  @ApiOperation({ summary: "Get a paid invitation with its canvas design for the editor" })
+  getDesign(@CurrentUser() user: AuthenticatedUser, @Param("id") id: string) {
+    return this.drafts.getById(user.id, id);
+  }
+
+  @Patch(":id/design")
+  @UseGuards(InvitationOriginGuard)
+  @Header("Cache-Control", "private, no-store")
+  @ApiParam({ name: "id", description: "Invitation ObjectId" })
+  @ApiOperation({ summary: "Save canvas, text, and colour design for an invitation" })
+  updateDesign(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("id") id: string,
+    @Body() design: UpdateInvitationDesignDto
+  ) {
+    return this.drafts.updateDesign(user.id, id, design);
   }
 
   @Post("validate")

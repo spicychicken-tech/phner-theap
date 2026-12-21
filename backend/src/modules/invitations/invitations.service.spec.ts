@@ -1,5 +1,7 @@
-import { BadRequestException } from "@nestjs/common";
+import { BadRequestException, NotFoundException } from "@nestjs/common";
+import { Types } from "mongoose";
 import type { TemplatesService } from "../templates/templates.service";
+import { InvitationDraftsService } from "./invitation-drafts.service";
 import { InvitationsService } from "./invitations.service";
 
 const input = {
@@ -11,6 +13,32 @@ const input = {
     startTime: "17:00",
     venueName: "Phnom Penh",
   },
+};
+
+const sampleDesign = {
+  paletteId: "ivory-and-gold",
+  colors: {
+    background: "#FBF7EE",
+    main: "#C9A24B",
+    accent: "#7A5C1E",
+    text: "#2B2418",
+    ornament: "#E8D9A8",
+  },
+  layers: [
+    {
+      id: "layer-title",
+      text: "Dara’s Birthday",
+      x: 50,
+      y: 35,
+      width: 80,
+      fontFamily: "Playfair Display",
+      fontSize: 28,
+      fontWeight: 700 as const,
+      color: "#2B2418",
+      align: "center" as const,
+      letterSpacing: 0,
+    },
+  ],
 };
 
 describe("Invitation creation", () => {
@@ -34,5 +62,72 @@ describe("Invitation creation", () => {
     } as unknown as TemplatesService);
     await expect(production.creationOptions()).resolves.toEqual([]);
     await expect(production.validate(input)).rejects.toThrow(BadRequestException);
+  });
+});
+
+describe("InvitationDraftsService (PT-026 editor design)", () => {
+  const hostId = new Types.ObjectId().toHexString();
+  const invId = new Types.ObjectId();
+
+  function createService(doc: unknown) {
+    const model = {
+      findOne: jest.fn().mockReturnValue({
+        select: () => ({
+          lean: () => ({
+            exec: jest.fn().mockResolvedValue(doc),
+          }),
+        }),
+      }),
+      findOneAndUpdate: jest.fn().mockReturnValue({
+        select: () => ({
+          lean: () => ({
+            exec: jest.fn().mockResolvedValue(doc),
+          }),
+        }),
+      }),
+    };
+    const creation = new InvitationsService({
+      published: jest.fn().mockResolvedValue([{ id: input.templateId }]),
+    } as unknown as TemplatesService);
+    return {
+      service: new InvitationDraftsService(model as never, creation),
+      model,
+    };
+  }
+
+  it("returns a single invitation owned by the host", async () => {
+    const { service } = createService({
+      _id: invId,
+      templateId: input.templateId,
+      title: input.title,
+      status: "draft",
+      event: input.event,
+      design: sampleDesign,
+    });
+
+    const result = await service.getById(hostId, invId.toHexString());
+    expect(result.id).toBe(invId.toHexString());
+    expect(result.design?.paletteId).toBe("ivory-and-gold");
+  });
+
+  it("throws NotFoundException for invalid or unowned invitation ID", async () => {
+    const { service } = createService(null);
+    await expect(service.getById(hostId, "not-an-object-id")).rejects.toThrow(NotFoundException);
+    await expect(service.getById(hostId, invId.toHexString())).rejects.toThrow(NotFoundException);
+  });
+
+  it("updates and returns the invitation design for the owner", async () => {
+    const { service, model } = createService({
+      _id: invId,
+      templateId: input.templateId,
+      title: input.title,
+      status: "draft",
+      event: input.event,
+      design: sampleDesign,
+    });
+
+    const updated = await service.updateDesign(hostId, invId.toHexString(), sampleDesign);
+    expect(model.findOneAndUpdate).toHaveBeenCalledTimes(1);
+    expect(updated.design).toEqual(sampleDesign);
   });
 });

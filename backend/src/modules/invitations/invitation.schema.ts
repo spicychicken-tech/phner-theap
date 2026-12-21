@@ -25,6 +25,112 @@ class InvitationEvent {
   province?: string;
 }
 
+@Schema({ _id: false })
+export class InvitationDesignColors {
+  @Prop({ required: true })
+  background!: string;
+
+  @Prop({ required: true })
+  main!: string;
+
+  @Prop({ required: true })
+  accent!: string;
+
+  @Prop({ required: true })
+  text!: string;
+
+  @Prop({ required: true })
+  ornament!: string;
+}
+
+@Schema({ _id: false })
+export class InvitationDesignLayer {
+  @Prop({ required: true, maxlength: 64 })
+  id!: string;
+
+  @Prop({ required: true, maxlength: 300 })
+  text!: string;
+
+  @Prop({ required: true, min: 0, max: 100 })
+  x!: number;
+
+  @Prop({ required: true, min: 0, max: 100 })
+  y!: number;
+
+  @Prop({ required: true, min: 15, max: 100 })
+  width!: number;
+
+  @Prop({ required: true, maxlength: 80 })
+  fontFamily!: string;
+
+  @Prop({ required: true, min: 10, max: 96 })
+  fontSize!: number;
+
+  @Prop({ required: true, enum: [400, 600, 700] })
+  fontWeight!: 400 | 600 | 700;
+
+  @Prop({ required: true })
+  color!: string;
+
+  @Prop({ required: true, enum: ["left", "center", "right"] })
+  align!: "left" | "center" | "right";
+
+  @Prop({ required: true, min: -2, max: 12 })
+  letterSpacing!: number;
+
+  @Prop({ maxlength: 300 })
+  href?: string;
+
+  @Prop({
+    default: "none",
+    enum: ["none", "fade", "slide-up", "zoom", "float", "type-in", "pulse-glow", "shimmer"],
+  })
+  animation?:
+    "none" | "fade" | "slide-up" | "zoom" | "float" | "type-in" | "pulse-glow" | "shimmer";
+
+  @Prop({ default: 1, min: 0.25, max: 3 })
+  animationSpeed?: number;
+
+  @Prop({ min: 0, max: 8 })
+  borderWidth?: number;
+
+  @Prop()
+  borderColor?: string;
+
+  @Prop({ min: 0, max: 1 })
+  borderOpacity?: number;
+
+  @Prop()
+  backgroundColor?: string;
+
+  @Prop({ min: 0, max: 1 })
+  backgroundOpacity?: number;
+
+  @Prop({ min: 0, max: 24 })
+  borderRadius?: number;
+}
+
+@Schema({ _id: false })
+export class InvitationDesign {
+  @Prop({ required: true, maxlength: 64 })
+  paletteId!: string;
+
+  @Prop({ type: SchemaFactory.createForClass(InvitationDesignColors), required: true })
+  colors!: InvitationDesignColors;
+
+  @Prop({ type: [SchemaFactory.createForClass(InvitationDesignLayer)], default: [] })
+  layers!: InvitationDesignLayer[];
+
+  @Prop({
+    default: "none",
+    enum: ["none", "fade", "slide-up", "zoom", "envelope", "curtain"],
+  })
+  pageAnimation?: "none" | "fade" | "slide-up" | "zoom" | "envelope" | "curtain";
+
+  @Prop({ default: 1, min: 0.25, max: 3 })
+  pageAnimationSpeed?: number;
+}
+
 @Schema({ collection: "invitations", timestamps: true, autoCreate: false })
 export class Invitation {
   @Prop({ type: MongoSchema.Types.ObjectId, required: true, immutable: true })
@@ -41,6 +147,9 @@ export class Invitation {
 
   @Prop({ type: SchemaFactory.createForClass(InvitationEvent), required: true })
   event!: InvitationEvent;
+
+  @Prop({ type: SchemaFactory.createForClass(InvitationDesign) })
+  design?: InvitationDesign;
 
   @Prop({ required: true, default: "draft", enum: ["draft", "published", "deleted"] })
   status!: string;

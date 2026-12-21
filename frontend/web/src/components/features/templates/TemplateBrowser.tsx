@@ -1,13 +1,13 @@
 "use client";
 
-import { InvitationCover } from "./InvitationCover";
-import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { localizePath, type Locale } from "@/i18n/config";
 import type { TemplateChoice } from "@/lib/invitations";
-import { ArrowUpRight, Grid3X3, LayoutGrid, List, Search, X } from "lucide-react";
+import { InvitationCover } from "./InvitationCover";
+import { useRef, useState } from "react";
+import { ArrowUpRight, Grid3X3, LayoutGrid, List, Search, Sparkles, X } from "lucide-react";
 import type { Messages } from "@/i18n/messages";
 import { designs, royalLotus } from "@/lib/templates/catalog";
 import { LotusEnvelope } from "./LotusEnvelope";
@@ -213,12 +213,22 @@ export function TemplateBrowser({
           selected && <Cover item={selected} />
         )}
         {selected && (
-          <Link
-            className={styles.useTemplate}
-            href={localizePath(locale, "/invitations/create/" + encodeURIComponent(selected.id))}
-          >
-            {locale === "km" ? "ប្រើគំរូនេះ" : "Use this template"}
-          </Link>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <Link
+              className={styles.useTemplate}
+              href={localizePath(locale, "/invitations/create/" + encodeURIComponent(selected.id))}
+            >
+              {locale === "km" ? "ប្រើគំរូនេះ" : "Use this template"}
+            </Link>
+            <Link
+              href={`/${locale}/editor/demo?template=${encodeURIComponent(selected.id)}&title=${encodeURIComponent(selected.name[locale])}&palette=${encodeURIComponent(selected.style)}`}
+              onClick={() => dialog.current?.close()}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#48232d] bg-white px-4 py-2 text-xs font-semibold text-[#48232d] transition hover:bg-[#fff7f6]"
+            >
+              <Sparkles size={14} aria-hidden />
+              <span>{locale === "km" ? "សាកល្បងរចនា" : "Try Studio"}</span>
+            </Link>
+          </div>
         )}
         <button aria-label={copy.close} onClick={() => dialog.current?.close()}>
           <X />
