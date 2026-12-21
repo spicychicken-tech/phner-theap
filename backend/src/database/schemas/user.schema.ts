@@ -15,8 +15,7 @@ export class PasswordResetField {
   expiresAt?: Date;
 }
 
-export const PasswordResetFieldSchema =
-  SchemaFactory.createForClass(PasswordResetField);
+export const PasswordResetFieldSchema = SchemaFactory.createForClass(PasswordResetField);
 
 @Schema({ _id: false })
 export class NotificationPrefsField {
@@ -27,9 +26,7 @@ export class NotificationPrefsField {
   reminders!: boolean;
 }
 
-export const NotificationPrefsFieldSchema = SchemaFactory.createForClass(
-  NotificationPrefsField
-);
+export const NotificationPrefsFieldSchema = SchemaFactory.createForClass(NotificationPrefsField);
 
 @Schema({
   timestamps: true,

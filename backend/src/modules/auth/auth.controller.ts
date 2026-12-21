@@ -1,23 +1,11 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Post,
-  Res,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Res, UseGuards } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
 import type { Response } from "express";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { Roles } from "../../common/decorators/roles.decorator";
-import {
-  type AuthenticatedUser,
-  JwtAuthGuard,
-} from "../../common/guards/jwt-auth.guard";
+import { type AuthenticatedUser, JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../../common/guards/roles.guard";
 import { AuthService } from "./auth.service";
 import { ChangePasswordDto } from "./dto/change-password.dto";
@@ -39,10 +27,7 @@ export class AuthController {
   @Post("register")
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: "Sign up a new Host account" })
-  async register(
-    @Body() dto: RegisterDto,
-    @Res({ passthrough: true }) res: Response
-  ) {
+  async register(@Body() dto: RegisterDto, @Res({ passthrough: true }) res: Response) {
     const session = await this.authService.register(dto);
     this.setAuthCookie(res, session.accessToken, session.expiresInSeconds);
     return { user: session.user };
@@ -52,10 +37,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 15, ttl: 60_000 } })
   @ApiOperation({ summary: "Sign in with email and password" })
-  async login(
-    @Body() dto: LoginDto,
-    @Res({ passthrough: true }) res: Response
-  ) {
+  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
     const session = await this.authService.login(dto);
     this.setAuthCookie(res, session.accessToken, session.expiresInSeconds);
     return { user: session.user };
@@ -81,10 +63,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: "Sign in as an Admin user" })
-  async adminLogin(
-    @Body() dto: LoginDto,
-    @Res({ passthrough: true }) res: Response
-  ) {
+  async adminLogin(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
     const session = await this.authService.loginAdmin(dto);
     this.setAuthCookie(res, session.accessToken, session.expiresInSeconds);
     return { user: session.user };
@@ -128,10 +107,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: "Set a new password using a verified code" })
-  async resetPassword(
-    @Body() dto: ResetPasswordDto,
-    @Res({ passthrough: true }) res: Response
-  ) {
+  async resetPassword(@Body() dto: ResetPasswordDto, @Res({ passthrough: true }) res: Response) {
     const session = await this.authService.resetPassword(dto);
     this.setAuthCookie(res, session.accessToken, session.expiresInSeconds);
     return {
@@ -145,21 +121,12 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: "Renew password while signed in" })
-  changePassword(
-    @CurrentUser() user: AuthenticatedUser,
-    @Body() dto: ChangePasswordDto
-  ) {
+  changePassword(@CurrentUser() user: AuthenticatedUser, @Body() dto: ChangePasswordDto) {
     return this.authService.changePassword(user.id, dto);
   }
 
-  private setAuthCookie(
-    res: Response,
-    token: string,
-    expiresInSeconds: number
-  ): void {
-    const isProd =
-      this.configService.get<string>("NODE_ENV", "development") ===
-      "production";
+  private setAuthCookie(res: Response, token: string, expiresInSeconds: number): void {
+    const isProd = this.configService.get<string>("NODE_ENV", "development") === "production";
     res.cookie(AUTH_COOKIE_NAME, token, {
       httpOnly: true,
       secure: isProd,
@@ -170,9 +137,7 @@ export class AuthController {
   }
 
   private clearAuthCookie(res: Response): void {
-    const isProd =
-      this.configService.get<string>("NODE_ENV", "development") ===
-      "production";
+    const isProd = this.configService.get<string>("NODE_ENV", "development") === "production";
     res.clearCookie(AUTH_COOKIE_NAME, {
       httpOnly: true,
       secure: isProd,

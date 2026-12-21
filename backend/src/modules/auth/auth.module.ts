@@ -10,9 +10,7 @@ import { TokenService } from "./token.service";
 
 @Global()
 @Module({
-  imports: [
-    MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
-  ],
+  imports: [MongooseModule.forFeature([{ name: User.name, schema: UserSchema }])],
   controllers: [AuthController],
   providers: [AuthService, TokenService, MailService, JwtAuthGuard, RolesGuard],
   exports: [TokenService, JwtAuthGuard, RolesGuard, MongooseModule],

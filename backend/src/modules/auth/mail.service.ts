@@ -27,14 +27,9 @@ export class MailService {
     return this.transporter !== null;
   }
 
-  async sendPasswordResetCode(
-    toEmail: string,
-    code: string
-  ): Promise<boolean> {
+  async sendPasswordResetCode(toEmail: string, code: string): Promise<boolean> {
     if (!this.transporter) {
-      this.logger.warn(
-        `SMTP_USER / SMTP_PASS not configured. Skipping email send to ${toEmail}.`
-      );
+      this.logger.warn(`SMTP_USER / SMTP_PASS not configured. Skipping email send to ${toEmail}.`);
       return false;
     }
 

@@ -1,15 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
-import {
-  IsEmail,
-  IsOptional,
-  IsString,
-  Matches,
-  MaxLength,
-  MinLength,
-} from "class-validator";
+import { IsEmail, IsOptional, IsString, Matches, MaxLength, MinLength } from "class-validator";
 
-const STRONG_PASSWORD_REGEX =
-  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+const STRONG_PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 export class ResetPasswordDto {
   @ApiProperty({ example: "host@phnertheap.com", required: false })
@@ -33,8 +25,7 @@ export class ResetPasswordDto {
   @MinLength(8)
   @MaxLength(128)
   @Matches(STRONG_PASSWORD_REGEX, {
-    message:
-      "Password must include uppercase, lowercase, a number, and a special character",
+    message: "Password must include uppercase, lowercase, a number, and a special character",
   })
   newPassword!: string;
 }
