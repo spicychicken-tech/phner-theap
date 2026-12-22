@@ -1,9 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { IsNotEmpty, IsString, Matches, MaxLength, MinLength } from "class-validator";
-import {
-  STRONG_PASSWORD_MESSAGE,
-  STRONG_PASSWORD_REGEX,
-} from "./register.dto";
+import { STRONG_PASSWORD_MESSAGE, STRONG_PASSWORD_REGEX } from "./register.dto";
 
 export class ChangePasswordDto {
   @ApiProperty({ example: "StrongPass123!" })

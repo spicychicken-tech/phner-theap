@@ -37,11 +37,8 @@ async function hashPassword(password: string): Promise<string> {
 async function main() {
   loadRootEnv();
 
-  const mongoUri =
-    process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/phner_theap";
-  const email = (process.env.ADMIN_SEED_EMAIL || "admin@phnertheap.com")
-    .trim()
-    .toLowerCase();
+  const mongoUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/phner_theap";
+  const email = (process.env.ADMIN_SEED_EMAIL || "admin@phnertheap.com").trim().toLowerCase();
   const password = process.env.ADMIN_SEED_PASSWORD || "Admin123!@#";
   const name = (process.env.ADMIN_SEED_NAME || "Phner Theap Admin").trim();
 

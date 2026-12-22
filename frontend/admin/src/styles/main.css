@@ -15,6 +15,10 @@
   --admin-muted: #536860;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: "Playfair Display", "Kantumruy Pro", Georgia, serif;
   background-color: var(--admin-canvas);
