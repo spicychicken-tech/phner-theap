@@ -77,9 +77,12 @@ describe.each(["manual", "bakong", "sandbox", "live-test"])("PT-038 host cart %s
         role: _id === admin ? "admin" : "host",
       }))
     );
-    await db
-      .collection("invitations")
-      .insertOne({ _id: new Types.ObjectId(invitationId), hostId: host, title: "Test invitation" });
+    await db.collection("invitations").insertOne({
+      _id: new Types.ObjectId(invitationId),
+      hostId: host,
+      title: "Test invitation",
+      templateSnapshot: { previewImage: "/images/home/rose-cover.jpg" },
+    });
   });
 
   afterAll(async () => {
@@ -93,11 +96,31 @@ describe.each(["manual", "bakong", "sandbox", "live-test"])("PT-038 host cart %s
       let second: string | undefined;
       if (liveTest || mode === "sandbox") {
         const catalog = await request(server).get("/cart/invitations").set(auth(host)).expect(200);
-        const choices = catalog.body as { id: string; template: string; priceCents: number }[];
-        expect(choices).toHaveLength(6);
-        expect(new Set(choices.map((entry) => entry.id)).size).toBe(6);
-        expect(choices[0]).toMatchObject({ template: "gold", priceCents: liveTest ? 10 : 2900 });
-        target = choices[0].id;
+        const choices = catalog.body as {
+          id: string;
+          title: string;
+          template?: string;
+          priceCents?: number;
+        }[];
+        const templates = choices.filter((entry) => entry.template);
+        expect(templates).toHaveLength(6);
+        expect(new Set(choices.map((entry) => entry.id)).size).toBe(
+          mode === "sandbox" || liveTest ? 7 : 6
+        );
+        expect(templates[0]).toMatchObject({
+          template: "gold",
+          priceCents: liveTest ? 10 : 2900,
+        });
+        if (mode === "sandbox" || liveTest) {
+          expect(choices).toContainEqual({
+            id: invitationId,
+            title: "Test invitation",
+            previewImage: "/images/home/rose-cover.jpg",
+          });
+          target = invitationId;
+        } else {
+          target = choices[0].id;
+        }
         second = choices[1].id;
         await request(server)
           .post("/cart")
@@ -114,7 +137,32 @@ describe.each(["manual", "bakong", "sandbox", "live-test"])("PT-038 host cart %s
           .set(auth(host))
           .send({ invitationId: second })
           .expect(200);
-        await request(server).post("/cart").set(auth(host)).send({ invitationId }).expect(404);
+        if (mode === "sandbox" || liveTest) {
+          const saved = await request(server)
+            .post("/cart")
+            .set(auth(host))
+            .send({ invitationId })
+            .expect(200);
+          const savedOrder = saved.body as {
+            id: string;
+            invitationId: string;
+            title: string;
+            status: string;
+            totalCents: number;
+          };
+          expect(savedOrder).toMatchObject({
+            invitationId,
+            title: "Test invitation",
+            status: "cart",
+            totalCents: liveTest ? 10 : 2900,
+          });
+          await request(server)
+            .delete("/cart/" + savedOrder.id)
+            .set(auth(host))
+            .expect(204);
+        } else {
+          await request(server).post("/cart").set(auth(host)).send({ invitationId }).expect(404);
+        }
       }
       const path = "/invitations/" + target + "/premium";
       const status = async () =>

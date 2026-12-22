@@ -1,8 +1,9 @@
-import { BadRequestException, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, NotFoundException } from "@nestjs/common";
 import { Types, type Model } from "mongoose";
 import type { Invitation } from "./invitation.schema";
 import { InvitationDraftsService } from "./invitation-drafts.service";
 import type { InvitationsService } from "./invitations.service";
+import type { OrdersService } from "../orders/orders.service";
 
 function createQueryChain<T>(result: T) {
   return {
@@ -24,16 +25,18 @@ describe("InvitationDraftsService (PT-027)", () => {
     venueName: "Diamond Hall",
   };
 
-  function makeSubject() {
+  function makeSubject(premium = true) {
     const createMock = jest.fn();
     const findMock = jest.fn();
     const findOneMock = jest.fn();
     const findOneAndUpdateMock = jest.fn();
+    const updateManyMock = jest.fn().mockResolvedValue({ modifiedCount: 0 });
     const model = {
       create: createMock,
       find: findMock,
       findOne: findOneMock,
       findOneAndUpdate: findOneAndUpdateMock,
+      updateMany: updateManyMock,
     } as unknown as Model<Invitation>;
 
     const creation = {
@@ -44,12 +47,23 @@ describe("InvitationDraftsService (PT-027)", () => {
         }
       }),
     } as unknown as InvitationsService;
+    const paidInvitationIdsMock = jest
+      .fn()
+      .mockResolvedValue(premium ? new Set([invitationId]) : new Set<string>());
+    const premiumMock = jest.fn().mockResolvedValue({ premium });
+    const orders = {
+      paidInvitationIds: paidInvitationIdsMock,
+      premium: premiumMock,
+    } as unknown as OrdersService;
 
     return {
       findMock,
       findOneMock,
       findOneAndUpdateMock,
-      service: new InvitationDraftsService(model, creation),
+      updateManyMock,
+      paidInvitationIdsMock,
+      premiumMock,
+      service: new InvitationDraftsService(model, creation, orders),
     };
   }
 
@@ -61,8 +75,8 @@ describe("InvitationDraftsService (PT-027)", () => {
     expect(findOneMock).not.toHaveBeenCalled();
   });
 
-  it("lists both draft and published invitations and passes status filters", async () => {
-    const { findMock, service } = makeSubject();
+  it("lists paid published invitations and applies the requested status filter", async () => {
+    const { findMock, paidInvitationIdsMock, service } = makeSubject();
     const record = {
       _id: new Types.ObjectId(invitationId),
       templateId: "tpl-royal",
@@ -73,12 +87,7 @@ describe("InvitationDraftsService (PT-027)", () => {
     findMock.mockReturnValue(createQueryChain([record]));
 
     const listed = await service.list(hostId, "published");
-    expect(findMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        status: "published",
-        deletedAt: null,
-      })
-    );
+    expect(findMock).toHaveBeenCalledWith(expect.objectContaining({ deletedAt: null }));
     expect(listed).toEqual([
       {
         id: invitationId,
@@ -86,8 +95,40 @@ describe("InvitationDraftsService (PT-027)", () => {
         title: "Sokha & Dara",
         status: "published",
         event: baseEvent,
+        premium: true,
       },
     ]);
+    expect(paidInvitationIdsMock).toHaveBeenCalledWith(hostId, [invitationId]);
+  });
+
+  it("moves a legacy unpaid published invitation back to drafts", async () => {
+    const { findMock, updateManyMock, service } = makeSubject(false);
+    const record = {
+      _id: new Types.ObjectId(invitationId),
+      templateId: "tpl-royal",
+      title: "Sokha & Dara",
+      status: "published",
+      event: baseEvent,
+    };
+    findMock.mockReturnValue(createQueryChain([record]));
+
+    await expect(service.list(hostId, "draft")).resolves.toEqual([
+      {
+        id: invitationId,
+        templateId: "tpl-royal",
+        title: "Sokha & Dara",
+        status: "draft",
+        event: baseEvent,
+        premium: false,
+      },
+    ]);
+    expect(updateManyMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "published",
+        _id: { $in: [record._id] },
+      }),
+      { $set: { status: "draft" }, $unset: { publishedAt: 1 } }
+    );
   });
 
   it("validates event times and enforces ownership when updating an invitation", async () => {
@@ -123,6 +164,7 @@ describe("InvitationDraftsService (PT-027)", () => {
       id: invitationId,
       status: "published",
     });
+
     const calls = findOneAndUpdateMock.mock.calls as unknown[][];
     const publishUpdate = calls[0]?.[1] as {
       $set?: { status?: string; publishedAt?: Date };
@@ -140,6 +182,14 @@ describe("InvitationDraftsService (PT-027)", () => {
       { $set: { status: "draft" }, $unset: { publishedAt: 1 } },
       { new: true }
     );
+  });
+
+  it("rejects publishing until the invitation has a paid order", async () => {
+    const { findOneMock, findOneAndUpdateMock, service } = makeSubject(false);
+    findOneMock.mockReturnValue(createQueryChain({ title: "Sokha & Dara", event: baseEvent }));
+
+    await expect(service.publish(hostId, invitationId)).rejects.toThrow(ForbiddenException);
+    expect(findOneAndUpdateMock).not.toHaveBeenCalled();
   });
 
   it("throws BadRequestException if trying to publish an incomplete invitation", async () => {

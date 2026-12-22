@@ -50,8 +50,28 @@ export class DatabaseModule implements OnModuleInit {
   constructor(@InjectConnection() private readonly connection: Connection) {}
 
   async onModuleInit() {
-    if (this.connection.readyState === ConnectionStates.connected && this.connection.db) {
-      await this.connection.db.admin().command({ ping: 1 });
+    const database = this.connection.db;
+    if (this.connection.readyState === ConnectionStates.connected && database) {
+      await database.admin().command({ ping: 1 });
+      const invitations = database.collection("invitations");
+      const exists = await database
+        .listCollections({ name: "invitations" }, { nameOnly: true })
+        .hasNext();
+      if (exists) {
+        const indexes = await invitations.indexes();
+        const obsolete = indexes.find(
+          (index) =>
+            index.name === "publicId_1" &&
+            index.unique === true &&
+            Object.keys(index.key).length === 1 &&
+            index.key.publicId === 1
+        );
+        if (obsolete?.name === "publicId_1") {
+          // Current invitations no longer use publicId; old unique indexes reject repeated nulls.
+          await invitations.dropIndex(obsolete.name);
+          this.logger.warn("Removed obsolete invitations.publicId_1 index.");
+        }
+      }
       this.logger.log(`MongoDB ready and ping succeeded (db: ${this.connection.name})`);
     }
   }

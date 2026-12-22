@@ -32,6 +32,7 @@ export type InvitationStatus = "draft" | "published";
 export interface InvitationDraft extends InvitationDetails {
   id: string;
   status: InvitationStatus;
+  premium?: boolean;
 }
 
 export async function createInvitationDraft(details: InvitationDetails) {

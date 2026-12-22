@@ -38,6 +38,7 @@ export function CartDetails({ order, children }: { order: CartItem; children?: R
       <div className="my-4 flex flex-wrap items-center gap-3">
         {order.cover ? (
           <Image
+            unoptimized
             src={order.cover}
             alt=""
             width={62}

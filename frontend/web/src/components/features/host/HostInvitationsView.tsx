@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import { InvitationShareModal } from "@/components/features/invitation/InvitationShareModal";
 import { localizePath } from "@/i18n/config";
+import { ApiError } from "@/lib/api-client";
+import { addInvitation } from "@/lib/cart";
 import {
   formatInvitationAddress,
   formatInvitationDate,
@@ -277,6 +279,14 @@ function InvitationList({
   async function handleToggleSavedPublish(draft: InvitationDraft) {
     if (busyId) return;
     const isCurrentlyPublished = draft.status === "published";
+    if (!isCurrentlyPublished && !draft.premium) {
+      setActionError(
+        isKhmer
+          ? "សូមបង់ប្រាក់សម្រាប់ធៀបនេះ មុនពេលផ្សាយ។"
+          : "Pay for this invitation before publishing it."
+      );
+      return;
+    }
     setBusyId(draft.id);
     setActionError("");
     setActionNotice("");
@@ -313,8 +323,39 @@ function InvitationList({
     }
   }
 
+  async function handleCheckoutSavedInvitation(draft: InvitationDraft) {
+    if (busyId) return;
+    setBusyId(draft.id);
+    setActionError("");
+    setActionNotice("");
+    try {
+      await addInvitation(draft.id);
+      router.push(localizePath(locale, "/orders"));
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        router.push(localizePath(locale, "/orders"));
+      } else {
+        setActionError(
+          error instanceof ApiError && error.status === 401
+            ? isKhmer
+              ? "សូមចូលគណនីម្ដងទៀត ដើម្បីបន្តការទូទាត់។"
+              : "Please sign in again to continue to checkout."
+            : isKhmer
+              ? "មិនអាចចាប់ផ្តើមការទូទាត់បានទេ។ សូមសាកពីការបញ្ជាទិញ។"
+              : "Could not start checkout. Try again from Orders."
+        );
+      }
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   function handleSavedFromModal(updated: InvitationDraft, publishedNow: boolean) {
-    setDrafts((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+    setDrafts((prev) =>
+      prev.map((item) =>
+        item.id === updated.id ? { ...updated, premium: updated.premium ?? item.premium } : item
+      )
+    );
     setEditingDraft(null);
     setActionError("");
     setActionNotice(
@@ -563,6 +604,17 @@ function InvitationList({
                         {badge.label}
                       </span>
                       {!item.draft && <span className="text-xs text-[#775e65]">{isKhmer ? "គំរូ" : "Sample"}</span>}
+                      {item.draft && (
+                        <span className="text-xs text-[#775e65]">
+                          {item.draft.premium
+                            ? isKhmer
+                              ? "បានបង់"
+                              : "Paid"
+                            : isKhmer
+                              ? "ត្រូវបង់មុនពេលផ្សាយ"
+                              : "Payment required to publish"}
+                        </span>
+                      )}
                       <span className="max-w-full truncate rounded-full bg-[#fdf1f3] px-2.5 py-0.5 text-xs font-medium text-[#9e435a]">
                         {isKhmer ? item.categoryKm : item.categoryEn}
                       </span>
@@ -612,9 +664,16 @@ function InvitationList({
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
                           <button
                             type="button"
-                            disabled={isBusy}
+                            disabled={isBusy || (!isPublished && !savedDraft.premium)}
                             onClick={() => handleToggleSavedPublish(savedDraft)}
-                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition disabled:opacity-60 ${
+                            title={
+                              !isPublished && !savedDraft.premium
+                                ? isKhmer
+                                  ? "សូមបង់ប្រាក់មុនពេលផ្សាយ"
+                                  : "Payment is required before publishing"
+                                : undefined
+                            }
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
                               isPublished
                                 ? "border border-[#e6d5d9] bg-white text-[#48232d] hover:border-[#48232d]"
                                 : "bg-[#48232d] text-white hover:bg-[#5e2f3c]"
@@ -627,13 +686,17 @@ function InvitationList({
                             )}
                             <span>
                               {isBusy
-                                ? isPublished
+                                ? busyId === savedDraft.id && !isPublished
                                   ? isKhmer
-                                    ? "កំពុងឈប់ផ្សាយ..."
-                                    : "Unpublishing..."
-                                  : isKhmer
-                                    ? "កំពុងផ្សាយ..."
-                                    : "Publishing..."
+                                    ? "កំពុងរៀបចំ..."
+                                    : "Working..."
+                                  : isPublished
+                                    ? isKhmer
+                                      ? "កំពុងឈប់ផ្សាយ..."
+                                      : "Unpublishing..."
+                                    : isKhmer
+                                      ? "កំពុងផ្សាយ..."
+                                      : "Publishing..."
                                 : isPublished
                                   ? isKhmer
                                     ? "ឈប់ផ្សាយ"
@@ -643,6 +706,23 @@ function InvitationList({
                                     : "Publish"}
                             </span>
                           </button>
+
+                          {!savedDraft.premium && (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void handleCheckoutSavedInvitation(savedDraft)}
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#48232d] bg-[#48232d] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#5e2f3c] disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              {busyId === savedDraft.id
+                                ? isKhmer
+                                  ? "កំពុងបើក..."
+                                  : "Opening..."
+                                : isKhmer
+                                  ? "ទូទាត់ប្រាក់"
+                                  : "Checkout"}
+                            </button>
+                          )}
 
                           <button
                             type="button"

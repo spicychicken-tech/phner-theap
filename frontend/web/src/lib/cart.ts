@@ -1,5 +1,12 @@
 import { apiFetch } from "./api-client";
-import { validId, isInvitation, isStarterTemplate, isPurchase, parsePayment } from "./orders";
+import {
+  validId,
+  isInvitation,
+  isStarterTemplate,
+  isPurchase,
+  parsePayment,
+  type Purchase,
+} from "./orders";
 export type { Purchase } from "./orders";
 
 export async function loadPurchases(signal?: AbortSignal) {
@@ -18,8 +25,30 @@ export async function loadPurchases(signal?: AbortSignal) {
   )
     throw new Error("Invalid cart");
   const rows: unknown[] = [...cart, ...orders];
-  if (!rows.every(isPurchase)) throw new Error("Invalid order");
-  return { invitations: choices, rows };
+  const validRows: Purchase[] = [];
+  const invalidOrderInvitationIds = new Set<string>();
+  let invalidOrderCount = 0;
+  for (const row of rows) {
+    if (isPurchase(row)) {
+      validRows.push(row);
+    } else {
+      invalidOrderCount += 1;
+      if (
+        row &&
+        typeof row === "object" &&
+        "invitationId" in row &&
+        validId(row.invitationId)
+      ) {
+        invalidOrderInvitationIds.add(row.invitationId);
+      }
+    }
+  }
+  return {
+    invitations: choices,
+    rows: validRows,
+    invalidOrderCount,
+    invalidOrderInvitationIds: [...invalidOrderInvitationIds],
+  };
 }
 
 export async function addInvitation(invitationId: string) {

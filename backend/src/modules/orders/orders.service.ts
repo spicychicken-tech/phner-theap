@@ -42,6 +42,32 @@ function duplicate(error: unknown) {
   return error instanceof Error && "code" in error && error.code === 11000;
 }
 
+function safePreviewImage(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= 2048 &&
+    /^(?:https:\/\/[^\s\\/?#]+\/[^\s\\]+|\/images\/(?:[\w-]+\/)*[\w.-]+\.(?:png|jpe?g|webp|avif|svg))$/i.test(
+      value
+    )
+  );
+}
+
+function invitationPreview(record: unknown): { previewImage?: string } {
+  if (
+    !record ||
+    typeof record !== "object" ||
+    !("templateSnapshot" in record) ||
+    !record.templateSnapshot ||
+    typeof record.templateSnapshot !== "object" ||
+    !("previewImage" in record.templateSnapshot)
+  ) {
+    return {};
+  }
+  return safePreviewImage(record.templateSnapshot.previewImage)
+    ? { previewImage: record.templateSnapshot.previewImage }
+    : {};
+}
+
 @Injectable()
 export class OrdersService implements OnModuleInit {
   private readonly orders: Model<Order>;
@@ -62,14 +88,26 @@ export class OrdersService implements OnModuleInit {
 
   // Read only the fields needed from PT-027. No guest data or client-supplied ownership.
   async invitations(hostId: string, invitationId?: string) {
-    if (this.gateway.mode === "sandbox" || this.gateway.testInvitation) {
+    const catalogEnabled = this.gateway.mode === "sandbox" || this.gateway.testInvitation;
+    let templates: {
+      id: string;
+      template: (typeof starterTemplates)[number][0];
+      title: string;
+      titleKm: string;
+      priceCents: number;
+      paymentMode: "sandbox" | "bakong";
+    }[] = [];
+
+    if (catalogEnabled) {
       // Keep pre-catalog test orders accessible without selling the old placeholder again.
       if (invitationId === hostId) {
         const old = await this.orders.findOne({ hostId, invitationId });
         return old ? [{ id: hostId, title: old.title }] : [];
       }
       const priceCents = this.gateway.testInvitation ? liveTestCents : studioPriceCents;
-      return starterTemplates
+      const paymentMode: "sandbox" | "bakong" =
+        this.gateway.mode === "sandbox" ? "sandbox" : "bakong";
+      templates = starterTemplates
         .map(([template, title, titleKm]) => ({
           id: createHash("sha256")
             .update("starter:" + hostId + ":" + template)
@@ -79,10 +117,11 @@ export class OrdersService implements OnModuleInit {
           title,
           titleKm,
           priceCents,
-          paymentMode: this.gateway.mode,
+          paymentMode,
         }))
         .filter((entry) => !invitationId || entry.id === invitationId);
     }
+
     const records = await this.orders.db
       .collection("invitations")
       .find(
@@ -92,16 +131,19 @@ export class OrdersService implements OnModuleInit {
           status: { $ne: "deleted" },
           ...(invitationId ? { _id: new Types.ObjectId(invitationId) } : {}),
         },
-        { projection: { _id: 1, title: 1 } }
+        { projection: { _id: 1, title: 1, "templateSnapshot.previewImage": 1 } }
       )
       .toArray();
-    return records.map((record) => ({
+    const saved = records.map((record) => ({
       id: record._id.toHexString(),
       title:
         typeof record.title === "string" && record.title.trim()
           ? record.title.trim().slice(0, 120)
           : "Invitation " + record._id.toHexString().slice(-6),
+      ...invitationPreview(record),
     }));
+    const choices = catalogEnabled ? [...templates, ...saved] : saved;
+    return invitationId ? choices.filter((entry) => entry.id === invitationId) : choices;
   }
 
   private async owned(hostId: string, invitationId: string) {
@@ -162,6 +204,19 @@ export class OrdersService implements OnModuleInit {
     await this.owned(hostId, invitationId);
     const paid = await this.orders.exists({ hostId, invitationId, status: "paid" });
     return { invitationId, premium: !!paid, sandbox: this.gateway.mode === "sandbox" };
+  }
+
+  async paidInvitationIds(hostId: string, invitationIds: string[]) {
+    if (!invitationIds.length) return new Set<string>();
+    const paid = await this.orders
+      .find({
+        hostId,
+        status: "paid",
+        invitationId: { $in: invitationIds.map((id) => new Types.ObjectId(id)) },
+      })
+      .select("invitationId")
+      .lean();
+    return new Set(paid.map((order) => order.invitationId.toHexString()));
   }
 
   async checkout(hostId: string, id: string) {

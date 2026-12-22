@@ -73,7 +73,7 @@ export class InvitationDraftsService {
     const records = await this.invitations
       .find({
         hostId: new Types.ObjectId(hostId),
-        status: status ?? { $in: [...ACTIVE_INVITATION_STATUSES] },
+        status: { $in: [...ACTIVE_INVITATION_STATUSES] },
         deletedAt: null,
         "event.eventDate": { $exists: true },
       })
@@ -81,7 +81,34 @@ export class InvitationDraftsService {
       .sort({ _id: -1 })
       .lean<InvitationSummaryDoc[]>()
       .exec();
-    return records.map((record) => this.serializeSummary(record));
+    const invitationIds = records.map((record) => record._id.toHexString());
+    const paidIds = this.orders
+      ? await this.orders.paidInvitationIds(hostId, invitationIds)
+      : new Set<string>();
+    const unpaidPublished = records.filter(
+      (record) => record.status === "published" && !paidIds.has(record._id.toHexString())
+    );
+    if (this.orders && unpaidPublished.length) {
+      await this.invitations.updateMany(
+        {
+          hostId: new Types.ObjectId(hostId),
+          _id: { $in: unpaidPublished.map((record) => record._id) },
+          status: "published",
+          deletedAt: null,
+        },
+        { $set: { status: "draft" }, $unset: { publishedAt: 1 } }
+      );
+    }
+    const listed = records.map((record) => {
+      const id = record._id.toHexString();
+      const premium = paidIds.has(id);
+      const effectiveStatus = record.status === "published" && !premium ? "draft" : record.status;
+      return {
+        ...this.serializeSummary({ ...record, status: effectiveStatus }),
+        premium,
+      };
+    });
+    return status ? listed.filter((record) => record.status === status) : listed;
   }
 
   async findOne(hostId: string, id: string) {
@@ -127,6 +154,7 @@ export class InvitationDraftsService {
       throw new BadRequestException("Invitation details are incomplete");
     }
     this.creation.validateEventWindow(existing.event);
+    await this.ensurePaid(hostId, id);
 
     const updated = await this.invitations
       .findOneAndUpdate(
@@ -159,7 +187,7 @@ export class InvitationDraftsService {
     if (!this.orders) return;
     const { premium } = await this.orders.premium(hostId, id);
     if (!premium) {
-      throw new ForbiddenException("Purchase this invitation template before customizing");
+      throw new ForbiddenException("Purchase this invitation before customizing or publishing it");
     }
   }
 

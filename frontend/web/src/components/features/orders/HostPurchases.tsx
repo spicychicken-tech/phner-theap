@@ -188,6 +188,31 @@ export function HostPurchases({
   const failed = km
     ? "មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ។ សូមពិនិត្យម្ដងទៀត។"
     : "Could not update orders. Refresh to check the latest status.";
+  const unauthorized = km
+    ? "សម័យគណនីរបស់អ្នកផុតកំណត់។ សូមចូលគណនីម្ដងទៀតដើម្បីមើលការបញ្ជាទិញ។"
+    : "Your session has expired. Sign in again to load your orders.";
+
+  const loadErrorMessage = useCallback(
+    (error: unknown) => {
+      if (error instanceof ApiError) {
+        return error.status === 401
+          ? unauthorized
+          : km
+            ? `${failed} (HTTP ${error.status})`
+            : `${failed} (HTTP ${error.status}).`;
+      }
+      if (
+        error instanceof Error &&
+        (error.message === "Invalid cart" || error.message === "Invalid order")
+      ) {
+        return km
+          ? `${failed} (${error.message})`
+          : `${failed} The order API returned invalid data (${error.message}).`;
+      }
+      return failed;
+    },
+    [failed, km, unauthorized]
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -195,14 +220,14 @@ export function HostPurchases({
       .then((result) => {
         if (!controller.signal.aborted) setData(result);
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setError(failed);
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(loadErrorMessage(err));
       })
       .finally(() => {
         if (!controller.signal.aborted) setBusy(false);
       });
     return () => controller.abort();
-  }, [failed]);
+  }, [loadErrorMessage]);
 
   async function update(task?: () => Promise<unknown>) {
     setBusy(true);
@@ -216,7 +241,9 @@ export function HostPurchases({
           ? km
             ? "ការទូទាត់តាម QR មិនទាន់ដំណើរការទេ។"
             : "Payment unavailable. Refresh status before trying again."
-          : failed
+          : err instanceof ApiError && err.status === 401
+            ? unauthorized
+            : loadErrorMessage(err)
       );
     } finally {
       setBusy(false);
@@ -236,9 +263,11 @@ export function HostPurchases({
   const templates = data?.invitations.filter(isStarterTemplate) ?? [];
   const showCatalog =
     templates.length > 0 &&
-    (mode === "orders" || mode === "invitations" || (checkout && !selected));
+    (mode === "invitations" || (checkout && !selected));
   const rows = data?.rows.filter((row) => selected === null || row.id === selected) ?? [];
   const byInvitation = new Map(rows.map((row) => [row.invitationId, row]));
+  const invitations = data?.invitations.filter((item) => !isStarterTemplate(item)) ?? [];
+  const unpaidInvitations = invitations.filter((invitation) => !byInvitation.has(invitation.id));
   const ordersPath = localizePath(locale, "/orders");
   const invitationsPath = localizePath(locale, "/invitations");
 
@@ -253,10 +282,10 @@ export function HostPurchases({
     if (item.status === "paid" && item.paymentMode === "sandbox")
       return <span>DEMO · Premium</span>;
     const label =
-      item.status === "cart"
+      item.status === "cart" || item.status === "pending"
         ? km
-          ? "ទូទាត់ប្រាក់"
-          : "Checkout"
+          ? "បន្តការទូទាត់"
+          : "Proceed to Payment"
         : item.status === "paid"
           ? km
             ? "មើលបង្កាន់ដៃ"
@@ -305,18 +334,45 @@ export function HostPurchases({
           {busy ? (km ? "កំពុងផ្ទុក…" : "Loading…") : km ? "ធ្វើបច្ចុប្បន្នភាព" : "Refresh status"}
         </button>
       </div>
-      {error && <p role="alert">{error}</p>}
-      {mode === "invitations" && !showCatalog && data && (
+      {error && (
+        <p role="alert">
+          {error}
+          {error === unauthorized && (
+            <>
+              {" "}
+              <Link
+                className="underline"
+                href={
+                  localizePath(locale, "/login") +
+                  "?next=" +
+                  encodeURIComponent(localizePath(locale, "/orders"))
+                }
+              >
+                {km ? "ចូលគណនីម្ដងទៀត" : "Sign in again"}
+              </Link>
+            </>
+          )}
+        </p>
+      )}
+      {data && data.invalidOrderCount > 0 && (
+        <p role="alert">
+          {km
+            ? `មិនអាចអានការបញ្ជាទិញចាស់ចំនួន ${data.invalidOrderCount} បានទេ។ ធៀប និងការបញ្ជាទិញផ្សេងទៀតនៅតែបង្ហាញខាងក្រោម។`
+            : `${data.invalidOrderCount} existing order(s) could not be read. Other invitations and orders are still shown below.`}
+        </p>
+      )}
+      {mode === "invitations" && data && (
         <>
-          {!data.invitations.length && (
+          {!invitations.length && !showCatalog && (
             <p className={card}>
               {km
                 ? "មិនទាន់មានធៀបដែលបានរក្សាទុកទេ។"
                 : "No saved invitations yet. Your drafts will appear here once saved."}
             </p>
           )}
-          {data.invitations.map((invitation) => {
+          {invitations.map((invitation) => {
             const item = byInvitation.get(invitation.id);
+            const invalidOrder = data.invalidOrderInvitationIds.includes(invitation.id);
             return (
               <article
                 key={invitation.id}
@@ -339,18 +395,115 @@ export function HostPurchases({
                             : "Awaiting verification"}
                     </p>
                   )}
+                  {invalidOrder && (
+                    <p role="alert">
+                      {km
+                        ? "ការបញ្ជាទិញសម្រាប់ធៀបនេះត្រូវការការត្រួតពិនិត្យ។"
+                        : "An existing order for this invitation needs review."}
+                    </p>
+                  )}
                 </div>
                 {item ? (
                   open(item)
                 ) : (
-                  <button className={primary} disabled={busy} onClick={() => add(invitation.id)}>
-                    {km ? "បន្ថែមទៅកន្ត្រក" : "Add to cart"}
+                  <button
+                    className={primary}
+                    disabled={busy || invalidOrder}
+                    onClick={() => add(invitation.id)}
+                  >
+                    {invalidOrder
+                      ? km
+                        ? "ត្រូវការត្រួតពិនិត្យ"
+                        : "Needs review"
+                      : km
+                        ? "បន្ថែមទៅកន្ត្រក"
+                        : "Add to cart"}
                   </button>
                 )}
               </article>
             );
           })}
         </>
+      )}
+      {mode === "orders" && data && unpaidInvitations.length > 0 && (
+        <section className="space-y-3 pt-3">
+          <div>
+            <h2 className="font-en text-2xl">{km ? "ធៀបមិនទាន់បង់" : "Unpaid invitations"}</h2>
+            <p className="mt-1 text-sm text-[#714735]">
+              {km
+                ? "ធៀបទាំងនេះមិនទាន់មានការបញ្ជាទិញទេ។ ចុចទូទាត់ប្រាក់ដើម្បីចាប់ផ្តើម។"
+                : "These saved invitations do not have an order yet. Choose Checkout to start one."}
+            </p>
+          </div>
+          {unpaidInvitations.map((invitation) => {
+            const item = byInvitation.get(invitation.id);
+            const invalidOrder = data.invalidOrderInvitationIds.includes(invitation.id);
+            return (
+              <article
+                key={invitation.id}
+                className={card + " flex flex-wrap items-center justify-between gap-4"}
+              >
+                {invitation.previewImage && (
+                  <Image
+                    unoptimized
+                    src={invitation.previewImage}
+                    alt=""
+                    width={62}
+                    height={86}
+                    className="h-[86px] w-[62px] shrink-0 rounded-md object-cover"
+                  />
+                )}
+                <div className="min-w-0 wrap-anywhere">
+                  <h3 className="font-en text-xl">{invitation.title}</h3>
+                  {item && (
+                    <p>
+                      {item.status === "cart"
+                        ? km
+                          ? "ក្នុងកន្ត្រក"
+                          : "In cart"
+                        : item.status === "paid"
+                          ? km
+                            ? "បានបង់"
+                            : "Paid"
+                          : km
+                            ? "កំពុងរង់ចាំការផ្ទៀងផ្ទាត់"
+                            : "Awaiting payment verification"}
+                    </p>
+                  )}
+                  {!item && !invalidOrder && (
+                    <p>
+                      {km ? "មិនទាន់បានបង់ប្រាក់ · រួចរាល់សម្រាប់ទូទាត់" : "Unpaid · ready for checkout"}
+                    </p>
+                  )}
+                  {invalidOrder && (
+                    <p role="alert">
+                      {km
+                        ? "ការបញ្ជាទិញសម្រាប់ធៀបនេះត្រូវការការត្រួតពិនិត្យ។"
+                        : "An existing order for this invitation needs review."}
+                    </p>
+                  )}
+                </div>
+                {item ? (
+                  open(item)
+                ) : (
+                  <button
+                    className={primary}
+                    disabled={busy || invalidOrder}
+                    onClick={() => add(invitation.id)}
+                  >
+                    {invalidOrder
+                      ? km
+                        ? "ត្រូវការត្រួតពិនិត្យ"
+                        : "Needs review"
+                      : km
+                        ? "ទូទាត់ប្រាក់"
+                        : "Checkout"}
+                  </button>
+                )}
+              </article>
+            );
+          })}
+        </section>
       )}
       {mode !== "invitations" && !selected && rows.length > 0 && (
         <h2 className="font-en text-2xl">
@@ -360,7 +513,10 @@ export function HostPurchases({
       {mode !== "invitations" &&
         rows.map((item) => {
           const template = templates.find((entry) => entry.id === item.invitationId);
-          const cover = template ? "/images/home/" + template.template + "-cover.jpg" : undefined;
+        const savedInvitation = invitations.find((entry) => entry.id === item.invitationId);
+        const cover = template
+          ? "/images/home/" + template.template + "-cover.jpg"
+          : savedInvitation?.previewImage;
           if (checkout && (selected || !showCatalog) && item.status !== "paid") {
             const order = {
               plan: "Studio plan",
@@ -427,6 +583,7 @@ export function HostPurchases({
             >
               {cover && (
                 <Image
+                  unoptimized
                   src={cover}
                   alt=""
                   width={62}
@@ -457,6 +614,7 @@ export function HostPurchases({
         data &&
         !showCatalog &&
         !rows.length &&
+        !(mode === "orders" && unpaidInvitations.length > 0) &&
         (selected !== null ? (
           <p role="alert">{km ? "រកមិនឃើញការបញ្ជាទិញ" : "Order unavailable."}</p>
         ) : (
