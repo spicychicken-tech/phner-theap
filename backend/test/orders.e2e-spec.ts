@@ -213,6 +213,24 @@ describe.each(["manual", "bakong", "sandbox", "live-test"])("PT-038 host cart %s
           })
         );
         try {
+          await db
+            .collection(liveTest ? "live_test_orders" : "orders")
+            .updateOne({ _id: new Types.ObjectId(id) }, { $set: { expiresAt: new Date(0) } });
+          if (liveTest) {
+            call.mockRejectedValueOnce(new Error("offline"));
+            await request(server).post("/payments").set(auth(host)).send({ id }).expect(503);
+            call.mockResolvedValueOnce(Response.json({ responseCode: 1, errorCode: 1 }));
+            const renewed = await start();
+            expect(renewed.body).toMatchObject({ id, status: "pending", totalCents: 10 });
+            expect((renewed.body as { qrUrl: string }).qrUrl).not.toEqual(
+              (pending.body as { qrUrl: string }).qrUrl
+            );
+            expect((await start()).body).toEqual(renewed.body);
+            expect(call).toHaveBeenCalledTimes(2);
+            call.mockClear();
+          } else {
+            expect((await start()).body).toMatchObject({ id, status: "paid" });
+          }
           await request(server)
             .post(pay + "/check")
             .set(auth(host))

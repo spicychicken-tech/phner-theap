@@ -20,6 +20,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { HostNavigation } from "./HostSidebar";
 import { CambodiaFlagIcon, UkFlagIcon } from "@/components/ui/LocaleFlags";
 import {
   languageNames,
@@ -79,6 +80,8 @@ export function SiteHeader({
   const [authLoaded, setAuthLoaded] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
+  const navigationRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
   const hasExternalUser = externalUser !== undefined;
@@ -104,6 +107,12 @@ export function SiteHeader({
   useEffect(() => {
     function handlePointerDown(event: MouseEvent) {
       if (
+        !navigationRef.current?.contains(event.target as Node) &&
+        !menuButtonRef.current?.contains(event.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+      if (
         profileMenuRef.current &&
         !profileMenuRef.current.contains(event.target as Node)
       ) {
@@ -114,6 +123,9 @@ export function SiteHeader({
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setProfileOpen(false);
+        if (menuButtonRef.current?.getAttribute("aria-expanded") === "true") {
+          menuButtonRef.current.focus();
+        }
         setMenuOpen(false);
         if (!isSigningOut) {
           setShowSignOutConfirm(false);
@@ -128,6 +140,13 @@ export function SiteHeader({
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isSigningOut]);
+
+  useEffect(() => {
+    if (menuOpen) {
+      const links = navigationRef.current?.querySelectorAll("a");
+      Array.from(links ?? []).find((link) => link.offsetWidth > 0)?.focus();
+    }
+  }, [menuOpen]);
 
   function buildLanguageHref(targetLocale: Locale): string {
     if (host) {
@@ -233,9 +252,18 @@ export function SiteHeader({
           </Link>
 
           <nav
+            ref={navigationRef}
+            id="site-navigation"
             className={`${styles.navigation} ${menuOpen ? styles.navigationOpen : ""}`}
             aria-label={copy.navigation}
           >
+            {host && (
+              <HostNavigation
+                locale={locale}
+                pathname={host.pathname}
+                onNavigate={() => setMenuOpen(false)}
+              />
+            )}
             {navigation.map((item) => {
               const active = isNavActive(item.href);
               return (
@@ -404,6 +432,8 @@ export function SiteHeader({
 
             <button
               type="button"
+              ref={menuButtonRef}
+              aria-controls="site-navigation"
               className={styles.menuButton}
               aria-expanded={menuOpen}
               aria-label={menuOpen ? copy.closeNavigation : copy.openNavigation}

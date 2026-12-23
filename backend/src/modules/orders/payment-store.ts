@@ -68,10 +68,15 @@ export class PaymentStore implements OnModuleDestroy {
       `INSERT INTO invitation_payments AS p
       (order_id,host_id,invitation_id,amount_cents,currency,mode,md5,expires_at)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
-      ON CONFLICT (order_id) DO UPDATE SET order_id=excluded.order_id
+      ON CONFLICT (order_id) DO UPDATE SET
+        md5=CASE WHEN p.status='pending' THEN excluded.md5 ELSE p.md5 END,
+        expires_at=CASE WHEN p.status='pending' THEN excluded.expires_at ELSE p.expires_at END
       WHERE p.host_id=excluded.host_id AND p.invitation_id=excluded.invitation_id
       AND p.amount_cents=excluded.amount_cents AND p.currency=excluded.currency
-      AND p.mode=excluded.mode AND p.md5 IS NOT DISTINCT FROM excluded.md5
+      AND p.mode=excluded.mode AND (
+        p.md5 IS NOT DISTINCT FROM excluded.md5 OR
+        (p.mode='bakong' AND p.md5=$9 AND excluded.expires_at > p.expires_at)
+      )
       RETURNING status,reference,verified_by,paid_at`,
       [
         order._id.toHexString(),
@@ -82,6 +87,7 @@ export class PaymentStore implements OnModuleDestroy {
         order.paymentMode ?? "manual",
         order.md5 ?? null,
         order.expiresAt ?? null,
+        order.previousMd5 ?? null,
       ]
     );
     if (!row) throw new ConflictException("Payment details changed");

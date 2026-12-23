@@ -224,8 +224,38 @@ export class OrdersService implements OnModuleInit {
     if (!item) throw new NotFoundException("Cart item not found");
     if (item.status === "paid") return view(item);
     if (item.status === "pending") {
-      await this.payments.pending(item);
-      return view(item);
+      const record = await this.payments.pending(item);
+      if (record.status === "paid") return this.publish(item, record);
+      if (item.paymentMode !== "bakong" || !item.expiresAt || item.expiresAt.getTime() > Date.now())
+        return view(item);
+      if (!item.md5 || !item.recipient || this.gateway.mode !== "bakong")
+        throw new ConflictException("Cannot renew payment");
+
+      // Always verify the expired code, even if a recent poll was throttled.
+      const hash = await this.gateway.verify(item.md5, item.totalCents, item.recipient);
+      if (hash) return this.publish(item, await this.payments.settle(id, hash));
+
+      const code = await this.gateway.create(id, item.totalCents);
+      if (!code.md5 || !code.expires || code.recipient !== item.recipient)
+        throw new ConflictException("Payment details changed");
+      // Only one concurrent renewal can replace this code. Keep its key so a
+      // retry can finish the SQL update if the payment store was unavailable.
+      const renewed = await this.orders.findOneAndUpdate(
+        { _id: id, hostId, status: "pending", md5: item.md5 },
+        {
+          $set: {
+            previousMd5: item.md5,
+            md5: code.md5,
+            qrUrl: code.qr,
+            expiresAt: new Date(code.expires),
+          },
+          $unset: { checkedAt: 1 },
+        },
+        { new: true }
+      );
+      if (!renewed) return this.get(hostId, id);
+      const payment = await this.payments.pending(renewed);
+      return payment.status === "paid" ? this.publish(renewed, payment) : view(renewed);
     }
     await this.owned(hostId, item.invitationId.toHexString());
 

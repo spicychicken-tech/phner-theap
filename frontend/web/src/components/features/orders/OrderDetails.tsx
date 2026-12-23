@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { Bilingual } from "@/components/layout/Bilingual";
 
-export const card = "min-w-0 rounded-lg border border-[#e2cebc] bg-[#fdfbf8] p-5";
+export const card =
+  "min-w-0 rounded-2xl border border-[#efdde0] bg-white p-5 shadow-[0_4px_18px_#48232d06] sm:p-6";
 export const action =
-  "inline-flex items-center gap-2 rounded-md border border-[#e2cebc] px-3 py-2 text-sm transition hover:bg-[#f2e7da] focus-visible:outline-offset-4";
-export const primary = action + " border-transparent bg-[#210e13] text-white hover:bg-[#54202c]";
+  "inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#ead3d8] px-4 py-2 text-sm font-medium transition-colors hover:bg-[var(--nav-cream)] focus-visible:outline-offset-4 disabled:cursor-wait disabled:opacity-60";
+export const primary =
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--nav-plum)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#b65069] focus-visible:outline-offset-4 disabled:cursor-wait disabled:opacity-60";
 
 export function OrderHeading({
   title,
@@ -14,11 +16,11 @@ export function OrderHeading({
   subtitle: { en: string; km: string };
 }) {
   return (
-    <header className="mb-5">
-      <h1 className="font-en text-3xl sm:text-[2.5rem]">
+    <header className="mb-6">
+      <h1 className="text-2xl font-bold tracking-tight text-[#48232d]">
         <Bilingual {...title} />
       </h1>
-      <p className="mt-4 text-[15px] text-[#714735]">
+      <p className="mt-2 text-sm leading-6 text-[#6b5359]">
         <Bilingual {...subtitle} />
       </p>
     </header>

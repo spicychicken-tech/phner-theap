@@ -441,6 +441,14 @@
   .navigationOpen {
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
+    max-height: calc(100dvh - 7.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .navigationOpen > * {
+    flex-shrink: 0;
   }
 
   .navLink {
