@@ -1,17 +1,17 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ChevronLeft, Eye, Pencil, Save } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, Pencil, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { localizePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { ApiError } from "@/lib/api-client";
+import { addInvitation } from "@/lib/cart";
 import { readInvitation, type FormErrors, type InvitationDetails } from "@/lib/invitation-form";
 import {
   checkInvitation,
   createInvitationDraft,
   getCreationOptions,
-  publishInvitation,
   updateInvitationDraft,
   type TemplateChoice,
 } from "@/lib/invitations";
@@ -42,7 +42,7 @@ export function HostCreateInvitationView({
   const [{ step, review }, setStage] = useState<Stage>({ step: "template" });
   const [errors, setErrors] = useState<FormErrors>({});
   const [failure, setFailure] = useState("");
-  const [busyAction, setBusyAction] = useState<"validate" | "save" | "publish" | null>(null);
+  const [busyAction, setBusyAction] = useState<"validate" | "save" | "checkout" | null>(null);
   const [savedDraftId, setSavedDraftId] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const busy = busyAction !== null;
@@ -85,7 +85,7 @@ export function HostCreateInvitationView({
   }
 
   async function processInvitation(
-    action: "validate" | "save" | "publish",
+    action: "validate" | "save" | "checkout",
     details: InvitationDetails
   ) {
     if (busy) return;
@@ -118,18 +118,18 @@ export function HostCreateInvitationView({
           persistedDraftId = await createInvitationDraft(details);
           setSavedDraftId(persistedDraftId);
         }
-        await publishInvitation(persistedDraftId);
-        const todayIso = new Date().toISOString().slice(0, 10);
-        const nextTab = details.event.eventDate < todayIso ? "past" : "upcoming";
+        await addInvitation(persistedDraftId);
         resetForm();
-        router.replace(`${invitationsPath}?status=${nextTab}&published=${persistedDraftId}`);
+        router.push(localizePath(locale, "/orders"));
       }
     } catch (error) {
       const status = error instanceof ApiError ? error.status : undefined;
       if (status === 401 || status === 403) {
         setFailure(copy.signInAgain);
-      } else if (action === "publish") {
-        setFailure(persistedDraftId ? copy.publishFailed : copy.saveFailed);
+      } else if (action === "checkout" && status === 409) {
+        router.push(localizePath(locale, "/orders"));
+      } else if (action === "checkout") {
+        setFailure(persistedDraftId ? copy.checkoutFailed : copy.saveFailed);
       } else if (action === "save") {
         setFailure(copy.saveFailed);
       } else {
@@ -295,16 +295,13 @@ export function HostCreateInvitationView({
                   <button
                     type="button"
                     className={primary + " col-span-2 max-sm:px-2"}
-                    onClick={() => processInvitation("publish", review)}
+                    onClick={() => processInvitation("checkout", review)}
                   >
-                    <Eye size={16} aria-hidden />
-                    {busyAction === "publish" ? (
-                      copy.publishing
+                    <ArrowRight size={16} aria-hidden />
+                    {busyAction === "checkout" ? (
+                      copy.checkingOut
                     ) : (
-                      <>
-                        <span className="sm:hidden">{copy.publishShort}</span>
-                        <span className="hidden sm:inline">{copy.publishNow}</span>
-                      </>
+                      copy.saveAndCheckout
                     )}
                   </button>
                 </>

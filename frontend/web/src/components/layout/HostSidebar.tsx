@@ -25,6 +25,38 @@ const links = [
 
 type SidebarProps = { locale: Locale; pathname: string; name: string };
 
+export function HostNavigation({
+  locale,
+  pathname,
+  onNavigate,
+}: Pick<SidebarProps, "locale" | "pathname"> & { onNavigate?: () => void }) {
+  const km = locale === "km";
+  return (
+    <div className={onNavigate ? styles.mobileNavigation : styles.navigation}>
+      {links.map(({ icon: Icon, en, km: khmer, path }) => {
+        const href = localizePath(locale, path);
+        const selected =
+          pathname === href ||
+          (path === "/invitations" && pathname.startsWith(href + "/")) ||
+          (path === "/orders" && pathname.startsWith(localizePath(locale, "/cart/")));
+        return (
+          <Link
+            key={en}
+            href={href}
+            onClick={onNavigate}
+            className={styles.item}
+            aria-current={selected ? "location" : undefined}
+          >
+            <Icon size={19} strokeWidth={1.7} aria-hidden />
+            <span lang={locale}>{km ? khmer : en}</span>
+            {selected && <ChevronRight size={16} aria-hidden className={styles.trailing} />}
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
 export function HostSidebar({ locale, pathname, name }: SidebarProps) {
   const soon = locale === "km" ? "មកដល់ឆាប់ៗនេះ" : "Coming soon";
   const km = locale === "km";
@@ -35,41 +67,8 @@ export function HostSidebar({ locale, pathname, name }: SidebarProps) {
           <Sparkles size={16} aria-hidden />
           <Bilingual en="Your celebrations" km="ពិធីរបស់អ្នក" />
         </div>
-        <nav className={styles.navigation} aria-label={km ? "ម៉ឺនុយម្ចាស់កម្មវិធី" : "Host navigation"}>
-          {links.map(({ icon: Icon, en, km: khmer, path }) => {
-            const content = (
-              <>
-                <Icon size={19} strokeWidth={1.7} aria-hidden />
-                <span className={styles.desktopLabel}>
-                  <Bilingual en={en} km={khmer} />
-                </span>
-                <span className={styles.mobileLabel}>{km ? khmer : en}</span>
-              </>
-            );
-            if (!path)
-              return (
-                <span key={en} className={styles.item} aria-disabled="true" title={soon}>
-                  {content}
-                  <LockKeyhole size={13} aria-hidden className={styles.trailing} />
-                </span>
-              );
-            const href = localizePath(locale, path);
-            const selected =
-              pathname === href ||
-              (path === "/invitations" && pathname.startsWith(href + "/")) ||
-              (path === "/orders" && pathname.startsWith(localizePath(locale, "/cart/")));
-            return (
-              <Link
-                key={en}
-                href={href}
-                className={styles.item}
-                aria-current={selected ? "location" : undefined}
-              >
-                {content}
-                {selected && <ChevronRight size={16} aria-hidden className={styles.trailing} />}
-              </Link>
-            );
-          })}
+        <nav aria-label={km ? "ម៉ឺនុយម្ចាស់កម្មវិធី" : "Host navigation"}>
+          <HostNavigation locale={locale} pathname={pathname} />
         </nav>
         <div className={styles.footer}>
           <div className={styles.profile}>

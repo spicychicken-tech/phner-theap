@@ -26,6 +26,8 @@ export class Order {
   @Prop()
   md5?: string;
   @Prop()
+  previousMd5?: string;
+  @Prop()
   recipient?: string;
   @Prop()
   expiresAt?: Date;

@@ -1,10 +1,12 @@
 "use client";
 
 import { Eye, Save, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import type { Locale } from "@/i18n/config";
+import { localizePath, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { ApiError } from "@/lib/api-client";
+import { addInvitation } from "@/lib/cart";
 import { readInvitation, type FormErrors } from "@/lib/invitation-form";
 import {
   publishInvitation,
@@ -51,10 +53,11 @@ function InvitationEditModalContent({
   onSaved: (updated: InvitationDraft, publishedNow: boolean) => void;
 }) {
   const isKhmer = locale === "km";
+  const router = useRouter();
   const { invitation: copy, header } = getMessages(locale);
   const [errors, setErrors] = useState<FormErrors>({});
   const [failure, setFailure] = useState("");
-  const [busyAction, setBusyAction] = useState<"save" | "publish" | null>(null);
+  const [busyAction, setBusyAction] = useState<"save" | "publish" | "checkout" | null>(null);
   const busy = busyAction !== null;
 
   useEffect(() => {
@@ -69,6 +72,10 @@ function InvitationEditModalContent({
 
   async function saveFromForm(form: HTMLFormElement, publishAfterSave: boolean) {
     if (busy) return;
+    if (publishAfterSave && !invitation.premium) {
+      setFailure(copy.paymentRequired);
+      return;
+    }
     const result = readInvitation(new FormData(form));
     setErrors(result.errors);
     setFailure("");
@@ -93,7 +100,9 @@ function InvitationEditModalContent({
       }
     } catch (error) {
       const status = error instanceof ApiError ? error.status : undefined;
-      if (status === 401 || status === 403) {
+      if (publishAfterSave && status === 403) {
+        setFailure(copy.paymentRequired);
+      } else if (status === 401 || status === 403) {
         setFailure(copy.signInAgain);
       } else if (status === 400) {
         setFailure(copy.invalidDetails);
@@ -106,6 +115,46 @@ function InvitationEditModalContent({
             : isKhmer
               ? "មិនអាចរក្សាទុកការកែប្រែបានទេ។ សូមសាកម្ដងទៀត។"
               : "Could not save your changes. Please try again."
+        );
+      }
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function checkoutFromForm(form: HTMLFormElement) {
+    if (busy) return;
+    const result = readInvitation(new FormData(form));
+    setErrors(result.errors);
+    setFailure("");
+    if (Object.keys(result.errors).length) {
+      requestAnimationFrame(() =>
+        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+      );
+      return;
+    }
+
+    setBusyAction("checkout");
+    try {
+      await updateInvitationDraft(invitation.id, {
+        title: result.data.title,
+        event: result.data.event,
+      });
+      await addInvitation(invitation.id);
+      router.push(localizePath(locale, "/orders"));
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : undefined;
+      if (status === 401 || status === 403) {
+        setFailure(copy.signInAgain);
+      } else if (status === 409) {
+        router.push(localizePath(locale, "/orders"));
+      } else if (status === 400) {
+        setFailure(copy.invalidDetails);
+      } else {
+        setFailure(
+          isKhmer
+            ? "មិនអាចចាប់ផ្តើមការទូទាត់បានទេ។ សេចក្តីព្រាងរបស់អ្នកនៅតែរក្សាទុក។"
+            : "Could not start checkout. Your saved draft is still available."
         );
       }
     } finally {
@@ -191,6 +240,11 @@ function InvitationEditModalContent({
               {failure}
             </p>
           )}
+          {invitation.status === "draft" && !invitation.premium && (
+            <p role="status" className="text-sm text-[#714735]">
+              {copy.paymentRequired}
+            </p>
+          )}
 
           <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#f2e6e9] pt-4">
             <button
@@ -219,15 +273,36 @@ function InvitationEditModalContent({
               </span>
             </button>
 
-            {invitation.status === "draft" && (
+            {invitation.status === "draft" && !invitation.premium && (
               <button
                 type="button"
                 disabled={busy}
                 onClick={(event) => {
                   const form = event.currentTarget.form;
+                  if (form) void checkoutFromForm(form);
+                }}
+                className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#48232d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#5e2f3c] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {busyAction === "checkout"
+                  ? isKhmer
+                    ? "កំពុងបើកការទូទាត់…"
+                    : "Opening checkout…"
+                  : isKhmer
+                    ? "ទូទាត់ប្រាក់"
+                    : "Checkout"}
+              </button>
+            )}
+
+            {invitation.status === "draft" && (
+              <button
+                type="button"
+                disabled={busy || !invitation.premium}
+                title={!invitation.premium ? copy.paymentRequired : undefined}
+                onClick={(event) => {
+                  const form = event.currentTarget.form;
                   if (form) void saveFromForm(form, true);
                 }}
-                className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#48232d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#5e2f3c] disabled:opacity-60"
+                className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#48232d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#5e2f3c] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Eye size={15} aria-hidden="true" />
                 <span>

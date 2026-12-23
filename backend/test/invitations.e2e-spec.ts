@@ -45,7 +45,14 @@ describe("PT-021 host invitation form", () => {
         ConfigModule.forRoot({
           isGlobal: true,
           ignoreEnvFile: true,
-          load: [() => ({ JWT_SECRET: randomUUID(), NODE_ENV: "test" })],
+          load: [
+            () => ({
+              JWT_SECRET: randomUUID(),
+              NODE_ENV: "test",
+              PAYMENT_MODE: "sandbox",
+              PAYMENT_DATABASE_URL: "",
+            }),
+          ],
         }),
         MongooseModule.forRoot("mongodb://127.0.0.1:27017/" + database, {
           retryAttempts: 1,
@@ -241,10 +248,44 @@ describe("PT-021 host invitation form", () => {
       status: "draft",
     });
     const listed = await request(server).get(path).set(auth()).expect(200);
-    expect(listed.body).toEqual([{ id, ...input, status: "draft" }]);
+    expect(listed.body).toEqual([{ id, ...input, status: "draft", premium: false }]);
     await request(server).get(path).set(auth(otherHost)).expect(200, []);
     await drafts.updateOne({ _id }, { $set: { deletedAt: new Date() } });
     await request(server).get(path).set(auth()).expect(200, []);
+  });
+
+  it("moves legacy unpaid published invitations back to drafts", async () => {
+    const inserted = await db.collection("invitations").insertOne({
+      ...input,
+      hostId: host,
+      status: "published",
+      publishedAt: new Date(),
+      deletedAt: null,
+    });
+    const id = inserted.insertedId.toHexString();
+
+    await request(server)
+      .get(path + "?status=published")
+      .set(auth())
+      .expect(200, []);
+    await request(server)
+      .get(path + "?status=draft")
+      .set(auth())
+      .expect(200, [
+        {
+          id,
+          templateId: input.templateId,
+          title: input.title,
+          event,
+          status: "draft",
+          premium: false,
+        },
+      ]);
+
+    const stored = await db.collection("invitations").findOne({ _id: inserted.insertedId });
+    expect(stored?.status).toBe("draft");
+    expect(stored?.publishedAt).toBeUndefined();
+    await db.collection("invitations").deleteOne({ _id: inserted.insertedId });
   });
 
   it("saves edits, publishes, and unpublishes an invitation only for its owner (PT-027)", async () => {
@@ -313,8 +354,35 @@ describe("PT-021 host invitation form", () => {
         ...updatedPayload,
       });
 
-    // Publish
+    await request(server)
+      .get(path + "?status=draft")
+      .set(auth())
+      .expect(200, [
+        { id, templateId: input.templateId, status: "draft", ...updatedPayload, premium: false },
+      ]);
+
+    // The server must refuse publication until checkout records a paid sandbox order.
     await request(server).patch(`${path}/${id}/publish`).set(auth(otherHost)).expect(404);
+    await request(server)
+      .patch(`${path}/${id}/publish`)
+      .set("Cookie", cookie)
+      .set("Origin", trustedOrigin)
+      .expect(403);
+
+    const cart = await request(server)
+      .post("/api/v1/cart")
+      .set(auth())
+      .send({ invitationId: id })
+      .expect(200);
+    const orderId = (cart.body as { id: string }).id;
+    await request(server).post("/api/v1/payments").set(auth()).send({ id: orderId }).expect(200);
+    await request(server).post(`/api/v1/payments/${orderId}/simulate`).set(auth()).expect(200);
+
+    await request(server)
+      .get(`/api/v1/invitations/${id}/premium`)
+      .set(auth())
+      .expect(200, { invitationId: id, premium: true, sandbox: true });
+
     await request(server)
       .patch(`${path}/${id}/publish`)
       .set("Cookie", cookie)
@@ -328,7 +396,9 @@ describe("PT-021 host invitation form", () => {
     await request(server)
       .get(`${path}?status=published`)
       .set(auth())
-      .expect(200, [{ id, templateId: input.templateId, status: "published", ...updatedPayload }]);
+      .expect(200, [
+        { id, templateId: input.templateId, status: "published", ...updatedPayload, premium: true },
+      ]);
     await request(server).get(`${path}?status=draft`).set(auth()).expect(200, []);
 
     // Unpublish back to draft
@@ -346,7 +416,9 @@ describe("PT-021 host invitation form", () => {
     await request(server)
       .get(`${path}?status=draft`)
       .set(auth())
-      .expect(200, [{ id, templateId: input.templateId, status: "draft", ...updatedPayload }]);
+      .expect(200, [
+        { id, templateId: input.templateId, status: "draft", ...updatedPayload, premium: true },
+      ]);
 
     // Soft-deleted invitations cannot be published or unpublished
     await drafts.updateOne({ _id }, { $set: { deletedAt: new Date() } });
