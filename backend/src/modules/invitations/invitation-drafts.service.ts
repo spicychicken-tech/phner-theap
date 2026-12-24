@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   BadRequestException,
   ForbiddenException,
@@ -15,11 +16,12 @@ import { Invitation } from "./invitation.schema";
 import { InvitationsService } from "./invitations.service";
 
 type InvitationSummaryDoc = Pick<Invitation, "templateId" | "title" | "status" | "event"> & {
+  slug?: string;
   _id: Types.ObjectId;
 };
 
 const ACTIVE_INVITATION_STATUSES = ["draft", "published"] as const;
-const SUMMARY_FIELDS = "_id templateId title status event";
+const SUMMARY_FIELDS = "_id templateId title status event slug";
 
 @Injectable()
 export class InvitationDraftsService {
@@ -45,9 +47,10 @@ export class InvitationDraftsService {
     };
   }
 
-  private serializeSummary({ _id, templateId, title, status, event }: InvitationSummaryDoc) {
+  private serializeSummary({ slug, _id, templateId, title, status, event }: InvitationSummaryDoc) {
     return {
       id: _id.toHexString(),
+      ...(status === "published" && slug ? { slug } : {}),
       templateId,
       title,
       status,
@@ -140,8 +143,8 @@ export class InvitationDraftsService {
     const filter = this.ownershipFilter(hostId, id);
     const existing = await this.invitations
       .findOne(filter)
-      .select("title event")
-      .lean<Pick<Invitation, "title" | "event"> | null>()
+      .select("title event slug draftDesign")
+      .lean<Pick<Invitation, "title" | "event" | "slug" | "draftDesign"> | null>()
       .exec();
     if (!existing) throw new NotFoundException("Invitation not found");
     if (
@@ -159,14 +162,42 @@ export class InvitationDraftsService {
     const updated = await this.invitations
       .findOneAndUpdate(
         filter,
-        { $set: { status: "published", publishedAt: new Date() } },
+        {
+          $set: {
+            status: "published",
+            publishedAt: new Date(),
+            ...(existing.draftDesign ? { design: existing.draftDesign } : {}),
+            slug: existing.slug ?? randomUUID(),
+          },
+        },
         { new: true }
       )
-      .select("_id status")
-      .lean<{ _id: Types.ObjectId; status: string } | null>()
+      .select("_id status slug")
+      .lean<{ _id: Types.ObjectId; status: string; slug?: string } | null>()
       .exec();
     if (!updated) throw new NotFoundException("Invitation not found");
-    return { id: updated._id.toHexString(), status: "published" as const };
+    return { id: updated._id.toHexString(), status: "published" as const, slug: updated.slug };
+  }
+
+  async publishedCard(slug: string) {
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(slug)) {
+      throw new NotFoundException("Invitation not found");
+    }
+    const record = await this.invitations
+      .findOne({ slug, status: "published", deletedAt: null })
+      .select(
+        "templateId title event.eventName event.eventDate event.startTime event.venueName design templateSnapshot.design"
+      )
+      .lean()
+      .exec();
+    if (!record) throw new NotFoundException("Invitation not found");
+    return {
+      templateId: record.templateId,
+      title: record.title,
+      event: record.event,
+      design: record.design,
+      templateDesign: record.design ? undefined : record.templateSnapshot?.design,
+    };
   }
 
   async unpublish(hostId: string, id: string) {
@@ -191,6 +222,30 @@ export class InvitationDraftsService {
     }
   }
 
+  private serializeDesignState(inv: {
+    _id: Types.ObjectId;
+    templateId: string;
+    title: string;
+    status: string;
+    event: Invitation["event"];
+    templateSnapshot?: Invitation["templateSnapshot"];
+    design?: Invitation["design"];
+    draftDesign?: Invitation["draftDesign"];
+    finalizedAt?: Date;
+  }) {
+    return {
+      id: inv._id.toHexString(),
+      templateId: inv.templateId,
+      title: inv.title,
+      status: inv.status,
+      event: inv.event,
+      templateDesign: inv.templateSnapshot?.design,
+      design: inv.design,
+      draftDesign: inv.draftDesign,
+      finalizedAt: inv.finalizedAt,
+    };
+  }
+
   async getById(hostId: string, id: string) {
     if (!Types.ObjectId.isValid(id)) {
       throw new NotFoundException("Invitation not found");
@@ -201,21 +256,16 @@ export class InvitationDraftsService {
         hostId: new Types.ObjectId(hostId),
         deletedAt: null,
       })
-      .select("_id templateId title status event design")
+      .select(
+        "_id templateId title status event templateSnapshot.design design draftDesign finalizedAt"
+      )
       .lean()
       .exec();
     if (!invitation) {
       throw new NotFoundException("Invitation not found");
     }
     await this.ensurePaid(hostId, id);
-    return {
-      id: invitation._id.toHexString(),
-      templateId: invitation.templateId,
-      title: invitation.title,
-      status: invitation.status,
-      event: invitation.event,
-      design: invitation.design,
-    };
+    return this.serializeDesignState(invitation);
   }
 
   async updateDesign(hostId: string, id: string, design: UpdateInvitationDesignDto) {
@@ -230,22 +280,61 @@ export class InvitationDraftsService {
           hostId: new Types.ObjectId(hostId),
           deletedAt: null,
         },
-        { $set: { design } },
+        { $set: { draftDesign: design } },
         { new: true }
       )
-      .select("_id templateId title status event design")
+      .select(
+        "_id templateId title status event templateSnapshot.design design draftDesign finalizedAt"
+      )
       .lean()
       .exec();
     if (!updated) {
       throw new NotFoundException("Invitation not found");
     }
-    return {
-      id: updated._id.toHexString(),
-      templateId: updated.templateId,
-      title: updated.title,
-      status: updated.status,
-      event: updated.event,
-      design: updated.design,
-    };
+    return this.serializeDesignState(updated);
+  }
+
+  async resetDesign(hostId: string, id: string, target: "finalized" | "starter") {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new NotFoundException("Invitation not found");
+    }
+    await this.ensurePaid(hostId, id);
+    const existing = await this.invitations
+      .findOne({
+        _id: new Types.ObjectId(id),
+        hostId: new Types.ObjectId(hostId),
+        deletedAt: null,
+      })
+      .select("_id design")
+      .lean()
+      .exec();
+    if (!existing) {
+      throw new NotFoundException("Invitation not found");
+    }
+
+    const updateQuery =
+      target === "finalized" && existing.design
+        ? { $set: { draftDesign: existing.design } }
+        : { $unset: { draftDesign: 1 } };
+
+    const updated = await this.invitations
+      .findOneAndUpdate(
+        {
+          _id: new Types.ObjectId(id),
+          hostId: new Types.ObjectId(hostId),
+          deletedAt: null,
+        },
+        updateQuery,
+        { new: true }
+      )
+      .select(
+        "_id templateId title status event templateSnapshot.design design draftDesign finalizedAt"
+      )
+      .lean()
+      .exec();
+    if (!updated) {
+      throw new NotFoundException("Invitation not found");
+    }
+    return this.serializeDesignState(updated);
   }
 }

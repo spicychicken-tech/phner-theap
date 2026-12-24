@@ -24,6 +24,8 @@ export default async function ShortInviteRedirectPage({
   const locale = await getRouteLocale(params as LocaleParams);
   const invitation = findSampleInvitation(slug);
 
+  if (/^[a-f0-9-]{36}$/.test(slug)) redirect(localizePath(locale, `/invite/${slug}`));
+
   if (!invitation) {
     notFound();
   }

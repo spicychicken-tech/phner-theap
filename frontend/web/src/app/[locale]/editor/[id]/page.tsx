@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { TemplateEditor } from "@/components/features/editor/TemplateEditor";
 import {
   getHostInvitation,
@@ -24,19 +24,25 @@ function EditorPageContent() {
   const queryTitle = searchParams.get("title");
   const queryPalette = searchParams.get("palette");
 
+  const isClient = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
   const sampleInvitation = useMemo<EditableInvitation | null>(() => {
     const base = SAMPLE_EDITABLE_INVITATIONS[id];
     if (!base) return null;
     const resolvedId = queryTemplate ? `${id}-${queryTemplate}` : id;
-    const savedDesign = loadDemoDesign(resolvedId);
+    const savedDraft = isClient ? loadDemoDesign(resolvedId) : undefined;
     return {
       ...base,
       id: resolvedId,
       templateId: queryTemplate || queryPalette || base.templateId,
       title: queryTitle || base.title,
-      design: savedDesign ?? base.design,
+      draftDesign: savedDraft,
     };
-  }, [id, queryPalette, queryTemplate, queryTitle]);
+  }, [id, isClient, queryPalette, queryTemplate, queryTitle]);
 
   const [fetchedInvitation, setFetchedInvitation] =
     useState<EditableInvitation | null>(null);

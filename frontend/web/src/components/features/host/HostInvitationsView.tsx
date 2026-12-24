@@ -170,7 +170,7 @@ function draftRow(draft: InvitationDraft): HostInvitationItem {
   return {
     draft,
     id: draft.id,
-    slug: "",
+    slug: draft.slug ?? "",
     titleEn: draft.title,
     titleKm: draft.title,
     categoryEn: draft.event.eventName,
@@ -296,7 +296,7 @@ function InvitationList({
         : await publishInvitation(draft.id);
       setDrafts((prev) =>
         prev.map((item) =>
-          item.id === draft.id ? { ...item, status: updated.status } : item
+          item.id === draft.id ? { ...item, ...updated } : item
         )
       );
       setActionNotice(
@@ -662,6 +662,24 @@ function InvitationList({
                       const isBusy = busyId === savedDraft.id;
                       return (
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <Link
+                            href={localizePath(locale, `/editor/${item.id}`)}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#48232d] bg-[#48232d] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#5e2f3c]"
+                          >
+                            <Sparkles size={13} aria-hidden="true" />
+                            <span>{isKhmer ? "រចនា" : "Customize"}</span>
+                          </Link>
+                          {isPublished && item.slug && (
+                            <button
+                              type="button"
+                              onClick={() => setShareTarget(item)}
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#48232d] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#5e2f3c]"
+                            >
+                              <QrCode size={13} aria-hidden="true" />
+                              <span>{isKhmer ? "តំណ & QR" : "Link & QR"}</span>
+                            </button>
+                          )}
+
                           <button
                             type="button"
                             disabled={isBusy || (!isPublished && !savedDraft.premium)}

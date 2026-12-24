@@ -85,7 +85,7 @@ Keep this file in the repository and update task status each week. The GIC ITC w
 ## 6. Sprint 4 (week 5, 2026-12-24 to 2026-12-31)
 
 - [ ] PT-030: Admin: Templates management · 2026-12-24 to 2026-12-31 · SOK KIMHENG
-- [ ] PT-031: Host: Editor save (draft copy, undo, redo, reset, finalize) · 2026-12-24 to 2026-12-31 · PHE RITHIKA
+- [ ] PT-031: Host: Editor save (Save Design, Undo, Redo, Reset, Preview) · 2026-12-24 to 2026-12-31 · PHE RITHIKA
 - [ ] PT-032: Host: Guests (add, import, groups, plus-ones) · 2026-12-24 to 2026-12-31 · SAN MEYHIENG
 - [ ] PT-033: Host: Several events and programme · 2026-12-28 to 2026-12-31 · SAR VICHADA
 - [ ] PT-034: Host: Wishlist (save favorite templates) · 2026-12-24 to 2026-12-25 · SOENG PRAKBORMEY
@@ -191,7 +191,7 @@ The table gives the proposed **Points** and **Notes**. The importer may ignore i
 | PT-028 | S3 | 5 | P1 | 24 | PT-021 | Host can upload photos and files and they show on the invitation. |
 | PT-029 | S3 | 5 | P1 | 24 | PT-021, PT-022 | Host picks a place on the map and the guest sees it with directions. |
 | PT-030 | S4 | 8 | P0 | 40 | PT-019, PT-026 | Admin can add, edit, hide and delete templates. |
-| PT-031 | S4 | 8 | P1 | 40 | PT-026 | Host can save a draft copy, undo, redo, reset and finalize a design. |
+| PT-031 | S4 | 8 | P1 | 40 | PT-026 | Host can save and reopen a design, undo and redo edits, reset the design, and preview it on different devices. |
 | PT-032 | S4 | 8 | P0 | 40 | PT-027 | Host can add and import guests, make groups and set plus-ones. |
 | PT-033 | S4 | 5 | P1 | 24 | PT-027 | One invitation can have several events with a programme. |
 | PT-034 | S4 | 3 | P1 | 16 | PT-012 | Host can save and remove favorite templates. |

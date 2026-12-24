@@ -8,6 +8,7 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
+import { layerPosition, layerTypography } from "../../../../../shared/src/card-design";
 import { useRef, useState } from "react";
 import type {
   EditorColors,
@@ -49,6 +50,8 @@ interface EditorCanvasProps {
   layers: EditorTextLayer[];
   selectedLayerId: string | null;
   zoom: number;
+  noPadding?: boolean;
+  readOnly?: boolean;
   pageAnimation?: PageAnimation;
   pageAnimationSpeed?: number;
   animReplayKey?: number;
@@ -67,7 +70,7 @@ interface EditorCanvasProps {
   onBeforeDrag?: () => void;
 }
 
-const BASE_WIDTH = 420;
+export const BASE_WIDTH = 420;
 const BASE_HEIGHT = 588;
 
 function CornerOrnament({
@@ -107,6 +110,8 @@ export function EditorCanvas({
   layers,
   selectedLayerId,
   zoom,
+  noPadding = false,
+  readOnly = false,
   pageAnimation = "none",
   pageAnimationSpeed = 1,
   animReplayKey = 0,
@@ -244,7 +249,7 @@ export function EditorCanvas({
 
   return (
     <div
-      className="flex items-center justify-center p-4 sm:p-8"
+      className={`flex items-center justify-center ${noPadding ? "p-0" : "p-4 sm:p-8"}`}
       onClick={() => {
         onSelectLayer(null);
         setEditingId(null);
@@ -264,7 +269,8 @@ export function EditorCanvas({
           style={{
             width: BASE_WIDTH,
             height: BASE_HEIGHT,
-            transform: `scale(${scale})`,
+            // Keep the fitted size when entrance animations change transform.
+            scale,
             transformOrigin: "top left",
             backgroundColor: colors.background,
             color: colors.text,
@@ -319,7 +325,7 @@ export function EditorCanvas({
           />
 
           {layers.map((layer, index) => {
-            const isSelected = layer.id === selectedLayerId;
+            const isSelected = !readOnly && layer.id === selectedLayerId;
             const isEditing = layer.id === editingId;
             const isLinkOpen = layer.id === linkPopoverId;
             const toolbarBelow = layer.y < 16;
@@ -338,7 +344,7 @@ export function EditorCanvas({
 
             return (
               <div
-                key={`${layer.id}-${animReplayKey}-${elAnim}-${elSpeed}`}
+                key={layer.id}
                 onPointerDown={(e) => handlePointerDown(e, layer)}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
@@ -353,51 +359,49 @@ export function EditorCanvas({
                   setLinkPopoverId(null);
                   setEditingId(layer.id);
                 }}
-                style={{
-                  left: `${layer.x}%`,
-                  top: `${layer.y}%`,
-                  width: `${layer.width}%`,
-                  transform: "translate(-50%, -50%)",
-                  fontFamily: layer.fontFamily,
-                  fontSize: `${layer.fontSize}px`,
-                  fontWeight: layer.fontWeight,
-                  color: layer.color,
-                  textAlign: layer.align,
-                  letterSpacing: `${layer.letterSpacing}px`,
-                  borderRadius: `${layer.borderRadius ?? 8}px`,
-                  border:
-                    borderWidth > 0
-                      ? `${borderWidth}px solid ${hexToRgba(
-                          layer.borderColor ?? colors.main,
-                          borderOpacity
-                        )}`
-                      : undefined,
-                  backgroundColor:
-                    !isEditing && bgOpacity > 0
-                      ? hexToRgba(
-                          layer.backgroundColor ?? colors.background,
-                          bgOpacity
-                        )
-                      : undefined,
-                  animationDuration:
-                    !isEditing && elAnim !== "none"
-                      ? resolveAnimationDuration(elAnim, elSpeed)
-                      : undefined,
-                  animationDelay:
-                    !isEditing && elAnim !== "none" && !isLoopAnim
-                      ? `${index * 70}ms`
-                      : undefined,
-                }}
-                className={`absolute touch-none leading-snug transition-all duration-150 ${
-                  hasBoxStyle ? "min-h-[38px] px-3 py-2" : "px-2 py-1"
-                } ${animClass} ${
-                  isEditing
-                    ? "z-20 cursor-text ring-2 ring-[#e7b5c0] shadow-[0_0_0_1.5px_#48232d] bg-white/95"
-                    : isSelected
-                      ? "z-20 cursor-move ring-2 ring-[#e7b5c0] shadow-[0_0_0_1.5px_#48232d]"
-                      : "cursor-pointer hover:ring-1 hover:ring-[#e7b5c0]/80"
+                style={layerPosition(layer)}
+                className={`absolute touch-none transition-all duration-150 ${
+                  isEditing || isSelected ? "z-20" : ""
                 }`}
               >
+                <div
+                  key={`${layer.id}-${animReplayKey}-${elAnim}-${elSpeed}`}
+                  style={{
+                    ...layerTypography(layer),
+                    borderRadius: `${layer.borderRadius ?? 8}px`,
+                    border:
+                      borderWidth > 0
+                        ? `${borderWidth}px solid ${hexToRgba(
+                            layer.borderColor ?? colors.main,
+                            borderOpacity
+                          )}`
+                        : undefined,
+                    backgroundColor:
+                      !isEditing && bgOpacity > 0
+                        ? hexToRgba(
+                            layer.backgroundColor ?? colors.background,
+                            bgOpacity
+                          )
+                        : undefined,
+                    animationDuration:
+                      !isEditing && elAnim !== "none"
+                        ? resolveAnimationDuration(elAnim, elSpeed)
+                        : undefined,
+                    animationDelay:
+                      !isEditing && elAnim !== "none" && !isLoopAnim
+                        ? `${index * 70}ms`
+                        : undefined,
+                  }}
+                  className={`relative rounded-lg leading-snug transition-all duration-150 ${
+                    hasBoxStyle ? "min-h-[38px] px-3 py-2" : "px-2 py-1"
+                  } ${animClass} ${
+                    isEditing
+                      ? "cursor-text ring-2 ring-[#e7b5c0] shadow-[0_0_0_1.5px_#48232d] bg-white/95"
+                      : isSelected
+                        ? "cursor-move ring-2 ring-[#e7b5c0] shadow-[0_0_0_1.5px_#48232d]"
+                        : "cursor-pointer hover:ring-1 hover:ring-[#e7b5c0]/80"
+                  }`}
+                >
                 {/* Left & Right Width Resize Handles */}
                 {isSelected && !isEditing ? (
                   <>
@@ -542,6 +546,7 @@ export function EditorCanvas({
                   <textarea
                     autoFocus
                     rows={2}
+                    maxLength={300}
                     value={layer.text}
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={(e) => e.stopPropagation()}
@@ -553,12 +558,7 @@ export function EditorCanvas({
                       if (e.key === "Escape") setEditingId(null);
                     }}
                     style={{
-                      fontFamily: layer.fontFamily,
-                      fontSize: `${layer.fontSize}px`,
-                      fontWeight: layer.fontWeight,
-                      color: layer.color,
-                      textAlign: layer.align,
-                      letterSpacing: `${layer.letterSpacing}px`,
+                      ...layerTypography(layer),
                     }}
                     className="w-full resize-none bg-transparent outline-none"
                   />
@@ -568,9 +568,10 @@ export function EditorCanvas({
                       layer.href ? "underline decoration-1 underline-offset-4" : ""
                     }`}
                   >
-                    {layer.text || "Double-click to edit"}
+                    {layer.text || (readOnly ? "" : "Double-click to edit")}
                   </span>
                 )}
+                </div>
               </div>
             );
           })}

@@ -17,7 +17,7 @@ export class InvitationsService {
   }
 
   async selectedTemplate(input: CreateInvitationDto) {
-    const [template] = await this.templates.published(input.templateId);
+    const [template] = await this.templates.published(input.templateId, true);
     if (!template) throw new BadRequestException("Template unavailable");
     this.validateEventWindow(input.event);
     return template;

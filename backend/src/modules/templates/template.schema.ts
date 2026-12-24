@@ -1,3 +1,4 @@
+import { InvitationDesign } from "../invitations/invitation.schema";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { randomUUID } from "node:crypto";
 import {
@@ -27,6 +28,9 @@ export class CatalogTemplate {
 
   @Prop({ enum: ["active", "draft", "deleted"], required: true, index: true })
   status!: string;
+
+  @Prop({ type: SchemaFactory.createForClass(InvitationDesign) })
+  design?: InvitationDesign;
 
   @Prop({ default: 0 })
   revision!: number;

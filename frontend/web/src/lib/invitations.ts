@@ -33,6 +33,7 @@ export interface InvitationDraft extends InvitationDetails {
   id: string;
   status: InvitationStatus;
   premium?: boolean;
+  slug?: string;
 }
 
 export async function createInvitationDraft(details: InvitationDetails) {
@@ -65,7 +66,7 @@ async function transitionInvitationStatus(
   action: "publish" | "unpublish",
   expectedStatus: InvitationStatus
 ) {
-  const result = await apiFetch<Pick<InvitationDraft, "id" | "status">>(
+  const result = await apiFetch<Pick<InvitationDraft, "id" | "status" | "slug">>(
     `/host/invitations/${encodeURIComponent(id)}/${action}`,
     { method: "PATCH" }
   );

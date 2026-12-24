@@ -2,6 +2,9 @@ import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import {
   ArrayMaxSize,
+  ArrayMinSize,
+  ArrayUnique,
+  IsObject,
   IsArray,
   IsIn,
   IsNotEmpty,
@@ -177,13 +180,17 @@ export class UpdateInvitationDesignDto {
   paletteId!: string;
 
   @ApiProperty({ type: DesignColorsDto })
+  @IsObject()
   @ValidateNested()
   @Type(() => DesignColorsDto)
   colors!: DesignColorsDto;
 
   @ApiProperty({ type: [DesignLayerDto] })
   @IsArray()
+  @ArrayMinSize(1)
   @ArrayMaxSize(30)
+  @ArrayUnique((layer: DesignLayerDto) => layer?.id)
+  @IsObject({ each: true })
   @ValidateNested({ each: true })
   @Type(() => DesignLayerDto)
   layers!: DesignLayerDto[];
@@ -203,4 +210,10 @@ export class UpdateInvitationDesignDto {
   @Min(0.25)
   @Max(3)
   pageAnimationSpeed?: number;
+}
+
+export class ResetDesignDto {
+  @ApiProperty({ example: "finalized", enum: ["finalized", "starter"] })
+  @IsIn(["finalized", "starter"])
+  target!: "finalized" | "starter";
 }
