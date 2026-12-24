@@ -19,7 +19,7 @@ import { InvitationDraftsService } from "./invitation-drafts.service";
 import { RolesGuard } from "../../common/guards/roles.guard";
 import { CreateInvitationDto } from "./dto/create-invitation.dto";
 import { QueryInvitationsDto } from "./dto/query-invitations.dto";
-import { UpdateInvitationDesignDto } from "./dto/update-invitation-design.dto";
+import { ResetDesignDto, UpdateInvitationDesignDto } from "./dto/update-invitation-design.dto";
 import { UpdateInvitationDto } from "./dto/update-invitation.dto";
 import { InvitationsService } from "./invitations.service";
 
@@ -76,13 +76,27 @@ export class InvitationsController {
   @UseGuards(InvitationOriginGuard)
   @Header("Cache-Control", "private, no-store")
   @ApiParam({ name: "id", description: "Invitation ObjectId" })
-  @ApiOperation({ summary: "Save canvas, text, and colour design for an invitation" })
+  @ApiOperation({ summary: "Save a working draft copy of the invitation design" })
   updateDesign(
     @CurrentUser() user: AuthenticatedUser,
     @Param("id") id: string,
     @Body() design: UpdateInvitationDesignDto
   ) {
     return this.drafts.updateDesign(user.id, id, design);
+  }
+
+  @Post(":id/design/reset")
+  @HttpCode(200)
+  @UseGuards(InvitationOriginGuard)
+  @Header("Cache-Control", "private, no-store")
+  @ApiParam({ name: "id", description: "Invitation ObjectId" })
+  @ApiOperation({ summary: "Reset the draft design to finalized or starter template" })
+  resetDesign(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("id") id: string,
+    @Body() input: ResetDesignDto
+  ) {
+    return this.drafts.resetDesign(user.id, id, input.target);
   }
 
   @Post("validate")
@@ -122,5 +136,16 @@ export class InvitationsController {
   @ApiOperation({ summary: "Unpublish an invitation back to draft status" })
   unpublish(@CurrentUser() user: AuthenticatedUser, @Param("id") id: string) {
     return this.drafts.unpublish(user.id, id);
+  }
+}
+
+@Controller("guest/invitations")
+export class GuestCardsController {
+  constructor(private readonly drafts: InvitationDraftsService) {}
+
+  @Get(":slug")
+  @Header("Cache-Control", "no-store")
+  get(@Param("slug") slug: string) {
+    return this.drafts.publishedCard(slug);
   }
 }

@@ -94,7 +94,7 @@ function InvitationEditModalContent({
       });
       if (publishAfterSave) {
         const published = await publishInvitation(invitation.id);
-        onSaved({ ...updated, status: published.status }, true);
+        onSaved({ ...updated, ...published }, true);
       } else {
         onSaved(updated, false);
       }

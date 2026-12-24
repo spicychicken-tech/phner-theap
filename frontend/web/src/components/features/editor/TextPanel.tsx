@@ -19,6 +19,29 @@ import {
 } from "@/lib/editor";
 import { SpectrumColorPicker } from "./SpectrumColorPicker";
 
+function FontSizeInput({ size, onChange }: { size: number; onChange: (size: number) => void }) {
+  const [entry, setEntry] = useState<string | null>(null);
+  return (
+    <input
+      type="number"
+      min={10}
+      max={96}
+      value={entry ?? size}
+      onChange={(event) => {
+        const { value, valueAsNumber, validity } = event.currentTarget;
+        setEntry(value);
+        if (value && validity.valid) onChange(valueAsNumber);
+      }}
+      onBlur={() => setEntry(null)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") event.currentTarget.blur();
+      }}
+      aria-label="Font size"
+      className="h-full w-full bg-transparent text-center text-xs font-semibold text-[#1f2433] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+    />
+  );
+}
+
 interface TextPanelProps {
   isKhmer: boolean;
   layer: EditorTextLayer | null;
@@ -103,10 +126,10 @@ export function TextPanel({
       <button
         type="button"
         onClick={onAddLayer}
-        className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#48232d] px-4 text-xs font-semibold text-[#f9e9eb] shadow-sm transition hover:bg-[#5e2f3c] cursor-pointer"
+        className="flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[#e6d5d9] bg-[#fff7f6] px-4 text-sm font-semibold text-[#48232d] transition hover:bg-[#f9e1e4] cursor-pointer"
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
-        <span>{isKhmer ? "បន្ថែមអក្សរថ្មី" : "Add text block"}</span>
+        <span>{isKhmer ? "បន្ថែមអក្សរថ្មី" : "Add text"}</span>
       </button>
 
       {!layer ? (
@@ -118,10 +141,11 @@ export function TextPanel({
       ) : (
         <div className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#512b35]">
+            <label htmlFor="layer-content" className="mb-1.5 block text-xs font-semibold text-[#48232d]">
               {isKhmer ? "ខ្លឹមសារ" : "Content"}
             </label>
             <textarea
+              id="layer-content"
               rows={3}
               maxLength={300}
               value={layer.text}
@@ -131,10 +155,11 @@ export function TextPanel({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#512b35]">
+            <label htmlFor="layer-font" className="mb-1.5 block text-xs font-semibold text-[#48232d]">
               {isKhmer ? "ពុម្ពអក្សរ" : "Font family"}
             </label>
             <select
+              id="layer-font"
               value={layer.fontFamily}
               onChange={(e) =>
                 onUpdateLayer(layer.id, { fontFamily: e.target.value })
@@ -151,7 +176,7 @@ export function TextPanel({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <span className="mb-1 block text-xs font-medium text-[#512b35]">
+              <span className="mb-1.5 block text-xs font-semibold text-[#48232d]">
                 {isKhmer ? "ទំហំ (px)" : "Size (px)"}
               </span>
               <div className="flex h-9 items-center overflow-hidden rounded-xl border border-[#f1dfe2] bg-white">
@@ -167,21 +192,10 @@ export function TextPanel({
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
-                <input
-                  type="number"
-                  min={10}
-                  max={96}
-                  value={layer.fontSize}
-                  onChange={(e) => {
-                    const n = Number(e.target.value);
-                    if (!Number.isNaN(n)) {
-                      onUpdateLayer(layer.id, {
-                        fontSize: Math.min(96, Math.max(10, n)),
-                      });
-                    }
-                  }}
-                  aria-label="Font size"
-                  className="h-full w-full bg-transparent text-center text-xs font-semibold text-[#1f2433] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                <FontSizeInput
+                  key={layer.id}
+                  size={layer.fontSize}
+                  onChange={(fontSize) => onUpdateLayer(layer.id, { fontSize })}
                 />
                 <button
                   type="button"
@@ -199,7 +213,7 @@ export function TextPanel({
             </div>
 
             <div>
-              <span className="mb-1 block text-xs font-medium text-[#512b35]">
+              <span className="mb-1.5 block text-xs font-semibold text-[#48232d]">
                 {isKhmer ? "គម្លាត (px)" : "Spacing (px)"}
               </span>
               <div className="flex h-9 items-center overflow-hidden rounded-xl border border-[#f1dfe2] bg-white">
@@ -250,13 +264,14 @@ export function TextPanel({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <span className="mb-1 block text-xs font-medium text-[#512b35]">
+              <span className="mb-1.5 block text-xs font-semibold text-[#48232d]">
                 {isKhmer ? "កម្រាស់" : "Weight"}
               </span>
               <div className="grid grid-cols-3 gap-1 rounded-xl border border-[#f1dfe2] bg-[#fff7f6] p-1 text-[11px] font-semibold">
                 {([400, 600, 700] as const).map((weight) => (
                   <button
                     key={weight}
+                    aria-pressed={layer.fontWeight === weight}
                     type="button"
                     onClick={() =>
                       onUpdateLayer(layer.id, { fontWeight: weight })
@@ -274,7 +289,7 @@ export function TextPanel({
             </div>
 
             <div>
-              <span className="mb-1 block text-xs font-medium text-[#512b35]">
+              <span className="mb-1.5 block text-xs font-semibold text-[#48232d]">
                 {isKhmer ? "តម្រឹម" : "Align"}
               </span>
               <div className="grid grid-cols-3 gap-1 rounded-xl border border-[#f1dfe2] bg-[#fff7f6] p-1">
@@ -287,6 +302,8 @@ export function TextPanel({
                 ).map(({ value, icon: Icon }) => (
                   <button
                     key={value}
+                    aria-label={isKhmer ? ({ left: "ឆ្វេង", center: "កណ្ដាល", right: "ស្ដាំ" })[value] : `Align ${value}`}
+                    aria-pressed={layer.align === value}
                     type="button"
                     onClick={() => onUpdateLayer(layer.id, { align: value })}
                     className={`flex items-center justify-center rounded-lg py-1.5 transition cursor-pointer ${
@@ -305,7 +322,7 @@ export function TextPanel({
           {/* Canva-style Color Picker Section */}
           <div className="space-y-3 border-t border-[#f1dfe2] pt-3">
             <span className="block text-xs font-semibold text-[#1f2433]">
-              {isKhmer ? "ពណ៌" : "Color"}
+              {isKhmer ? "ពណ៌អក្សរ" : "Text colour"}
             </span>
 
             {/* Search bar */}
@@ -360,8 +377,9 @@ export function TextPanel({
               <span
                 style={{ backgroundColor: layer.color }}
                 title={layer.color}
-                className="h-9 w-9 rounded-full border border-black/15 ring-2 ring-[#48232d] ring-offset-2"
+                className="ml-auto h-7 w-7 rounded-full border border-black/15"
               />
+              <span className="font-mono text-xs uppercase text-[#6b5359]">{layer.color}</span>
             </div>
 
             {showSpectrum ? (
@@ -371,7 +389,7 @@ export function TextPanel({
               />
             ) : null}
 
-            {/* Colors in this design */}
+            {/* Design colours */}
             <div>
               <span className="mb-2 block text-xs font-medium text-[#5a6478]">
                 {isKhmer ? "ពណ៌នៅក្នុងធៀបនេះ" : "Colors in this design"}
@@ -398,7 +416,7 @@ export function TextPanel({
             {/* Wide Default Colors */}
             <div>
               <span className="mb-2 block text-xs font-medium text-[#5a6478]">
-                {isKhmer ? "ពណ៌ផ្សេងៗទៀត" : "Default colors"}
+                {isKhmer ? "ពណ៌ផ្សេងៗទៀត" : "More colours"}
               </span>
               <div className="flex flex-wrap gap-2">
                 {filteredOtherColors.map((item) => (
@@ -428,7 +446,7 @@ export function TextPanel({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <span className="mb-1 block text-xs font-medium text-[#512b35]">
+                <span className="mb-1.5 block text-xs font-semibold text-[#48232d]">
                   {isKhmer ? "កម្រាស់ស៊ុម (px)" : "Border width"}
                 </span>
                 <div className="flex h-9 items-center overflow-hidden rounded-xl border border-[#f1dfe2] bg-white">
@@ -485,7 +503,7 @@ export function TextPanel({
               </div>
 
               <div>
-                <span className="mb-1 block text-xs font-medium text-[#512b35]">
+                <span className="mb-1.5 block text-xs font-semibold text-[#48232d]">
                   {isKhmer ? "កោងជ្រុង (px)" : "Corner radius"}
                 </span>
                 <div className="flex h-9 items-center overflow-hidden rounded-xl border border-[#f1dfe2] bg-white">

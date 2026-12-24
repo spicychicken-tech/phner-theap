@@ -67,6 +67,50 @@ describe("InvitationDraftsService (PT-027)", () => {
     };
   }
 
+  it("keeps the original template separate from the finalized and working copies", async () => {
+    const { service, findOneMock } = makeSubject();
+    const template = { layers: [{ text: "Default", fontSize: 24 }] };
+    const draftDesign = { layers: [{ text: "Host", fontSize: 80 }] };
+    const design = { layers: [{ text: "Previous", fontSize: 40 }] };
+    findOneMock.mockReturnValue(
+      createQueryChain({
+        _id: new Types.ObjectId(invitationId),
+        templateSnapshot: { design: template },
+        draftDesign,
+        design,
+        title: "Wedding",
+        event: baseEvent,
+      })
+    );
+    const result = await service.getById(hostId, invitationId);
+    expect(result).toMatchObject({ templateDesign: template, draftDesign, design });
+  });
+
+  it("serves only published designs and never exposes working drafts", async () => {
+    const { service, findOneMock } = makeSubject();
+    const slug = "3ba7b810-9dad-41d1-80b4-00c04fd430c8";
+    const design = { layers: [{ text: "Final" }] };
+    findOneMock
+      .mockReturnValueOnce(
+        createQueryChain({
+          title: "Party",
+          event: baseEvent,
+          design,
+          draftDesign: { layers: [{ text: "Private" }] },
+          hostId,
+          templateSnapshot: { design: { layers: [] } },
+        })
+      )
+      .mockReturnValueOnce(createQueryChain(null));
+    const result = await service.publishedCard(slug);
+    expect(findOneMock).toHaveBeenCalledWith({ slug, status: "published", deletedAt: null });
+    expect(result.design).toEqual(design);
+    expect(result).not.toHaveProperty("draftDesign");
+    expect(result).not.toHaveProperty("hostId");
+    expect(result).not.toHaveProperty("templateSnapshot");
+    await expect(service.publishedCard(slug)).rejects.toThrow(NotFoundException);
+  });
+
   it("rejects malformed invitation IDs before querying MongoDB", async () => {
     const { findOneMock, service } = makeSubject();
     await expect(service.findOne(hostId, "not-an-id")).rejects.toThrow(BadRequestException);
@@ -155,7 +199,10 @@ describe("InvitationDraftsService (PT-027)", () => {
     const { findOneMock, findOneAndUpdateMock, service } = makeSubject();
     const _id = new Types.ObjectId(invitationId);
 
-    findOneMock.mockReturnValue(createQueryChain({ title: "Sokha & Dara", event: baseEvent }));
+    const draftDesign = { layers: [{ text: "Latest saved draft" }] };
+    findOneMock.mockReturnValue(
+      createQueryChain({ title: "Sokha & Dara", event: baseEvent, draftDesign })
+    );
     findOneAndUpdateMock
       .mockReturnValueOnce(createQueryChain({ _id, status: "published" }))
       .mockReturnValueOnce(createQueryChain({ _id, status: "draft" }));
@@ -169,6 +216,7 @@ describe("InvitationDraftsService (PT-027)", () => {
     const publishUpdate = calls[0]?.[1] as {
       $set?: { status?: string; publishedAt?: Date };
     };
+    expect(publishUpdate.$set).toMatchObject({ design: draftDesign });
     expect(publishUpdate.$set?.status).toBe("published");
     expect(publishUpdate.$set?.publishedAt).toBeInstanceOf(Date);
 

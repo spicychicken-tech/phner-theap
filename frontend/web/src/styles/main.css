@@ -102,8 +102,8 @@ button {
 }
 
 @keyframes cardFloat {
-  0%, 100% { transform: translate(-50%, -50%) translateY(0); }
-  50% { transform: translate(-50%, -50%) translateY(-5px); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 @keyframes cardEnvelope {
@@ -216,5 +216,265 @@ button {
   .anim-el-pulse-glow,
   .anim-el-shimmer {
     animation: none;
+  }
+}
+
+/* The hardware rotates independently of the scrollable screen. */
+.preview-hardware {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  box-shadow:
+    inset 0 0 0 1px #353536,
+    inset 0 0 0 2px #deddd9,
+    inset 0 0 0 4px #777570,
+    inset 0 0 0 5px #252526,
+    0 0 0 1px #19191a;
+
+}
+
+.preview-hardware::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(125deg, #fff, #424242 9%, #eee 24%, #656361 57%, #fff 88%, #484849);
+  padding: 3px;
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+}
+
+.preview-keys, .preview-keys::before, .preview-keys::after {
+  content: "";
+  position: absolute;
+  background: linear-gradient(#444, #ccc 6%, #767676 12%, #aaa 94%, #333);
+  border-radius: 2px;
+  width: 4px;
+  box-shadow: 0 0 1px #000;
+}
+
+.preview-keys {
+  right: -3px;
+  top: 29%;
+  height: 10%;
+}
+
+.preview-keys::before, .preview-keys::after {
+
+  height: 68%;
+  top: -50%;
+}
+
+.preview-keys::after { top: 33%; }
+.preview-hardware:not([data-camera="punch"]) .preview-keys {
+  width: calc(100% + 6px);
+  background: none;
+  box-shadow: none;
+  border-right: 4px solid #858585;
+}
+.preview-hardware:not([data-camera="punch"]) .preview-keys::before,
+.preview-hardware:not([data-camera="punch"]) .preview-keys::after {
+  left: 0;
+}
+.preview-hardware[data-camera="punch"] .preview-keys::before { top: -130%; right: 0; height: 115%; }
+.preview-hardware[data-camera="punch"] .preview-keys::after { display: none; }
+
+.preview-lens {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 21px;
+  width: 124px;
+  height: 36px;
+  border-radius: 24px;
+  background: #050506;
+}
+
+.preview-lens::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 36%, #52608a, #17162e 22%, #07070a 50%, #25252c);
+}
+
+.preview-hardware[data-camera="notch"] .preview-lens {
+  top: 11px;
+  width: 162px;
+  height: 34px;
+  border-radius: 0 0 21px 21px;
+}
+.preview-hardware[data-camera="punch"] .preview-lens { width: 16px; height: 16px; top: 19px; }
+.preview-hardware[data-camera="punch"] .preview-lens::after { right: 1px; }
+/* Midnight SE: curved aluminum rim, black glass and a separate Touch ID ring. */
+.preview-hardware[data-camera="classic"] {
+  box-shadow: inset 0 0 0 16px #000, 0 0 0 1px #121419;
+  background: linear-gradient(black, black) top / 100% 108px no-repeat,
+    linear-gradient(black, black) bottom / 100% 108px no-repeat;
+  border-radius: inherit;
+}
+
+.preview-hardware[data-camera="classic"]::before {
+  inset: 0;
+  padding: 0;
+  mask: none;
+  background: none;
+  box-shadow:
+    inset 0 0 0 1px #15161b,
+    inset 1px 0 2px 3px #484950,
+    inset -1px 0 3px 5px #737477,
+    inset 0 0 4px 9px #202126,
+    inset 0 0 2px 11px #101115,
+    inset 0 0 1px 12px #333439,
+    inset 0 0 4px 14px #060607;
+}
+
+.preview-hardware[data-camera="classic"] .preview-keys {
+  top: 21.5%;
+  height: 7.5%;
+  border-right-color: #48494d;
+}
+
+.preview-hardware[data-camera="classic"] .preview-keys::before,
+.preview-hardware[data-camera="classic"] .preview-keys::after,
+.se-mute {
+  background: linear-gradient(90deg, #14151a, #74757b, #2e3034);
+  top: 0;
+  height: 100%;
+}
+
+.preview-hardware[data-camera="classic"] .preview-keys::after { top: 122%; }
+.se-mute {
+  position: absolute;
+  left: -3px;
+  top: 13%;
+  width: 4px;
+  height: 4%;
+  border-radius: 2px;
+}
+
+.preview-hardware[data-camera="classic"] .preview-lens {
+  top: 53px;
+  width: 78px;
+  height: 8px;
+  background: #18181a;
+  box-shadow: inset 0 1px 3px #080809;
+}
+.preview-hardware[data-camera="classic"] .preview-lens::after {
+  right: 101px;
+  background: radial-gradient(circle at 43% 45%, #426192, #101729 22%, #050509 52%, #242429);
+}
+.preview-hardware[data-camera="classic"]::after {
+  content: "";
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, #010102 87%, #111 89%, transparent 92%),
+    conic-gradient(#54555a, #121215 12%, #a3a4a9 22%, #343538 36%, #111 48%, #8f9094 65%, #141416 80%, #54555a);
+}
+
+/* Tablet controls follow the physical bezel as it rotates. */
+.tablet-camera {
+  position: absolute;
+  top: 21px;
+  left: 50%;
+  width: 15px;
+  height: 15px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 37% 32%, #94add1, #253350 15%, #090913 42%, #23232a 64%, #070708 72%);
+  box-shadow: 0 0 0 2px #17171b, 29px 0 0 -3px #18181c, -33px 0 0 -4px #15151a;
+}
+[data-camera="ipad-mini"] .tablet-camera {
+  top: 26px;
+  box-shadow: 0 0 0 2px #19191c;
+}
+[data-camera="galaxy-tab-s9"] .tablet-camera {
+  top: 50%;
+  left: calc(100% - 17px);
+  box-shadow: 0 0 0 2px #202024;
+}
+
+.tablet-power, .tablet-volume {
+  position: absolute;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #49494b, #dfdeda 6%, #969593 20%, #727170 90%, #414143);
+  box-shadow: 0 0 1px #222;
+}
+.tablet-power {
+  right: 10%;
+  top: -4px;
+  width: 66px;
+  height: 5px;
+}
+.tablet-volume {
+  top: 10%;
+  right: -4px;
+  width: 5px;
+  height: 48px;
+  background: linear-gradient(#49494b, #dfdeda 6%, #969593 20%, #727170 90%, #414143);
+  box-shadow: 0 56px #868587;
+}
+[data-camera="ipad-mini"] .tablet-volume {
+  top: -4px;
+  left: 10%;
+  width: 52px;
+  height: 5px;
+  box-shadow: 60px 0 #868587;
+}
+[data-camera="galaxy-tab-s9"] .tablet-power {
+  top: 9%;
+  right: -4px;
+  width: 5px;
+  height: 54px;
+}
+[data-camera="galaxy-tab-s9"] .tablet-volume {
+  top: 15%;
+  height: 104px;
+  box-shadow: none;
+}
+
+.editor-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #dec7cd transparent;
+  overscroll-behavior: contain;
+}
+
+.editor-workspace {
+  background: radial-gradient(ellipse at center, #fffdfb, #fcf4f3);
+  isolation: isolate;
+}
+
+@media (min-width: 64rem) {
+  .editor-workspace::before,
+  .editor-workspace::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: min(23%, 235px);
+    aspect-ratio: 1;
+    background: url("/images/editor-petals.svg") center / contain no-repeat;
+    pointer-events: none;
+    opacity: .45;
+  }
+
+  .editor-workspace::before {
+    top: 0;
+    left: 0;
+  }
+
+  .editor-workspace::after {
+    bottom: 0;
+    right: 0;
+    transform: rotate(180deg);
   }
 }

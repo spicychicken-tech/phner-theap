@@ -124,10 +124,37 @@ describe("InvitationDraftsService (PT-026 editor design)", () => {
       status: "draft",
       event: input.event,
       design: sampleDesign,
+      draftDesign: sampleDesign,
     });
 
     const updated = await service.updateDesign(hostId, invId.toHexString(), sampleDesign);
     expect(model.findOneAndUpdate).toHaveBeenCalledTimes(1);
-    expect(updated.design).toEqual(sampleDesign);
+    expect(updated.draftDesign).toEqual(sampleDesign);
+  });
+
+  it("saves only the private draft and can reset it to the published design", async () => {
+    const { service, model } = createService({
+      _id: invId,
+      templateId: input.templateId,
+      title: input.title,
+      status: "draft",
+      event: input.event,
+      design: sampleDesign,
+      draftDesign: sampleDesign,
+    });
+
+    const saved = await service.updateDesign(hostId, invId.toHexString(), sampleDesign);
+    // Save Design must never change publication status or the sharing link.
+    expect(model.findOneAndUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ _id: invId }),
+      { $set: { draftDesign: sampleDesign } },
+      { new: true }
+    );
+    expect(saved.design).toEqual(sampleDesign);
+    expect(saved.draftDesign).toEqual(sampleDesign);
+
+    const reset = await service.resetDesign(hostId, invId.toHexString(), "finalized");
+    expect(reset.draftDesign).toEqual(sampleDesign);
+    expect(model.findOneAndUpdate).toHaveBeenCalledTimes(2);
   });
 });

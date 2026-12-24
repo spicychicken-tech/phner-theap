@@ -48,7 +48,7 @@ export class InvitationDesignLayer {
   @Prop({ required: true, maxlength: 64 })
   id!: string;
 
-  @Prop({ required: true, maxlength: 300 })
+  @Prop({ maxlength: 300, default: "" })
   text!: string;
 
   @Prop({ required: true, min: 0, max: 100 })
@@ -151,8 +151,17 @@ export class Invitation {
   @Prop({ type: SchemaFactory.createForClass(InvitationDesign) })
   design?: InvitationDesign;
 
+  @Prop({ type: SchemaFactory.createForClass(InvitationDesign) })
+  draftDesign?: InvitationDesign;
+
+  @Prop()
+  finalizedAt?: Date;
+
   @Prop({ required: true, default: "draft", enum: ["draft", "published", "deleted"] })
   status!: string;
+
+  @Prop({ unique: true, sparse: true })
+  slug?: string;
 
   @Prop()
   publishedAt?: Date;

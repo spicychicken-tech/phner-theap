@@ -3,61 +3,9 @@ import { apiFetch, ApiError } from "./api-client";
 
 export { TEMPLATE_PALETTES, type TemplatePalette };
 
-export interface EditorColors {
-  background: string;
-  main: string;
-  accent: string;
-  text: string;
-  ornament: string;
-}
-
-export type ElementAnimation =
-  | "none"
-  | "fade"
-  | "slide-up"
-  | "zoom"
-  | "float"
-  | "type-in"
-  | "pulse-glow"
-  | "shimmer";
-export type PageAnimation =
-  | "none"
-  | "fade"
-  | "slide-up"
-  | "zoom"
-  | "envelope"
-  | "curtain";
-
-export interface EditorTextLayer {
-  id: string;
-  text: string;
-  x: number;
-  y: number;
-  width: number;
-  fontFamily: string;
-  fontSize: number;
-  fontWeight: 400 | 600 | 700;
-  color: string;
-  align: "left" | "center" | "right";
-  letterSpacing: number;
-  href?: string;
-  animation?: ElementAnimation;
-  animationSpeed?: number;
-  borderWidth?: number;
-  borderColor?: string;
-  borderOpacity?: number;
-  backgroundColor?: string;
-  backgroundOpacity?: number;
-  borderRadius?: number;
-}
-
-export interface EditorDesign {
-  paletteId: string;
-  colors: EditorColors;
-  layers: EditorTextLayer[];
-  pageAnimation?: PageAnimation;
-  pageAnimationSpeed?: number;
-}
+import { initialDesign, makeTemplate, personalizeTemplate, type EditorDesign, type ElementAnimation, type PageAnimation } from "../../../shared/src/card-design";
+export { EDITOR_FONTS } from "../../../shared/src/card-design";
+export type { EditorColors, ElementAnimation, PageAnimation, EditorTextLayer, EditorDesign } from "../../../shared/src/card-design";
 
 export interface EditableInvitationEvent {
   eventName: string;
@@ -76,14 +24,9 @@ export interface EditableInvitation {
   status: string;
   event: EditableInvitationEvent;
   design?: EditorDesign;
+  draftDesign?: EditorDesign;
+  templateDesign?: EditorDesign;
 }
-
-export const EDITOR_FONTS = [
-  { label: "Playfair Display (Serif)", value: "Playfair Display, Georgia, serif" },
-  { label: "Kantumruy Pro (Khmer & Sans)", value: "Kantumruy Pro, sans-serif" },
-  { label: "Plus Jakarta Sans", value: "Plus Jakarta Sans, sans-serif" },
-  { label: "Cormorant Garamond", value: "Georgia, serif" },
-] as const;
 
 export const WIDE_TEXT_COLORS = [
   "#1F2433",
@@ -366,99 +309,17 @@ export function loadDemoDesign(id: string): EditorDesign | undefined {
 }
 
 export function saveDemoDesign(id: string, design: EditorDesign): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(
-      `${DEMO_STORAGE_PREFIX}${id}`,
-      JSON.stringify(design)
-    );
-  } catch {
-    // Ignore storage quota / privacy errors
-  }
+  const serialized = JSON.stringify(design);
+  window.localStorage.setItem(`${DEMO_STORAGE_PREFIX}${id}`, serialized);
+}
+
+export function buildStarterTemplateDesign(invitation: Pick<EditableInvitation, "templateId" | "title" | "event" | "templateDesign">): EditorDesign {
+  const source = invitation.templateDesign ?? makeTemplate(pickStarterPalette(invitation.templateId));
+  return personalizeTemplate(source, invitation);
 }
 
 export function createStarterDesign(invitation: EditableInvitation): EditorDesign {
-  if (invitation.design && invitation.design.layers.length > 0) {
-    return invitation.design;
-  }
-
-  const palette = pickStarterPalette(invitation.templateId);
-  const { colors } = palette;
-  const dateLine = invitation.event.startTime
-    ? `${invitation.event.eventDate}  ·  ${invitation.event.startTime}`
-    : invitation.event.eventDate;
-
-  return {
-    paletteId: palette.id,
-    colors: { ...colors },
-    layers: [
-      {
-        id: "layer-ceremony",
-        text: invitation.event.eventName || "You Are Invited",
-        x: 50,
-        y: 19,
-        width: 82,
-        fontFamily: "Kantumruy Pro, sans-serif",
-        fontSize: 14,
-        fontWeight: 600,
-        color: colors.main,
-        align: "center",
-        letterSpacing: 1,
-      },
-      {
-        id: "layer-title",
-        text: invitation.title,
-        x: 50,
-        y: 37,
-        width: 84,
-        fontFamily: "Playfair Display, Georgia, serif",
-        fontSize: 30,
-        fontWeight: 700,
-        color: colors.text,
-        align: "center",
-        letterSpacing: 0,
-      },
-      {
-        id: "layer-subtitle",
-        text: "Together with their families, joyfully invite you to celebrate",
-        x: 50,
-        y: 53,
-        width: 78,
-        fontFamily: "Plus Jakarta Sans, sans-serif",
-        fontSize: 13,
-        fontWeight: 400,
-        color: colors.accent,
-        align: "center",
-        letterSpacing: 0,
-      },
-      {
-        id: "layer-date",
-        text: dateLine,
-        x: 50,
-        y: 68,
-        width: 80,
-        fontFamily: "Plus Jakarta Sans, sans-serif",
-        fontSize: 15,
-        fontWeight: 600,
-        color: colors.main,
-        align: "center",
-        letterSpacing: 0.5,
-      },
-      {
-        id: "layer-venue",
-        text: invitation.event.venueName,
-        x: 50,
-        y: 78,
-        width: 80,
-        fontFamily: "Kantumruy Pro, sans-serif",
-        fontSize: 13,
-        fontWeight: 400,
-        color: colors.text,
-        align: "center",
-        letterSpacing: 0,
-      },
-    ],
-  };
+  return initialDesign(invitation, () => buildStarterTemplateDesign(invitation));
 }
 
 export function getHostInvitation(id: string): Promise<EditableInvitation> {
@@ -470,6 +331,7 @@ export function getHostInvitation(id: string): Promise<EditableInvitation> {
   );
 }
 
+// Only publishing makes a saved draft visible to guests.
 export function saveInvitationDesign(
   id: string,
   design: EditorDesign
