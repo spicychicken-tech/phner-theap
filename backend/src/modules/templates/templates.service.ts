@@ -25,7 +25,7 @@ export class TemplatesService {
       .exec();
   }
 
-  async published(id?: string) {
+  async published(id?: string, includeDesign = false) {
     const categories = await this.categories.find({ isActive: true }).select("slug name").lean();
     const active = new Map(categories.map((category) => [category._id.toString(), category]));
     const records = await this.templates
@@ -36,19 +36,22 @@ export class TemplatesService {
       })
       .sort({ updatedAt: -1 })
       .lean();
-    return records.map(({ id, name, categoryId, style, previewImage, priceCents, revision }) => {
-      const category = active.get(categoryId)!;
-      return {
-        id,
-        name,
-        ceremony: category.name,
-        occasion: category.slug,
-        style,
-        previewImage,
-        priceCents,
-        revision,
-      };
-    });
+    return records.map(
+      ({ id, name, categoryId, style, previewImage, priceCents, revision, design }) => {
+        const category = active.get(categoryId)!;
+        return {
+          id,
+          name,
+          ceremony: category.name,
+          occasion: category.slug,
+          style,
+          previewImage,
+          priceCents,
+          revision,
+          ...(includeDesign && id && design ? { design } : {}),
+        };
+      }
+    );
   }
 
   private async checkCategory(dto: TemplateDto) {

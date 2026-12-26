@@ -1,5 +1,8 @@
 "use client";
 
+import { makeTemplate, type EditorDesign } from "../../../../shared/src/card-design";
+import { TEMPLATE_PALETTES } from "../../../../shared/src/palettes";
+import { TemplateDesigner } from "./TemplateDesigner";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ImagePlus, Save, X } from "lucide-react";
@@ -16,6 +19,7 @@ export interface CatalogTemplate {
   priceCents: number;
   status: "active" | "draft";
   revision: number;
+  design?: EditorDesign;
 }
 
 export function previewUrl(value: string) {
@@ -44,6 +48,9 @@ export function TemplateForm({
   const t = (en: string, km: string) => (locale === "km" ? km : en);
   const dialog = useRef<HTMLDialogElement>(null);
   const [url, setUrl] = useState(template?.previewImage ?? "");
+  const [design, setDesign] = useState<EditorDesign>(() =>
+    template?.design ?? makeTemplate(TEMPLATE_PALETTES[0])
+  );
   const [premium, setPremium] = useState(!!template?.priceCents);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -65,6 +72,7 @@ export function TemplateForm({
         {
           method: template ? "PUT" : "POST",
           body: JSON.stringify({
+            design,
             name: { en: value("en"), km: value("km") },
             categoryId: value("category"),
             style: value("style"),
@@ -221,6 +229,7 @@ export function TemplateForm({
             {error}
           </p>
         )}
+        <TemplateDesigner design={design} onChange={setDesign} t={t} />
         <footer className="flex justify-end gap-3 border-t border-[#DCE6DF] pt-4 sm:col-span-2">
           <button type="button" className={field} disabled={busy} onClick={close}>
             {t("Cancel", "បោះបង់")}

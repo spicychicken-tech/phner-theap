@@ -42,6 +42,32 @@ function duplicate(error: unknown) {
   return error instanceof Error && "code" in error && error.code === 11000;
 }
 
+function safePreviewImage(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= 2048 &&
+    /^(?:https:\/\/[^\s\\/?#]+\/[^\s\\]+|\/images\/(?:[\w-]+\/)*[\w.-]+\.(?:png|jpe?g|webp|avif|svg))$/i.test(
+      value
+    )
+  );
+}
+
+function invitationPreview(record: unknown): { previewImage?: string } {
+  if (
+    !record ||
+    typeof record !== "object" ||
+    !("templateSnapshot" in record) ||
+    !record.templateSnapshot ||
+    typeof record.templateSnapshot !== "object" ||
+    !("previewImage" in record.templateSnapshot)
+  ) {
+    return {};
+  }
+  return safePreviewImage(record.templateSnapshot.previewImage)
+    ? { previewImage: record.templateSnapshot.previewImage }
+    : {};
+}
+
 @Injectable()
 export class OrdersService implements OnModuleInit {
   private readonly orders: Model<Order>;
@@ -62,14 +88,26 @@ export class OrdersService implements OnModuleInit {
 
   // Read only the fields needed from PT-027. No guest data or client-supplied ownership.
   async invitations(hostId: string, invitationId?: string) {
-    if (this.gateway.mode === "sandbox" || this.gateway.testInvitation) {
+    const catalogEnabled = this.gateway.mode === "sandbox" || this.gateway.testInvitation;
+    let templates: {
+      id: string;
+      template: (typeof starterTemplates)[number][0];
+      title: string;
+      titleKm: string;
+      priceCents: number;
+      paymentMode: "sandbox" | "bakong";
+    }[] = [];
+
+    if (catalogEnabled) {
       // Keep pre-catalog test orders accessible without selling the old placeholder again.
       if (invitationId === hostId) {
         const old = await this.orders.findOne({ hostId, invitationId });
         return old ? [{ id: hostId, title: old.title }] : [];
       }
       const priceCents = this.gateway.testInvitation ? liveTestCents : studioPriceCents;
-      return starterTemplates
+      const paymentMode: "sandbox" | "bakong" =
+        this.gateway.mode === "sandbox" ? "sandbox" : "bakong";
+      templates = starterTemplates
         .map(([template, title, titleKm]) => ({
           id: createHash("sha256")
             .update("starter:" + hostId + ":" + template)
@@ -79,10 +117,11 @@ export class OrdersService implements OnModuleInit {
           title,
           titleKm,
           priceCents,
-          paymentMode: this.gateway.mode,
+          paymentMode,
         }))
         .filter((entry) => !invitationId || entry.id === invitationId);
     }
+
     const records = await this.orders.db
       .collection("invitations")
       .find(
@@ -92,16 +131,19 @@ export class OrdersService implements OnModuleInit {
           status: { $ne: "deleted" },
           ...(invitationId ? { _id: new Types.ObjectId(invitationId) } : {}),
         },
-        { projection: { _id: 1, title: 1 } }
+        { projection: { _id: 1, title: 1, "templateSnapshot.previewImage": 1 } }
       )
       .toArray();
-    return records.map((record) => ({
+    const saved = records.map((record) => ({
       id: record._id.toHexString(),
       title:
         typeof record.title === "string" && record.title.trim()
           ? record.title.trim().slice(0, 120)
           : "Invitation " + record._id.toHexString().slice(-6),
+      ...invitationPreview(record),
     }));
+    const choices = catalogEnabled ? [...templates, ...saved] : saved;
+    return invitationId ? choices.filter((entry) => entry.id === invitationId) : choices;
   }
 
   private async owned(hostId: string, invitationId: string) {
@@ -164,13 +206,56 @@ export class OrdersService implements OnModuleInit {
     return { invitationId, premium: !!paid, sandbox: this.gateway.mode === "sandbox" };
   }
 
+  async paidInvitationIds(hostId: string, invitationIds: string[]) {
+    if (!invitationIds.length) return new Set<string>();
+    const paid = await this.orders
+      .find({
+        hostId,
+        status: "paid",
+        invitationId: { $in: invitationIds.map((id) => new Types.ObjectId(id)) },
+      })
+      .select("invitationId")
+      .lean();
+    return new Set(paid.map((order) => order.invitationId.toHexString()));
+  }
+
   async checkout(hostId: string, id: string) {
     const item = await this.orders.findOne({ _id: id, hostId });
     if (!item) throw new NotFoundException("Cart item not found");
     if (item.status === "paid") return view(item);
     if (item.status === "pending") {
-      await this.payments.pending(item);
-      return view(item);
+      const record = await this.payments.pending(item);
+      if (record.status === "paid") return this.publish(item, record);
+      if (item.paymentMode !== "bakong" || !item.expiresAt || item.expiresAt.getTime() > Date.now())
+        return view(item);
+      if (!item.md5 || !item.recipient || this.gateway.mode !== "bakong")
+        throw new ConflictException("Cannot renew payment");
+
+      // Always verify the expired code, even if a recent poll was throttled.
+      const hash = await this.gateway.verify(item.md5, item.totalCents, item.recipient);
+      if (hash) return this.publish(item, await this.payments.settle(id, hash));
+
+      const code = await this.gateway.create(id, item.totalCents);
+      if (!code.md5 || !code.expires || code.recipient !== item.recipient)
+        throw new ConflictException("Payment details changed");
+      // Only one concurrent renewal can replace this code. Keep its key so a
+      // retry can finish the SQL update if the payment store was unavailable.
+      const renewed = await this.orders.findOneAndUpdate(
+        { _id: id, hostId, status: "pending", md5: item.md5 },
+        {
+          $set: {
+            previousMd5: item.md5,
+            md5: code.md5,
+            qrUrl: code.qr,
+            expiresAt: new Date(code.expires),
+          },
+          $unset: { checkedAt: 1 },
+        },
+        { new: true }
+      );
+      if (!renewed) return this.get(hostId, id);
+      const payment = await this.payments.pending(renewed);
+      return payment.status === "paid" ? this.publish(renewed, payment) : view(renewed);
     }
     await this.owned(hostId, item.invitationId.toHexString());
 

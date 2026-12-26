@@ -1,17 +1,21 @@
 import { TemplatesModule } from "../templates/templates.module";
 import { Module } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
+import { OrdersModule } from "../orders/orders.module";
 import { Invitation, InvitationSchema } from "./invitation.schema";
 import { InvitationDraftsService } from "./invitation-drafts.service";
-import { InvitationsController } from "./invitations.controller";
+import { GuestCardsController, InvitationsController } from "./invitations.controller";
 import { InvitationsService } from "./invitations.service";
+import { PreviewAuditService } from "./preview-audit.service";
+import { PreviewController } from "./preview.controller";
 
 @Module({
   imports: [
     TemplatesModule,
     MongooseModule.forFeature([{ name: Invitation.name, schema: InvitationSchema }]),
+    OrdersModule,
   ],
-  controllers: [InvitationsController],
-  providers: [InvitationsService, InvitationDraftsService],
+  controllers: [GuestCardsController, InvitationsController, PreviewController],
+  providers: [InvitationsService, InvitationDraftsService, PreviewAuditService],
 })
 export class InvitationsModule {}

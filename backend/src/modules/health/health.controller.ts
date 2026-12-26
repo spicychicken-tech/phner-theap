@@ -1,7 +1,7 @@
 import { Controller, Get } from "@nestjs/common";
 import { InjectConnection } from "@nestjs/mongoose";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
-import { Connection } from "mongoose";
+import { ConnectionStates, Connection } from "mongoose";
 
 @ApiTags("Health")
 @Controller("health")
@@ -11,7 +11,7 @@ export class HealthController {
   @Get()
   @ApiOperation({ summary: "Check API server and MongoDB connection health" })
   async check() {
-    const isConnected = this.connection.readyState === 1;
+    const isConnected = this.connection.readyState === ConnectionStates.connected;
     let pingOk = false;
 
     if (isConnected && this.connection.db) {

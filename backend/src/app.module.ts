@@ -10,6 +10,7 @@ import { OrdersModule } from "./modules/orders/orders.module";
 import { HealthModule } from "./modules/health/health.module";
 import { InvitationsModule } from "./modules/invitations/invitations.module";
 import { FontsModule } from "./modules/fonts/fonts.module";
+import { GuestsModule } from "./modules/guests/guests.module";
 import { UsersModule } from "./modules/users/users.module";
 import googleFontsConfig from "./config/google-fonts.config";
 
@@ -36,6 +37,7 @@ import googleFontsConfig from "./config/google-fonts.config";
     AuthModule,
     HealthModule,
     InvitationsModule,
+    GuestsModule,
     FontsModule,
     CategoriesModule,
     OrdersModule,

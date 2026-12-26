@@ -71,19 +71,13 @@ export class AuthService {
 
   async login(dto: LoginDto): Promise<AuthSessionResult> {
     const email = dto.email.trim().toLowerCase();
-    const user = await this.userModel
-      .findOne({ email })
-      .select("+passwordHash")
-      .exec();
+    const user = await this.userModel.findOne({ email }).select("+passwordHash").exec();
 
     if (!user) {
       throw new UnauthorizedException("Invalid email or password");
     }
 
-    const isPasswordValid = await this.tokenService.verifyPassword(
-      dto.password,
-      user.passwordHash
-    );
+    const isPasswordValid = await this.tokenService.verifyPassword(dto.password, user.passwordHash);
     if (!isPasswordValid) {
       throw new UnauthorizedException("Invalid email or password");
     }
@@ -100,10 +94,7 @@ export class AuthService {
 
   async loginAdmin(dto: LoginDto): Promise<AuthSessionResult> {
     const email = dto.email.trim().toLowerCase();
-    const user = await this.userModel
-      .findOne({ email })
-      .select("+passwordHash")
-      .exec();
+    const user = await this.userModel.findOne({ email }).select("+passwordHash").exec();
 
     if (!user) {
       throw new UnauthorizedException("Invalid email or password");
@@ -113,10 +104,7 @@ export class AuthService {
       throw new UnauthorizedException("This account is suspended");
     }
 
-    const isValid = await this.tokenService.verifyPassword(
-      dto.password,
-      user.passwordHash
-    );
+    const isValid = await this.tokenService.verifyPassword(dto.password, user.passwordHash);
     if (!isValid) {
       throw new UnauthorizedException("Invalid email or password");
     }
@@ -198,10 +186,7 @@ export class AuthService {
       query.email = dto.email.trim().toLowerCase();
     }
 
-    const user = await this.userModel
-      .findOne(query)
-      .select("+passwordHash +passwordReset")
-      .exec();
+    const user = await this.userModel.findOne(query).select("+passwordHash +passwordReset").exec();
 
     if (!user) {
       throw new BadRequestException("Invalid or expired verification code");
@@ -215,14 +200,8 @@ export class AuthService {
     return this.buildSession(user);
   }
 
-  async changePassword(
-    userId: string,
-    dto: ChangePasswordDto
-  ): Promise<{ message: string }> {
-    const user = await this.userModel
-      .findById(userId)
-      .select("+passwordHash")
-      .exec();
+  async changePassword(userId: string, dto: ChangePasswordDto): Promise<{ message: string }> {
+    const user = await this.userModel.findById(userId).select("+passwordHash").exec();
 
     if (!user) {
       throw new UnauthorizedException("Account not found");
@@ -237,9 +216,7 @@ export class AuthService {
     }
 
     if (dto.currentPassword === dto.newPassword) {
-      throw new BadRequestException(
-        "New password must be different from your current password"
-      );
+      throw new BadRequestException("New password must be different from your current password");
     }
 
     user.passwordHash = await this.tokenService.hashPassword(dto.newPassword);

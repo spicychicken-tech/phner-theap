@@ -1,0 +1,167 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: "true"
+  NEXT_TELEMETRY_DISABLED: "1"
+  NEXT_PUBLIC_API_URL: http://127.0.0.1:4000/api/v1
+  NEXT_PUBLIC_WEB_URL: http://127.0.0.1:3000
+  NEXT_PUBLIC_ADMIN_URL: http://127.0.0.1:3001
+
+jobs:
+  quality:
+    name: Quality (${{ matrix.app }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: backend
+            directory: backend
+          - app: web
+            directory: frontend/web
+          - app: admin
+            directory: frontend/admin
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: ${{ matrix.directory }}/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Generate Next.js route types
+        if: matrix.app != 'backend'
+        run: npm exec --no -- next typegen
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
+      - name: Backend unit tests with coverage
+        if: matrix.app == 'backend'
+        run: npm run test:cov -- --runInBand --ci
+      - name: Admin unit tests
+        if: matrix.app == 'admin'
+        run: npm test
+      - name: Web unit tests
+        if: matrix.app == 'web'
+        run: >-
+          node --experimental-strip-types --test
+          tests/invitation-form.test.mjs tests/orders.test.mjs
+          tests/qr-code.test.mjs tests/template-catalog.test.mjs
+      - name: Build
+        run: npm run build
+      - name: Upload backend coverage
+        if: always() && matrix.app == 'backend'
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-coverage
+          path: backend/coverage/
+          if-no-files-found: warn
+          retention-days: 7
+
+  integration:
+    name: API and locale integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NODE_ENV: test
+      PORT: "4000"
+      MONGODB_URI: mongodb://127.0.0.1:27017/phner_theap_ci?replicaSet=rs0
+      FONT_TEST_MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
+      # Synthetic CI configuration. No repository or production secrets are needed.
+      JWT_SECRET: ci-only-signing-key-never-use-outside-tests
+      GOOGLE_FONTS_API_KEY: ci-only-placeholder
+      CORS_ORIGINS: http://127.0.0.1:3000,http://127.0.0.1:3001
+      PAYMENT_MODE: manual
+      PAYMENT_DATABASE_URL: ""
+      SMTP_USER: ""
+      SMTP_PASS: ""
+      LOCALE_TEST_URL: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/web/package-lock.json
+      - name: Install backend dependencies
+        run: npm ci --prefix backend
+      - name: Install web dependencies
+        run: npm ci --prefix frontend/web
+      - name: Start isolated MongoDB replica set
+        run: docker compose up --detach --wait --wait-timeout 90 mongodb
+      - name: Run all API E2E suites, including Fonts
+        working-directory: backend
+        run: npm run test:e2e -- --runInBand --ci
+      - name: Build backend
+        run: npm run build --prefix backend
+      - name: Seed CI template catalog
+        run: npm run seed --prefix backend
+      - name: Build web
+        env:
+          NODE_ENV: production
+        run: npm run build --prefix frontend/web
+      - name: Test localized pages against the built apps
+        shell: bash
+        run: |
+          set -euo pipefail
+          node backend/dist/main.js > "$RUNNER_TEMP/backend.log" 2>&1 &
+          api_pid=$!
+          (cd frontend/web && NODE_ENV=production npm start) > "$RUNNER_TEMP/web.log" 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+
+          wait_for_url() {
+            local url="$1" pid="$2"
+            for attempt in {1..60}; do
+              if ! kill -0 "$pid" 2>/dev/null; then
+                echo "Application exited before it became ready: $url"
+                return 1
+              fi
+              if curl --fail --silent --max-time 2 "$url" > /dev/null; then
+                return 0
+              fi
+              sleep 1
+            done
+            echo "Application readiness timed out: $url"
+            return 1
+          }
+
+          wait_for_url "$NEXT_PUBLIC_API_URL/health" "$api_pid"
+          wait_for_url "$LOCALE_TEST_URL/en" "$web_pid"
+          npm run test:locales --prefix frontend/web
+      - name: Upload application logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-logs
+          path: |
+            ${{ runner.temp }}/backend.log
+            ${{ runner.temp }}/web.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Remove CI database and volumes
+        if: always()
+        run: docker compose down --volumes --remove-orphans

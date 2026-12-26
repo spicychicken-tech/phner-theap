@@ -28,17 +28,13 @@ export class LoggingInterceptor implements NestInterceptor {
       tap({
         next: () => {
           const durationMs = Date.now() - startedAt;
-          this.logger.log(
-            `${method} ${originalUrl} ${response.statusCode} ${durationMs}ms`
-          );
+          this.logger.log(`${method} ${originalUrl} ${response.statusCode} ${durationMs}ms`);
         },
         error: (err: unknown) => {
           const durationMs = Date.now() - startedAt;
           const status = err instanceof HttpException ? err.getStatus() : 500;
           const message = err instanceof Error ? err.message : "Unknown error";
-          this.logger.error(
-            `${method} ${originalUrl} ${status} ${durationMs}ms - ${message}`
-          );
+          this.logger.error(`${method} ${originalUrl} ${status} ${durationMs}ms - ${message}`);
         },
       })
     );

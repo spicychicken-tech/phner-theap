@@ -1,13 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import {
-  createHash,
-  createHmac,
-  randomBytes,
-  randomInt,
-  scrypt,
-  timingSafeEqual,
-} from "crypto";
+import { createHash, createHmac, randomBytes, randomInt, scrypt, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import type { UserRole } from "../../database/schemas";
 
@@ -30,11 +23,7 @@ export class TokenService {
 
   async hashPassword(password: string): Promise<string> {
     const salt = randomBytes(16).toString("hex");
-    const derived = (await scryptAsync(
-      password,
-      salt,
-      SCRYPT_KEY_LENGTH
-    )) as Buffer;
+    const derived = (await scryptAsync(password, salt, SCRYPT_KEY_LENGTH)) as Buffer;
     return `${salt}:${derived.toString("hex")}`;
   }
 
@@ -45,11 +34,7 @@ export class TokenService {
     }
     const [salt, keyHex] = parts;
     const expected = Buffer.from(keyHex, "hex");
-    const derived = (await scryptAsync(
-      password,
-      salt,
-      expected.length
-    )) as Buffer;
+    const derived = (await scryptAsync(password, salt, expected.length)) as Buffer;
     if (derived.length !== expected.length) {
       return false;
     }
@@ -72,11 +57,10 @@ export class TokenService {
     return createHash("sha256").update(rawToken).digest("hex");
   }
 
-  signAccessToken(user: {
-    id: string;
-    email: string;
-    role: UserRole;
-  }): { token: string; expiresInSeconds: number } {
+  signAccessToken(user: { id: string; email: string; role: UserRole }): {
+    token: string;
+    expiresInSeconds: number;
+  } {
     const secret = this.getJwtSecret();
     const expiresInSeconds = this.configService.get<number>(
       "JWT_EXPIRES_IN_SECONDS",
@@ -118,10 +102,7 @@ export class TokenService {
 
     const sigBuf = Buffer.from(signature);
     const expectedBuf = Buffer.from(expectedSig);
-    if (
-      sigBuf.length !== expectedBuf.length ||
-      !timingSafeEqual(sigBuf, expectedBuf)
-    ) {
+    if (sigBuf.length !== expectedBuf.length || !timingSafeEqual(sigBuf, expectedBuf)) {
       return null;
     }
 
@@ -143,10 +124,7 @@ export class TokenService {
     }
   }
 
-  extractTokenFromHeaders(headers: {
-    authorization?: string;
-    cookie?: string;
-  }): string | null {
+  extractTokenFromHeaders(headers: { authorization?: string; cookie?: string }): string | null {
     const authHeader = headers.authorization;
     if (authHeader && authHeader.startsWith("Bearer ")) {
       const bearer = authHeader.slice(7).trim();

@@ -1,9 +1,11 @@
+import { UpdateInvitationDesignDto } from "../invitations/dto/update-invitation-design.dto";
 import { Type } from "class-transformer";
 import {
   IsIn,
   IsInt,
   IsMongoId,
   IsObject,
+  ValidateIf,
   IsString,
   Matches,
   Max,
@@ -14,6 +16,12 @@ import {
 import { BilingualTextDto } from "../../common/dto/bilingual-text.dto";
 
 export class TemplateDto {
+  @ValidateIf((_, value) => value !== undefined)
+  @IsObject()
+  @ValidateNested()
+  @Type(() => UpdateInvitationDesignDto)
+  design?: UpdateInvitationDesignDto;
+
   @IsObject()
   @ValidateNested()
   @Type(() => BilingualTextDto)

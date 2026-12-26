@@ -39,8 +39,10 @@ export function ReceiptDetails({ order, locale }: { order: Receipt; locale: Loca
           </OrderRow>
         )}
         <OrderRow en="Item" km="មុខទំនិញ">
-          {order.status === "sample" ? order.plan : "Studio plan"} /{" "}
-          <span lang="km">{order.status === "sample" ? order.planKm : "កញ្ចប់ស្ទូឌីយោ"}</span>
+          <Bilingual
+            en={order.status === "sample" ? order.plan : "Studio plan"}
+            km={order.status === "sample" ? order.planKm : "កញ្ចប់ស្ទូឌីយោ"}
+          />
         </OrderRow>
         <OrderRow en="Total paid" km="ប្រាក់សរុបដែលបានបង់">
           {money(order.totalCents)} {order.currency}

@@ -46,7 +46,7 @@ If you already know the exact SDK fields, leave `ABA_STATIC_KHQR` empty and set 
 
 4. Restart NestJS after changing settings. Live checkout requires an existing MongoDB invitation belonging to the signed-in host. This branch has no invitation creation module yet. The order service looks for `invitations.hostId` as an ObjectId, a title and a non-deleted document. The demo invitation is deliberately unavailable in live mode.
 5. Open My invitations, add the saved invitation and select **Pay by QR**. The existing server price is **USD 29.00**. Scan with a supported payer app and verify the exact recipient and amount before authorizing anything. Cancel if either is wrong. A live transfer moves real money.
-6. Keep checkout open. The browser requests verification about every eight seconds while visible. The QR expires after 15 minutes. Reopen the order and press **Check payment** for a late transfer. If verification fails or expires, avoid a second payment and ask the administrator to reconcile the first one. There is no background poller when the page is closed.
+6. Keep checkout open. The browser requests verification about every eight seconds while visible. The QR expires after 15 minutes. Select **Regenerate QR** after expiry. The server verifies the expired code before renewing it on the same order. A confirmed transfer completes the order. If verification fails, no replacement is issued. If you already paid, do not pay again. Ask the administrator to reconcile any missing transfer. There is no background poller when the page is closed.
 
 ## How confirmation works
 

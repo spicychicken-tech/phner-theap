@@ -146,7 +146,7 @@ function HostSessionLayout({
           />
         </Suspense>
 
-        <div className="grid flex-1 grid-cols-1 grid-rows-[auto_1fr] md:grid-cols-[14rem_minmax(0,1fr)] md:grid-rows-1 lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+        <div className="grid flex-1 grid-cols-1 md:grid-cols-[14rem_minmax(0,1fr)] lg:grid-cols-[15.5rem_minmax(0,1fr)]">
           <HostSidebar locale={locale} pathname={pathname} name={user.name} />
           <main className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:p-8 lg:p-10">
             {children}

@@ -175,7 +175,7 @@ export function receiptImageData(order: Receipt) {
 }
 
 const covers = ["gold", "jade", "rose", "blue", "orchid", "pearl"];
-export type Invitation = { id: string; title: string };
+export type Invitation = { id: string; title: string; previewImage?: string };
 export type StarterTemplate = Invitation & {
   template: string;
   titleKm: string;
@@ -210,6 +210,16 @@ export function validId(id: unknown): id is string {
   return typeof id === "string" && /^[a-f0-9]{24}$/.test(id);
 }
 
+function validPreviewImage(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= 2048 &&
+    /^(?:https:\/\/[^\s\\/?#]+\/[^\s\\]+|\/images\/(?:[\w-]+\/)*[\w.-]+\.(?:png|jpe?g|webp|avif|svg))$/i.test(
+      value
+    )
+  );
+}
+
 export function isInvitation(value: unknown): value is Invitation {
   return (
     !!value &&
@@ -217,7 +227,8 @@ export function isInvitation(value: unknown): value is Invitation {
     "id" in value &&
     validId(value.id) &&
     "title" in value &&
-    validText(value.title)
+    validText(value.title) &&
+    (!("previewImage" in value) || validPreviewImage(value.previewImage))
   );
 }
 

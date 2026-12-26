@@ -53,7 +53,7 @@ export function AdminSidebar({
           className="flex min-w-0 items-center gap-3 group"
         >
           <Image
-            src="/images/phner-theap-logo.png"
+            src="/images/phner-theap-logo-yellow.svg"
             alt={`${brandTitleKm} — ${brandTitleEn}`}
             width={1024}
             height={388}

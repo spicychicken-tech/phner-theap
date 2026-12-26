@@ -1,3 +1,5 @@
+import { PublishedCard } from "@/components/features/invitation/PublishedCard";
+import { API_BASE_URL } from "@/lib/api-client";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GuestInvitationView } from "@/components/features/invitation/GuestInvitationView";
@@ -26,6 +28,14 @@ export default async function PublicGuestInvitationPage({
   const locale = await getRouteLocale(params as LocaleParams);
   const invitation = findSampleInvitation(slug);
 
+  if (/^[a-f0-9-]{36}$/.test(slug)) {
+    return (
+      <Suspense fallback={null}>
+        <LiveInvitation slug={slug} />
+      </Suspense>
+    );
+  }
+
   if (!invitation) {
     notFound();
   }
@@ -35,4 +45,11 @@ export default async function PublicGuestInvitationPage({
       <GuestInvitationView invitation={invitation} locale={locale} />
     </Suspense>
   );
+}
+
+async function LiveInvitation({ slug }: { slug: string }) {
+  const response = await fetch(`${API_BASE_URL}/guest/invitations/${slug}`, { cache: "no-store" });
+  if (response.status === 404) notFound();
+  if (!response.ok) throw new Error("Invitation temporarily unavailable");
+  return <PublishedCard invitation={await response.json()} />;
 }

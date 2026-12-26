@@ -19,6 +19,10 @@ An **Admin** controls the platform from a separate site with its own subdomain. 
 
 ### Main features
 
+**Host invitation editor (T324 / PT-031)** — Save Design, Undo, Redo, Reset, and Preview.
+
+Hosts can save their design privately and reopen it later. Undo and Redo step through edits. Reset restores the last saved design or the original template. Preview shows the current design on different devices. Hosts publish separately from My Invitations when they’re ready to share.
+
 The full list of must-have features, and what we leave out, is in [PRODUCT_SCOPE.md](docs/PRODUCT_SCOPE.md).
 
 ## Tools

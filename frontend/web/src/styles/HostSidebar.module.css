@@ -88,7 +88,6 @@
   color: inherit;
 }
 
-.item[aria-disabled],
 .studio {
   color: #ead4d7;
   cursor: not-allowed;
@@ -137,44 +136,43 @@
   font-size: 13px;
 }
 
-.mobileLabel {
+.mobileNavigation {
   display: none;
 }
 
 @media (width < 48rem) {
-  .panel {
-    position: static;
-    padding: 7px;
-  }
-
-  .navigation {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 3px;
-    border: 0;
-    padding: 0;
-  }
-
-  .heading,
-  .footer,
-  .trailing,
-  .desktopLabel,
-  .item[aria-disabled] {
+  .sidebar {
     display: none;
   }
 
-  .item {
-    flex-direction: column;
-    justify-content: center;
+  .mobileNavigation {
+    display: grid;
     gap: 4px;
-    text-align: center;
-    font-size: clamp(11px, 2.9vw, 13px);
-    line-height: 1.4;
-    padding: 7px 2px;
-    border-radius: 11px;
+    margin-bottom: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #efdde0;
+    color: var(--nav-plum);
   }
 
-  .mobileLabel {
-    display: block;
+  .mobileNavigation .item {
+    min-height: 44px;
+    border-radius: 10px;
+  }
+
+  .mobileNavigation .item svg {
+    color: #9e435a;
+  }
+
+  .mobileNavigation .item [lang="km"] {
+    color: inherit;
+  }
+
+  .mobileNavigation .item:hover {
+    background: #fdeef1;
+  }
+
+  .mobileNavigation .item:focus-visible {
+    outline-color: var(--nav-plum);
   }
 }
 
