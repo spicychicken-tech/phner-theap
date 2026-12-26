@@ -178,6 +178,7 @@ export const km = {
     time: "ម៉ោង",
     venueName: "ឈ្មោះទីតាំង",
     address: "អាសយដ្ឋាន",
+    mapUrl: "តំណ Google Maps",
     province: "រាជធានី ឬខេត្ត",
     optional: "(មិនបាច់បំពេញក៏បាន)",
     required: "សូមបំពេញប្រអប់នេះ។",

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   FilePenLine,
   Layers,
@@ -28,6 +28,17 @@ export function TemplatesDirectory() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
+  const previewDialog = useRef<HTMLDialogElement>(null);
+  const [previewId, setPreviewId] = useState("");
+  const [phone, setPhone] = useState(false);
+  function preview(id: string) {
+    setPreviewId(id);
+    previewDialog.current?.showModal();
+  }
+
+  const [installing, setInstalling] = useState(false);
+  const [notice, setNotice] = useState("");
+  const studio = (process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000") + "/" + locale + "/studio/";
   const [deleting, setDeleting] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -65,6 +76,26 @@ export function TemplatesDirectory() {
   );
   const statusName = (status: string) =>
     status === "active" ? t("Active", "សកម្ម") : t("Draft", "ព្រាង");
+  async function installBuiltIns() {
+    setInstalling(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await adminApiFetch<{ inserted: number; missingCategories: string[] }>(
+        "/admin/templates/built-ins", { method: "POST" }
+      );
+      setNotice(t("Drafts added", "គំរូព្រាងបានបន្ថែម") + " · " + result.inserted +
+        (result.missingCategories.length ? " · " + t("Missing categories", "ខ្វះប្រភេទ") + " " + result.missingCategories.join(", ") : ""));
+      setReload(n => n + 1);
+      setFilter("draft");
+      setQuery("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("Import failed", "នាំចូលមិនបាន"));
+    } finally {
+      setInstalling(false);
+    }
+  }
+
   async function remove(item: CatalogTemplate) {
     if (!window.confirm(t("Delete template", "លុបគំរូ") + " “" + item.name[locale] + "”?")) return;
     setDeleting(true);
@@ -99,6 +130,19 @@ export function TemplatesDirectory() {
           {t("New template", "បង្កើតគំរូ")}
         </button>
       </header>
+      <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#DCE6DF] bg-white p-5 text-sm">
+        <div className="min-w-48 flex-1">
+          <h3 className="font-bold">{t("Built-in designs", "គំរូដែលមានស្រាប់")}</h3>
+          <p className="text-[#536860]">{t("Import new designs as drafts. Review each design before setting it active.", "នាំចូលគំរូថ្មីជាសេចក្ដីព្រាង។ សូមពិនិត្យមុនដាក់ឱ្យសកម្ម។")}</p>
+          {notice && <p role="status">{notice}</p>}
+        </div>
+        <button type="button" className="underline" onClick={() => preview("royal-khmer")}>
+          {t("Preview collection", "មើលបណ្ដុំគំរូ")}
+        </button>
+        <button type="button" disabled={installing || loading} className={primary} onClick={installBuiltIns}>
+          {t("Import missing drafts", "នាំចូលគំរូព្រាងដែលខ្វះ")}
+        </button>
+      </section>
       <div className="grid grid-cols-3 gap-2 sm:gap-4">
         {(["all", "active", "draft"] as const).map((key, i) => {
           const Icon = [Layers, Palette, FilePenLine][i];
@@ -216,6 +260,12 @@ export function TemplatesDirectory() {
                     </td>
                     <td className="px-4">
                       <div className="flex">
+                        {item.designRevision && item.id !== "royal" && (
+                          <button type="button" onClick={() => preview(item.id)}
+                            className="p-2 text-xs font-semibold underline">
+                            {t("Preview", "មើលគំរូ")}
+                          </button>
+                        )}
                         <button
                           disabled={deleting}
                           className="rounded-lg p-2 hover:bg-[#E5F1E8]"
@@ -247,6 +297,30 @@ export function TemplatesDirectory() {
           )
         )}
       </div>
+      <dialog ref={previewDialog} aria-labelledby="design-preview-title" onClose={() => setPreviewId("")}
+        className="fixed inset-0 m-auto w-[min(96vw,1050px)] rounded-2xl bg-[#edf2ef] text-[#152822] backdrop:bg-black/50">
+        <div className="flex flex-wrap items-center gap-3 bg-white p-4 text-sm">
+          <h3 id="design-preview-title" className="mr-auto font-semibold">{t("Design preview", "មើលគំរូធៀប")}</h3>
+          <button type="button" className={field} aria-pressed={phone} onClick={() => setPhone(true)}>
+            {t("Phone", "ទូរសព្ទ")}
+          </button>
+          <button type="button" className={field} aria-pressed={!phone} onClick={() => setPhone(false)}>
+            {t("Desktop", "កុំព្យូទ័រ")}
+          </button>
+          <a className="underline" target="_blank" rel="noopener noreferrer" href={studio + encodeURIComponent(previewId)}>
+            {t("New tab", "ផ្ទាំងថ្មី")}
+          </a>
+          <button type="button" className={primary} onClick={() => previewDialog.current?.close()}>
+            {t("Close", "បិទ")}
+          </button>
+        </div>
+        {previewId && (
+          <iframe title={t("Invitation studio", "សាកល្បងគំរូធៀប")}
+            src={studio + encodeURIComponent(previewId)}
+            className="mx-auto block h-[76dvh] w-full border-0"
+            style={{ maxWidth: phone ? 390 : "100%" }} />
+        )}
+      </dialog>
       {editing !== undefined && (
         <TemplateForm
           template={editing}

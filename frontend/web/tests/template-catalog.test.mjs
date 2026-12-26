@@ -52,3 +52,33 @@ test("Royal Lotus sections render in bounds with localized text and available me
   assert.ok(design.assets[design.envelope.photoAssetId]);
   for (const path of Object.values(design.assets)) await checkAsset(path);
 });
+
+test("Lotus only resolves its exact revision and reviewed presentation", async () => {
+  const { resolveDesign } = await import("../src/lib/templates/resolve-design.ts");
+  const design = await read("royal-lotus.json");
+  const ref = { id: "royal", designRevision: 1 };
+  assert.equal(resolveDesign([design], ref), design);
+  for (const designRevision of [undefined, null, 0, 2, "1"]) {
+    assert.equal(resolveDesign([design], { ...ref, designRevision }), undefined);
+  }
+  assert.equal(resolveDesign([design], { ...ref, id: "lotus" }), undefined);
+  assert.equal(design.opening, "envelope-open");
+  assert.match(design.theme.background, /^#[a-f0-9]{6}$/i);
+  for (const section of design.sections) {
+    assert.equal(section.variant, "layered-canvas");
+    for (const layer of section.layers.filter((item) => item.type === "text")) {
+      assert.match(design.theme[layer.color], /^#[a-f0-9]{6}$/i);
+    }
+  }
+});
+
+test("missing or unsupported sections and motion fail safely", async () => {
+  const { canvasSection, openingStage } = await import("../src/lib/templates/resolve-design.ts");
+  const { sections } = await read("royal-lotus.json");
+  assert.equal(canvasSection(sections, "details"), sections[1]);
+  assert.equal(canvasSection(sections, "absent"), undefined);
+  assert.equal(canvasSection([{ id: "cover", variant: "unknown" }], "cover"), undefined);
+  assert.equal(openingStage("envelope-open", false), "opening");
+  assert.equal(openingStage("envelope-open", true), "details");
+  assert.equal(openingStage("unknown", false), "details");
+});

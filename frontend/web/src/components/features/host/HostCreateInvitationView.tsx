@@ -25,8 +25,8 @@ type Stage =
 
 const button =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:opacity-60 sm:px-5";
-const secondary = button + " border border-[#e6d5d9] bg-white hover:bg-[#fff7f6]";
-const primary = button + " bg-[#48232d] text-white hover:bg-[#663544]";
+const secondary = button + " border border-[#e9e1d5] bg-white text-[#231d18] hover:border-[#b68638]/60";
+const primary = button + " bg-[#721f24] text-white hover:bg-[#5c181c]";
 
 export function HostCreateInvitationView({
   initialTemplateId = "",
@@ -170,18 +170,18 @@ export function HostCreateInvitationView({
     templateId && !selected ? copy.unavailable : errors.templateId && copy.requiredTemplate;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 text-[#48232d]">
+    <div className="mx-auto max-w-4xl space-y-5 text-[#231d18]">
       <div>
         <button
           type="button"
           onClick={cancel}
           disabled={busy}
-          className="mb-3 inline-flex items-center gap-1 text-sm text-[#775e65] hover:underline"
+          className="mb-3 inline-flex items-center gap-1 text-sm text-[#746a61] hover:underline"
         >
           <ChevronLeft size={16} aria-hidden />
           {header.myInvitations}
         </button>
-        <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none">
+        <h1 ref={heading} tabIndex={-1} className="font-[var(--font-display)] text-2xl font-bold tracking-tight text-[#231d18] outline-none">
           {step === "review" ? copy.reviewHeading : copy.create}
         </h1>
       </div>
@@ -220,7 +220,7 @@ export function HostCreateInvitationView({
         >
           <fieldset disabled={busy} className="min-w-0 space-y-5">
             <InvitationStepper current={step} locale={locale} onBack={(step) => goTo({ step })} />
-            <div className="flex min-w-0 flex-col gap-5 rounded-2xl border border-[#efe2e5] bg-white p-5 sm:px-7 sm:py-6">
+            <div className="flex min-w-0 flex-col gap-5 rounded-3xl border border-[#e9e1d5] bg-[#fdfaf4] p-5 shadow-sm sm:px-7 sm:py-6">
               {/* Keep inputs mounted so going back never discards unsaved values. */}
               <div hidden={step !== "template"}>
                 <InvitationTemplateSelector

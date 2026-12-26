@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="800" viewBox="0 0 450 800">
+<rect width="450" height="800" fill="#5b1022"/>
+<defs>
+  <linearGradient id="gold">
+<stop stop-color="#b48241"/>
+<stop offset=".5" stop-color="#ffe2a2"/>
+<stop offset="1" stop-color="#bb8547"/>
+</linearGradient>
+  <pattern id="silk" width="36" height="60" patternUnits="userSpaceOnUse">
+<path d="M18 0L36 30 18 60 0 30Z M18 18Q28 34 18 42Q8 34 18 18" stroke="#eab970" fill="none"/>
+</pattern>
+  <g id="spire" stroke="url(#gold)" fill="none" stroke-width="2">
+<path d="M-102 90C-40 76 -63 32 -49 22Q-40 50 -22 43Q-52 8 0 -58Q52 8 22 43Q40 50 49 22C63 32 40 76 102 90Q0 67 -102 90Z"/>
+<path d="M0 -38Q-44 31 0 62Q44 31 0 -38M0 -10Q-24 28 0 43Q24 28 0 -10" fill="url(#gold)" fill-rule="evenodd"/>
+<circle cy="-68" r="4"/>
+</g>
+</defs>
+<rect width="450" height="800" fill="url(#silk)" opacity=".13"/>
+<path d="M32 716V235Q35 184 112 177Q208 174 225 84Q242 174 338 177Q415 184 418 235V716Q225 798 32 716Z" fill="#5b1022" stroke="url(#gold)" stroke-width="2"/>
+<rect x="15" y="15" width="420" height="770" rx="4" fill="none" stroke="url(#gold)" stroke-width="3"/>
+<use href="#spire" transform="translate(225 90)"/>
+<use href="#spire" transform="translate(225 716) scale(.74)"/>
+<g fill="none" stroke="#d4a15c">
+<path d="M26 696V228Q29 176 98 169T191 129M424 696V228Q421 176 352 169T259 129"/>
+<path d="M60 712Q133 759 185 743M390 712Q317 759 265 743"/>
+</g>
+</svg>

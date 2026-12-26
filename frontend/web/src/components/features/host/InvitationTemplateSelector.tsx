@@ -1,3 +1,5 @@
+import { builtInFor } from "@/lib/templates/builtins";
+import { DesignCard, sampleCard } from "../templates/DesignCard";
 import Image from "next/image";
 import { Check, LayoutTemplate } from "lucide-react";
 import type { Locale } from "@/i18n/config";
@@ -29,6 +31,7 @@ export function InvitationTemplateSelector({
       )}
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         {options.map((option) => {
+          const design = builtInFor(option);
           const active = selected?.id === option.id;
 
           return (
@@ -59,7 +62,13 @@ export function InvitationTemplateSelector({
               >
                 {active && <Check size={16} strokeWidth={3} />}
               </span>
-              <Image unoptimized width={360} height={220} src={option.previewImage} alt="" className="h-28 w-full rounded-xl bg-[#fff7f6] object-contain sm:h-52" />
+              {design ? (
+                <span className="mx-auto block w-24 sm:w-32">
+                  <DesignCard {...sampleCard(design, locale)} />
+                </span>
+              ) : (
+                <Image unoptimized width={360} height={220} src={option.previewImage} alt="" className="h-28 w-full rounded-xl bg-[#fff7f6] object-contain sm:h-52" />
+              )}
               <span className="block px-2 pt-3 font-semibold">{option.name[locale]}</span>
               <span className="block px-2 pb-2 pt-1 text-sm text-[#775e65]">
                 {option.ceremony[locale]}

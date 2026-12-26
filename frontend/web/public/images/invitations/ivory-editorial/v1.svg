@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="800" viewBox="0 0 450 800">
+<rect width="450" height="800" fill="#f8f4e9"/>
+<rect x="25" y="30" width="400" height="740" fill="none" stroke="#27261e"/>
+<path d="M45 62H405M45 738H405" stroke="#27261e"/>
+<g stroke="#38312a" fill="none" stroke-width="1.4" transform="translate(225 151)">
+<ellipse rx="85" ry="16" transform="rotate(-50)"/>
+<ellipse rx="85" ry="19" transform="rotate(-40)"/>
+<ellipse rx="85" ry="22" transform="rotate(-30)"/>
+<ellipse rx="85" ry="25" transform="rotate(-20)"/>
+<ellipse rx="85" ry="28" transform="rotate(-10)"/>
+<ellipse rx="85" ry="31" transform="rotate(0)"/>
+<ellipse rx="85" ry="34" transform="rotate(10)"/>
+<ellipse rx="85" ry="37" transform="rotate(20)"/>
+<ellipse rx="85" ry="40" transform="rotate(30)"/>
+<ellipse rx="85" ry="43" transform="rotate(40)"/>
+<ellipse rx="85" ry="46" transform="rotate(50)"/>
+</g>
+<g transform="translate(225 685)" fill="none" stroke="#25251e" stroke-width="2">
+<ellipse rx="44" ry="27" cx="-22" transform="rotate(-25)"/>
+<ellipse rx="44" ry="27" cx="22" transform="rotate(25)"/>
+</g>
+<path d="M225 600v35M45 94h17M53 86v16M405 706h-17M397 698v16" stroke="#88633f"/>
+</svg>

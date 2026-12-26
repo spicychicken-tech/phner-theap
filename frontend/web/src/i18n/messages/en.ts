@@ -176,6 +176,7 @@ export const en = {
     time: "Time",
     venueName: "Venue name",
     address: "Address",
+    mapUrl: "Google Maps link",
     province: "Province",
     optional: "(optional)",
     required: "This field is required.",

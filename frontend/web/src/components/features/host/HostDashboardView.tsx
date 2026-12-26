@@ -117,16 +117,16 @@ export function HostDashboardView() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       {/* Welcome Hero Card */}
-      <section className="flex flex-col justify-between gap-5 rounded-2xl border border-[#efe2e5] bg-gradient-to-br from-white via-[#fff9fa] to-[#fdf1f3] p-6 sm:flex-row sm:items-center">
+      <section className="flex flex-col justify-between gap-5 rounded-3xl border border-[#e9e1d5] bg-[#fdfaf4] p-6 shadow-sm sm:flex-row sm:items-center">
         <div className="space-y-1.5">
-          <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#b65069]">
+          <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#865b20]">
             <Sparkles size={13} aria-hidden="true" />
             <span>{isKhmer ? "ទិដ្ឋភាពទូទៅម្ចាស់ពិធី" : "Host Workspace"}</span>
           </p>
-          <h1 className="text-2xl font-bold tracking-tight text-[#48232d]">
+          <h1 className="font-[var(--font-display)] text-2xl font-bold tracking-tight text-[#231d18]">
             {isKhmer ? `សួស្តី ${user.name}` : `Welcome back, ${user.name}`}
           </h1>
-          <p className="max-w-xl text-sm text-[#6b5359]">
+          <p className="max-w-xl text-sm text-[#746a61]">
             {isKhmer
               ? "តាមដានធៀបអញ្ជើញ ពិនិត្យការបញ្ជាក់ចូលរួមរបស់ភ្ញៀវ និងគ្រប់គ្រងគំរូដែលអ្នកចូលចិត្តពីកន្លែងតែមួយ។"
               : "Track your active invitations, monitor guest RSVPs, and manage your saved templates from one place."}
@@ -136,10 +136,10 @@ export function HostDashboardView() {
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Link
             href={localizePath(locale, "/invitations")}
-            className="inline-flex items-center gap-2 rounded-full border border-[#e6d5d9] bg-white px-4 py-2.5 text-sm font-medium text-[#48232d] transition hover:border-[#48232d]"
+            className="inline-flex items-center gap-2 rounded-full border border-[#e9e1d5] bg-white px-4 py-2.5 text-sm font-semibold text-[#231d18] transition hover:border-[#b68638]/60"
           >
             <MailOpen size={15} aria-hidden="true" />
-            <span>{isKhmer ? "ធៀបអញ្ជើញរបស់ខ្ញុំ" : "My Invitations"}</span>
+            <span>{isKhmer ? "ស្ទូឌីយោធៀបអញ្ជើញ" : "Invitation Studio"}</span>
           </Link>
           <CreateInvitationLink locale={locale} />
         </div>
@@ -155,20 +155,20 @@ export function HostDashboardView() {
           return (
             <div
               key={kpi.label}
-              className="rounded-2xl border border-[#efe2e5] bg-white p-5"
+              className="rounded-2xl border border-[#e9e1d5] bg-[#fdfaf4] p-5 shadow-sm"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[#6b5359]">
+                <span className="text-xs font-medium text-[#746a61]">
                   {kpi.label}
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#fdf1f3] text-[#b65069]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#f0d18f]/35 text-[#865b20]">
                   <Icon size={16} aria-hidden="true" />
                 </span>
               </div>
-              <p className="mt-3 text-2xl font-bold text-[#48232d]">
+              <p className="mt-3 font-[var(--font-display)] text-2xl font-bold text-[#231d18]">
                 {kpi.value}
               </p>
-              <p className="mt-1 text-xs text-[#7c6268]">{kpi.hint}</p>
+              <p className="mt-1 text-xs text-[#865b20]">{kpi.hint}</p>
             </div>
           );
         })}

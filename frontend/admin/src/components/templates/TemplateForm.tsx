@@ -12,6 +12,7 @@ import type { BilingualText, CategoryItem } from "@/types";
 
 export interface CatalogTemplate {
   id: string;
+  designRevision?: number;
   name: BilingualText;
   categoryId: string;
   style: string;
@@ -168,6 +169,7 @@ export function TemplateForm({
           <input
             className={field}
             name="previewImage"
+            readOnly={!!template?.designRevision && template.id !== "royal"}
             placeholder="https://… / /images/…"
             required
             maxLength={2048}

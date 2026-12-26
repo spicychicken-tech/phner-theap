@@ -3,10 +3,14 @@
   "revision": 1,
   "schemaVersion": 1,
   "preset": "lotus-envelope",
+  "opening": "envelope-open",
+  "theme": {
+    "background": "#550b14",
+    "ink": "#ffe4a6"
+  },
   "canvas": {
     "width": 720,
-    "height": 1280,
-    "background": "#550b14"
+    "height": 1280
   },
   "assets": {
     "splash": "/images/royal-lotus/splash-lotus-maroon.jpg",
@@ -19,6 +23,7 @@
   "sections": [
     {
       "id": "cover",
+      "variant": "layered-canvas",
       "layers": [
         {
           "id": "background",
@@ -57,7 +62,7 @@
             "width": 648,
             "height": 95
           },
-          "color": "#ffe4a6",
+          "color": "ink",
           "fontSize": 36,
           "editable": [
             "text",
@@ -79,7 +84,7 @@
             "width": 648,
             "height": 85
           },
-          "color": "#ffe4a6",
+          "color": "ink",
           "fontSize": 34,
           "editable": [
             "text",
@@ -100,7 +105,7 @@
             "width": 648,
             "height": 105
           },
-          "color": "#ffe4a6",
+          "color": "ink",
           "fontSize": 40,
           "editable": [
             "text",
@@ -121,7 +126,7 @@
             "width": 648,
             "height": 75
           },
-          "color": "#ffe4a6",
+          "color": "ink",
           "fontSize": 26,
           "editable": [
             "text",
@@ -145,6 +150,7 @@
     },
     {
       "id": "details",
+      "variant": "layered-canvas",
       "layers": [
         {
           "id": "crest",
@@ -171,7 +177,7 @@
             "width": 648,
             "height": 100
           },
-          "color": "#ffe4a6",
+          "color": "ink",
           "fontSize": 36,
           "editable": [
             "text",
@@ -193,7 +199,7 @@
             "width": 648,
             "height": 75
           },
-          "color": "#ffe4a6",
+          "color": "ink",
           "fontSize": 34,
           "editable": [
             "text",
@@ -214,7 +220,7 @@
             "width": 648,
             "height": 310
           },
-          "color": "#ffe4a6",
+          "color": "ink",
           "fontSize": 52,
           "editable": [
             "text",
@@ -235,7 +241,7 @@
             "width": 648,
             "height": 70
           },
-          "color": "#ffe4a6",
+          "color": "ink",
           "fontSize": 32,
           "editable": [
             "text",
@@ -256,7 +262,7 @@
             "width": 648,
             "height": 80
           },
-          "color": "#ffe4a6",
+          "color": "ink",
           "fontSize": 34,
           "editable": [
             "text",
@@ -277,7 +283,7 @@
             "width": 648,
             "height": 160
           },
-          "color": "#ffe4a6",
+          "color": "ink",
           "fontSize": 29,
           "editable": [
             "text",

@@ -8,6 +8,7 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { Category } from "../../database/schemas/category.schema";
 import { TemplateDto, EditTemplateDto } from "./template.dto";
+import { importBuiltIns } from "./built-ins";
 import { CatalogTemplate } from "./template.schema";
 
 @Injectable()
@@ -16,6 +17,10 @@ export class TemplatesService {
     @InjectModel(CatalogTemplate.name) private readonly templates: Model<CatalogTemplate>,
     @InjectModel(Category.name) private readonly categories: Model<Category>
   ) {}
+
+  installBuiltIns() {
+    return importBuiltIns(this.categories, this.templates);
+  }
 
   list() {
     return this.templates

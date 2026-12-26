@@ -1,88 +1,75 @@
-# Project plan: Phner Theap
+# Project plan: PHNER THEAP
 
-Team Spicy Chicken · Final Year Project Team · IT Project Management (I5, 2026-2027 Semester 1)
+Spicy Chicken · Final Year Project Team · IT Project Management (I5, 2026-2027 Semester 1)
 
-Keep this file in the repository and update task status each week. The GIC ITC website keeps its own imported plan and is the course progress-check source. After importing, keep the website and this file the same.
-
-**Version:** v1.0 · **Official start:** 2026-11-26 · **Final delivery:** 2027-01-22.
-
-**Product:** A web platform for designing and sharing digital invitations, with a main site for Host and Guest and a separate admin site. Built with Next.js and one MongoDB database. What is in and out of scope is in [docs/PRODUCT_SCOPE.md](docs/PRODUCT_SCOPE.md).
-
-**Scrum model:** Sprint 0 (Start + Design, one week) and seven one-week sprints. Five members each have about 39 working days. The estimates are **1552 task-hours** (8 hours a day, a task with two or more owners counts for each owner) and **280 provisional Story Points**. Story Points are relative size, not hours.
-
-**Import note:** The 56 task lines below follow the instructor's one-line Markdown syntax. The estimation and acceptance register at the end is a manual reference and may not fill the website's Points, Notes or dependency fields. Set First day to 11/26/2026 and Weeks per sprint to 1, and check the import preview before replacing the plan.
+Keep this file at the root of the repository (or in `docs/`) and update it every week: the weekly progress check compares it with the code. Tick a task when it is done (`- [x]`), and change the dates, the owners and the tasks when the plan changes; write why under "Changes to the plan".
 
 ## Team
 
 | Member | Role |
 |---|---|
-| PHE RITHIKA | Full-Stack Lead: project setup, sign in and sign up, template editor, cart and payment, admin sign in and orders |
-| SAN MEYHIENG | Backend Developer: saving invitations, guests, RSVP, profile, host dashboard |
-| SAR VICHADA | Web and QA Testing: invitation form and preview, admin hosts and invitations, admin overview, download and print |
-| SOENG PRAKBORMEY | Database and Backend: database design, home page and invitation page, Khmer content, reminders and alert emails, wishes |
-| SOK KIMHENG | Full-Stack Developer: templates, map location, personal and gift QR codes, plans, filters |
+| PHE RITHIKA | Project manager |
+| SAN MEYHIENG | Developer |
+| SAR VICHADA | Developer |
+| SOENG PRAKBORMEY | Developer |
+| SOK KIMHENG | Developer |
 
 ## Milestones
 
 | Milestone | Date |
 |---|---|
-| Start and Design finished | 2026-12-02 |
-| Sprint 2 review: sign in and sample pages for all 3 roles | 2026-12-16 |
-| Sprint 4 review: invitations can be made, saved and opened by guests | 2026-12-31 |
-| Sprint 5 review: guests, RSVP, payment and alert emails work | 2027-01-11 |
-| Sprint 6 review: real data, plans, download and print | 2027-01-18 |
-| Feature freeze (no new features) | 2027-01-19 |
-| Final delivery | 2027-01-22 |
 
-## 1. Start (week 1, 2026-11-26 to 2026-12-02)
+## 1. Start (weeks 1–3, 2026-11-26 to 2026-12-07)
 
-- [ ] PT-001: Kick-off meeting · 2026-11-26 to 2026-11-26 · PHE RITHIKA, SAN MEYHIENG, SAR VICHADA, SOENG PRAKBORMEY, SOK KIMHENG
-- [ ] PT-002: Project structure: main site, admin site, shared database code · 2026-11-27 to 2026-12-01 · PHE RITHIKA
-- [ ] PT-003: Create GitHub repository · 2026-11-27 to 2026-11-27 · PHE RITHIKA
-- [ ] PT-004: Write requirements and user stories · 2026-11-27 to 2026-11-27 · SAN MEYHIENG, SAR VICHADA, SOK KIMHENG
+- [x] Meeting Team · 2026-11-26 to 2026-12-02 · PHE RITHIKA, SAN MEYHIENG, SAR VICHADA, SOENG PRAKBORMEY, SOK KIMHENG
+- [x] Project structure: main site, admin site, shared database code · 2026-11-30 to 2026-12-07 · PHE RITHIKA
+- [x] Create GitHub repository · 2026-11-27 · PHE RITHIKA
+- [x] Write requirements and user stories · 2026-11-27 to 2026-11-30 · PHE RITHIKA, SAN MEYHIENG
 
-## 2. Design (week 1, 2026-11-30 to 2026-12-02)
+## 2. Design (weeks 2–3, 2026-11-30 to 2026-12-09)
 
-- [ ] PT-005: Design database: Admin · 2026-11-30 to 2026-12-01 · SOENG PRAKBORMEY, SOK KIMHENG
-- [ ] PT-006: Design database: Host and Guest · 2026-11-30 to 2026-12-01 · SAN MEYHIENG, SAR VICHADA
-- [ ] PT-007: Design prototype templates · 2026-12-02 to 2026-12-02 · SAN MEYHIENG, SAR VICHADA, SOENG PRAKBORMEY, SOK KIMHENG
+- [x] Design database: Admin · 2026-12-08 to 2026-12-09 · SOENG PRAKBORMEY, SOK KIMHENG
+- [x] Design database: Host and Guest · 2026-11-30 to 2026-12-01 · SAN MEYHIENG, SAR VICHADA
+- [x] Design prototype templates · 2026-12-02 to 2026-12-08 · PHE RITHIKA, SAN MEYHIENG, SAR VICHADA, SOENG PRAKBORMEY, SOK KIMHENG
 
-- [ ] **Milestone: Start and Design finished** · 2026-12-02
+## Tasks
 
-## 3. Sprint 1 (week 2, 2026-12-03 to 2026-12-09)
+- [x] Backend: Implement Fonts Managements APIs · 2026-12-11 · SOK KIMHENG · 2 points
+- [x] Add Khmer and English localization to the web app · 2026-12-11 · SOK KIMHENG · 1 points
 
-- [ ] PT-008: Admin: Categories · 2026-12-03 to 2026-12-04 · SAN MEYHIENG
-- [ ] PT-009: Host and Guest: Authentication (sign in, sign up, forgot password, renew password, sign out) · 2026-12-03 to 2026-12-09 · PHE RITHIKA
-- [ ] PT-010: Host: Dashboard and my invitations · 2026-12-03 to 2026-12-04 · SAR VICHADA
-- [ ] PT-011: Host: Invitation preview · 2026-12-07 to 2026-12-09 · SAR VICHADA
-- [ ] PT-012: Host: Template list and preview · 2026-12-03 to 2026-12-04 · SOK KIMHENG
-- [ ] PT-013: Host: Search templates · 2026-12-07 to 2026-12-09 · SOK KIMHENG
-- [ ] PT-014: Guest: Invitation link and QR code · 2026-12-07 to 2026-12-09 · SAN MEYHIENG
-- [ ] PT-015: Guest: Home page · 2026-12-03 to 2026-12-07 · SOENG PRAKBORMEY
-- [ ] PT-016: Guest: Featured templates · 2026-12-08 to 2026-12-09 · SOENG PRAKBORMEY
+## 5. Sprint 1 (weeks 3–4, 2026-12-10 to 2026-12-16)
 
-## 4. Sprint 2 (week 3, 2026-12-10 to 2026-12-16)
+- [x] Admin: Categories · 2026-12-10 to 2026-12-11 · SAN MEYHIENG
+- [x] Host and Admin: Authentication (sign in, sign up, forgot password, renew password, sign out) · 2026-12-10 to 2026-12-14 · PHE RITHIKA
+- [x] Host: Dashboard and my invitations · 2026-12-14 to 2026-12-16 · SAR VICHADA
+- [x] Host: Header and Footer · 2026-12-11 to 2026-12-14 · SOENG PRAKBORMEY
+- [x] Admin: Overview · 2026-12-11 · SOENG PRAKBORMEY
+- [x] Admin: Header & Side bar · 2026-12-10 to 2026-12-11 · SAN MEYHIENG
+- [x] Host: Template list and preview · 2026-12-14 to 2026-12-15 · SOK KIMHENG
 
-- [ ] PT-017: Admin: Sign in · 2026-12-10 to 2026-12-11 · PHE RITHIKA
-- [ ] PT-018: Admin: Hosts · 2026-12-14 to 2026-12-16 · PHE RITHIKA
-- [ ] PT-019: Admin: Templates · 2026-12-10 to 2026-12-16 · SOK KIMHENG
-- [ ] PT-020: Host: Profile and settings · 2026-12-10 to 2026-12-16 · SAN MEYHIENG
-- [ ] PT-021: Host: Create invitation · 2026-12-10 to 2026-12-16 · SAR VICHADA
-- [ ] PT-022: Guest: Invitation page · 2026-12-10 to 2026-12-16 · SOENG PRAKBORMEY
+## 6. Sprint 2 (weeks 4–5, 2026-12-14 to 2026-12-22)
 
-- [ ] **Milestone: Sprint 2 review: sign in and sample pages for all 3 roles** · 2026-12-16
+- [x] Usecase Diagram · 2026-12-15 · PHE RITHIKA
+- [x] Sequence Diagram · 2026-12-17 to 2026-12-18 · PHE RITHIKA
+- [x] Activity Diagram · 2026-12-17 to 2026-12-18 · PHE RITHIKA
+- [x] Admin: Templates · 2026-12-14 to 2026-12-18 · SOK KIMHENG
+- [x] Host: Search templates · 2026-12-17 to 2026-12-21 · SOK KIMHENG
+- [x] Host: Profile and settings · 2026-12-14 to 2026-12-18 · SAN MEYHIENG
+- [x] Host: Create invitation · 2026-12-14 to 2026-12-18 · SAR VICHADA
+- [x] Host: Orders and payments · 2026-12-18 to 2026-12-22 · SOENG PRAKBORMEY
 
-## 5. Sprint 3 (week 4, 2026-12-17 to 2026-12-23)
+## 7. Sprint 3 (weeks 4–5, 2026-12-15 to 2026-12-23)
 
-- [ ] PT-023: Admin: Hosts management · 2026-12-17 to 2026-12-23 · SAR VICHADA
-- [ ] PT-024: Admin: Khmer content · 2026-12-17 to 2026-12-18 · SOENG PRAKBORMEY
-- [ ] PT-025: Admin: Categories management · 2026-12-17 to 2026-12-18 · SOK KIMHENG
-- [ ] PT-026: Host: Template editor (canvas, text, colours) · 2026-12-17 to 2026-12-23 · PHE RITHIKA
-- [ ] PT-027: Host: Save invitation (draft, publish, unpublish) · 2026-12-17 to 2026-12-23 · SAN MEYHIENG
-- [ ] PT-028: Host: Upload photos and files · 2026-12-21 to 2026-12-23 · SOENG PRAKBORMEY
-- [ ] PT-029: Host and Guest: Event location and directions · 2026-12-21 to 2026-12-23 · SOK KIMHENG
+- [ ] Admin: Hosts management · 2026-12-17 to 2026-12-23 · SAR VICHADA
+- [ ] Admin: Khmer content · 2026-12-21 to 2026-12-22 · SOENG PRAKBORMEY
+- [x] Admin: Categories management · 2026-12-17 to 2026-12-18 · SOK KIMHENG
+- [ ] Host: Template editor (canvas, text, colours) · 2026-12-17 to 2026-12-23 · PHE RITHIKA
+- [ ] Host: Save invitation (draft, publish, unpublish) · 2026-12-17 to 2026-12-23 · SAN MEYHIENG
+- [ ] Host: Upload photos and files · 2026-12-21 to 2026-12-23 · SAR VICHADA
+- [ ] Host and Guest: Event location and directions · 2026-12-21 to 2026-12-23 · SOK KIMHENG
+- [x] Guest: Invitation link & QR · 2026-12-15 to 2026-12-21 · SAN MEYHIENG
 
-## 6. Sprint 4 (week 5, 2026-12-24 to 2026-12-31)
+## 8. Sprint 4 (weeks 5–6, 2026-12-24 to 2026-12-31)
 
 - [ ] PT-030: Admin: Templates management · 2026-12-24 to 2026-12-31 · SOK KIMHENG
 - [ ] PT-031: Host: Editor save (Save Design, Undo, Redo, Reset, Preview) · 2026-12-24 to 2026-12-31 · PHE RITHIKA
@@ -92,58 +79,40 @@ Keep this file in the repository and update task status each week. The GIC ITC w
 - [ ] PT-035: Host: Wording in English and Khmer · 2026-12-28 to 2026-12-31 · SOENG PRAKBORMEY
 - [ ] PT-036: Guest: Open invitation by link or QR (real data) · 2026-12-24 to 2026-12-25 · SAR VICHADA
 
-- [ ] **Milestone: Sprint 4 review: invitations can be made, saved and opened by guests** · 2026-12-31
+## 9. Sprint 5 (weeks 7–8, 2027-01-04 to 2027-01-11)
 
-## 7. Sprint 5 (weeks 6–7, 2027-01-04 to 2027-01-11)
+- [ ] Admin: Invitations · 2027-01-04 to 2027-01-06 · SAR VICHADA
+- [ ] Host: Cart and payment · 2027-01-04 to 2027-01-11 · PHE RITHIKA
+- [ ] Host: My invitations (edit, duplicate, delete, restore) · 2027-01-08 to 2027-01-11 · SAR VICHADA
+- [ ] Host: Reminders and alert emails (RSVP replies, event tomorrow, thank-you, history) · 2027-01-04 to 2027-01-11 · SOENG PRAKBORMEY
+- [ ] Host: Personal link and QR for each guest · 2027-01-04 to 2027-01-06 · PHE RITHIKA
+- [ ] Host: Gift QR · 2027-01-08 to 2027-01-11 · SOK KIMHENG
+- [ ] Guest and Host: RSVP (reply, totals, who opened, meals) · 2027-01-04 to 2027-01-11 · SAN MEYHIENG
 
-- [ ] PT-037: Admin: Invitations · 2027-01-04 to 2027-01-06 · SAR VICHADA
-- [ ] PT-038: Host: Cart and payment · 2027-01-04 to 2027-01-11 · PHE RITHIKA
-- [ ] PT-039: Host: My invitations (edit, duplicate, delete, restore) · 2027-01-08 to 2027-01-11 · SAR VICHADA
-- [ ] PT-040: Host: Reminders and alert emails (RSVP replies, event tomorrow, thank-you, history) · 2027-01-04 to 2027-01-11 · SOENG PRAKBORMEY
-- [ ] PT-041: Host: Personal link and QR for each guest · 2027-01-04 to 2027-01-06 · SOK KIMHENG
-- [ ] PT-042: Host: Gift QR · 2027-01-08 to 2027-01-11 · SOK KIMHENG
-- [ ] PT-043: Guest and Host: RSVP (reply, totals, who opened, meals) · 2027-01-04 to 2027-01-11 · SAN MEYHIENG
+## 10. Sprint 6 (weeks 8–9, 2027-01-12 to 2027-01-18)
 
-- [ ] **Milestone: Sprint 5 review: guests, RSVP, payment and alert emails work** · 2027-01-11
+- [ ] Admin: Event types and template styles · 2027-01-15 to 2027-01-18 · SOENG PRAKBORMEY
+- [ ] Admin: Plans (free, subscription, one-time) · 2027-01-12 to 2027-01-13 · SOK KIMHENG
+- [ ] Host: Dashboard (real data) · 2027-01-12 to 2027-01-18 · SAN MEYHIENG
+- [ ] Host: Download and print the invitation (PDF or image) · 2027-01-14 to 2027-01-18 · SAR VICHADA
+- [ ] Host: Plans (choose a plan, pay once or subscribe) · 2027-01-14 to 2027-01-18 · SOK KIMHENG
+- [ ] Guest and Host: Wishes · 2027-01-12 to 2027-01-14 · SOENG PRAKBORMEY
 
-## 8. Sprint 6 (week 8, 2027-01-12 to 2027-01-18)
+## 11. Sprint 7 (week 9, 2027-01-19 to 2027-01-22)
 
-- [ ] PT-044: Admin: Orders and payments · 2027-01-12 to 2027-01-18 · PHE RITHIKA
-- [ ] PT-045: Admin: Overview · 2027-01-12 to 2027-01-13 · SAR VICHADA
-- [ ] PT-046: Admin: Event types and template styles · 2027-01-15 to 2027-01-18 · SOENG PRAKBORMEY
-- [ ] PT-047: Admin: Plans (free, subscription, one-time) · 2027-01-12 to 2027-01-13 · SOK KIMHENG
-- [ ] PT-048: Host: Dashboard (real data) · 2027-01-12 to 2027-01-18 · SAN MEYHIENG
-- [ ] PT-049: Host: Download and print the invitation (PDF or image) · 2027-01-14 to 2027-01-18 · SAR VICHADA
-- [ ] PT-050: Host: Plans (choose a plan, pay once or subscribe) · 2027-01-14 to 2027-01-18 · SOK KIMHENG
-- [ ] PT-051: Guest and Host: Wishes · 2027-01-12 to 2027-01-14 · SOENG PRAKBORMEY
-
-- [ ] **Milestone: Sprint 6 review: real data, plans, download and print** · 2027-01-18
-
-## 9. Sprint 7 (week 9, 2027-01-19 to 2027-01-22)
-
-- [ ] PT-052: Admin: New templates (graduation, Khmer New Year, memorial, anniversary) · 2027-01-19 to 2027-01-22 · PHE RITHIKA
-- [ ] PT-053: Admin: New templates (birthday, house blessing, baby celebration, corporate event) · 2027-01-19 to 2027-01-22 · SAN MEYHIENG
-- [ ] PT-054: Admin: New templates (modern minimalist) · 2027-01-19 to 2027-01-22 · SAR VICHADA
-- [ ] PT-055: Admin: New templates (wedding, engagement, monk ordination, merit-making, general) · 2027-01-19 to 2027-01-22 · SOENG PRAKBORMEY
-- [ ] PT-056: Host: Filter templates by event, style and language · 2027-01-19 to 2027-01-22 · SOK KIMHENG
-
-- [ ] **Milestone: Feature freeze (no new features)** · 2027-01-19
-
-- [ ] **Milestone: Final delivery** · 2027-01-22
+- [ ] Admin: New templates (graduation, party, company) · 2027-01-19 to 2027-01-22 · PHE RITHIKA
+- [ ] Admin: New templates (birthday, baby shower, housewarming) · 2027-01-19 to 2027-01-22 · SAN MEYHIENG
+- [ ] Admin: New templates (modern minimalist) · 2027-01-19 to 2027-01-22 · SAR VICHADA
+- [ ] Admin: New templates (wedding, engagement, traditional) · 2027-01-19 to 2027-01-22 · SOENG PRAKBORMEY
+- [ ] Host: Filter templates by event and style · 2027-01-19 to 2027-01-22 · SOK KIMHENG
 
 ## Risks
 
 | Risk | Chance | Impact | What we do |
 |---|---|---|---|
-| An early task is late and blocks the tasks after it | Medium | High | We do the early tasks first (project setup, sign in, saving invitations, guests). If one is more than 2 days late, we move the tasks after it and help each other. Owner: PHE RITHIKA. |
-| The template editor is too big | High | High | We split it in two: canvas with text and colours in Sprint 3, saving in Sprint 4. Fonts, music and photo editing are not included. Owner: PHE RITHIKA. |
-| Paying by QR is harder than we think | Medium | High | We start the cart in Sprint 5. If it does not work, we show the QR and the admin marks the order as paid. Owner: PHE RITHIKA. |
-| Plans and payment are too much for Sprint 6 | Medium | High | We build the free plan and the one-time payment first, and the subscription last. Owner: SOK KIMHENG. |
-| Download and print looks different from the screen | Medium | Medium | We test PDF and image export early in Sprint 6 with Khmer text. Owner: SOK KIMHENG. |
-| Khmer text or dates look wrong | Medium | Medium | We test Khmer text early (Sprint 3) on phone and desktop. Owner: SOENG PRAKBORMEY. |
-| A member cannot work for some time | Medium | High | We keep code and documents shared, and give the important tasks to other members. Owner: PHE RITHIKA. |
-| The course calendar or holidays are different from our plan | High | Medium | We assumed holidays on 29 Dec, 1 Jan and 7 Jan. After importing, we check the dates on GIC ITC. Owner: PHE RITHIKA. |
-| We try to build too much | Medium | High | Features outside the plan stay out. We add them only if there is time left after the feature freeze. Owner: all members. |
+| A member is ill or leaves the team | Medium | High | Two members know each part; the code is pushed every day |
+| The features take longer than planned | High | Medium | Core use cases first; the rest moves to Sprint 3 |
+| The demo server or a service we use is down | Low | High | A local demo is ready too |
 
 ## Changes to the plan
 

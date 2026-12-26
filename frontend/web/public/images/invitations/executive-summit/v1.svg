@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="800" viewBox="0 0 450 800">
+<rect width="450" height="800" fill="#0c1a39"/>
+<defs>
+<linearGradient id="wave" x2="1" y2=".6">
+<stop stop-color="#2766fd"/>
+<stop offset="1" stop-color="#69ffda"/>
+</linearGradient>
+<g id="steps">
+<path d="M-5 75L315 -30V70L455 115"/>
+<path d="M-5 81L321 -25V75L455 122"/>
+<path d="M-5 87L327 -20V80L455 129"/>
+<path d="M-5 93L333 -15V85L455 136"/>
+<path d="M-5 99L339 -10V90L455 143"/>
+<path d="M-5 105L345 -5V95L455 150"/>
+<path d="M-5 111L351 0V100L455 157"/>
+<path d="M-5 117L357 5V105L455 164"/>
+<path d="M-5 123L363 10V110L455 171"/>
+<path d="M-5 129L369 15V115L455 178"/>
+<path d="M-5 135L375 20V120L455 185"/>
+<path d="M-5 141L381 25V125L455 192"/>
+<path d="M-5 147L387 30V130L455 199"/>
+<path d="M-5 153L393 35V135L455 206"/>
+<path d="M-5 159L399 40V140L455 213"/>
+<path d="M-5 165L405 45V145L455 220"/>
+<path d="M-5 171L411 50V150L455 227"/>
+<path d="M-5 177L417 55V155L455 234"/>
+<path d="M-5 183L423 60V160L455 241"/>
+<path d="M-5 189L429 65V165L455 248"/>
+<path d="M-5 195L435 70V170L455 255"/>
+</g>
+</defs>
+<g fill="none" stroke="url(#wave)" stroke-width="2">
+<use href="#steps"/>
+<use href="#steps" transform="translate(450 800) rotate(180)"/>
+</g>
+<path d="M35 242H134M35 568H134" stroke="#62dedc" stroke-width="5"/>
+<circle cx="405" cy="242" r="6" fill="#62dedc"/>
+</svg>

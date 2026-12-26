@@ -11,19 +11,21 @@ type Layer = {
 } & (
   | { type: "image"; assetId: string }
   | { type: "text"; lang: "km" | "en"; sample: Partial<Record<"km" | "en", string>>;
-      binding?: "event.eventName"; color: string; fontSize: number }
+      binding?: "event.eventName"; color: "ink"; fontSize: number }
 );
 
 export interface TemplateDocument {
   id: string;
   revision: number;
   schemaVersion: 1;
-  canvas: { width: number; height: number; background: string };
-  sections: Array<{ id: string; layers: Layer[] }>;
+  theme: { background: string; ink: string };
+  canvas: { width: number; height: number };
+  sections: Array<{ id: string; variant: "layered-canvas"; layers: Layer[] }>;
   assets: Record<string, string>;
 }
 
 export interface LotusDesign extends TemplateDocument {
+  opening: "envelope-open";
   preset: "lotus-envelope";
   envelope: {
     names: string; heading: string; welcome: string; guest: string; date: string;

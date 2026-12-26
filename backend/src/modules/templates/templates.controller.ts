@@ -28,6 +28,11 @@ export class AdminTemplatesController {
     return this.templates.list();
   }
 
+  @Post("built-ins")
+  installBuiltIns() {
+    return this.templates.installBuiltIns();
+  }
+
   @Post()
   create(@Body() dto: TemplateDto) {
     return this.templates.create(dto);
