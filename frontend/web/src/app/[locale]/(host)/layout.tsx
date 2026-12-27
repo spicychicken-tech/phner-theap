@@ -27,7 +27,9 @@ function HostHeader({
   onSignOut?: () => void;
 }) {
   const { header, navigation } = getMessages(locale);
-  const orderId = useSearchParams().get("order");
+  const query = useSearchParams();
+  const orderId = query.get("order");
+  const path = pathname.endsWith("/invitations") && query.size ? `${pathname}?${query}` : pathname;
 
   return (
     <SiteHeader
@@ -36,7 +38,7 @@ function HostHeader({
       labels={navigation}
       externalUser={user}
       onSignOut={onSignOut}
-      host={{ pathname, orderId, onSignOut }}
+      host={{ pathname: path, orderId, onSignOut }}
     />
   );
 }
@@ -69,7 +71,7 @@ function HostSessionLayout({
   const refreshUser = useCallback(async () => {
     const current = await getCurrentUser();
     if (!current || (current.role !== "host" && current.role !== "admin")) {
-      const next = pathname ? `?next=${encodeURIComponent(pathname)}` : "";
+      const next = pathname ? `?next=${encodeURIComponent(pathname + window.location.search)}` : "";
       router.replace(`${localizePath(locale, "/login")}${next}`);
       return;
     }
@@ -82,7 +84,7 @@ function HostSessionLayout({
       const current = await getCurrentUser();
       if (!active) return;
       if (!current || (current.role !== "host" && current.role !== "admin")) {
-        const next = pathname ? `?next=${encodeURIComponent(pathname)}` : "";
+        const next = pathname ? `?next=${encodeURIComponent(pathname + window.location.search)}` : "";
         router.replace(`${localizePath(locale, "/login")}${next}`);
         return;
       }

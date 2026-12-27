@@ -6,12 +6,25 @@
   --nav-blush: #f5d4da;
   --nav-rose: #e7b5c0;
   --nav-cream: #fff7f6;
-  --font-ui: "Plus Jakarta Sans";
+  --saam-cream: #fbfaf7;
+  --saam-card: #fdfaf4;
+  --saam-ink: #231d18;
+  --saam-muted: #746a61;
+  --saam-wine: #721f24;
+  --saam-teal: #0b4c4b;
+  --saam-gold: #b68638;
+  --saam-gold-ink: #865b20;
+  --saam-gold-pill: #f0d18f;
+  --saam-line: #e9e1d5;
+  --font-ui: "Poppins", "Plus Jakarta Sans";
+  --font-display: "Poppins", "Noto Serif Khmer", "Playfair Display", sans-serif;
+  --font-khmer: "Noto Sans Khmer", "Kantumruy Pro";
 }
 
 body {
-  background: #fffaf9;
-  font-family: var(--font-ui, "Plus Jakarta Sans"), var(--font-khmer, "Kantumruy Pro"), system-ui, -apple-system, sans-serif;
+  background: var(--saam-cream);
+  color: var(--saam-ink);
+  font-family: var(--font-ui, "Poppins"), var(--font-khmer, "Noto Sans Khmer"), system-ui, -apple-system, sans-serif;
 }
 
 input,

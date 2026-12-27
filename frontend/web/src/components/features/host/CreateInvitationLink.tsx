@@ -16,7 +16,7 @@ export function CreateInvitationLink({
   label?: string;
 }) {
   return (
-    <Link href={localizePath(locale, "/invitations/create")} className={className}>
+    <Link href={localizePath(locale, "/invitations?new=1")} className={className}>
       <Plus size={16} aria-hidden />
       <span>{label}</span>
     </Link>

@@ -1,0 +1,77 @@
+:global(html):has(.dialog[open]) { overflow: hidden; }
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  background: #fffbf3;
+  color: #48232d;
+}
+.viewport, .scroll { width: 100%; height: 100%; }
+.viewport { position: relative; background: #fffbf3; }
+.scroll { overflow-y: auto; overscroll-behavior: contain; outline: none; }
+.viewport[data-dock="true"] { --dock-space: calc(106px + env(safe-area-inset-bottom)); }
+.viewport[data-dock="true"] .details { padding-bottom: 32px; }
+.tools, .dock {
+  position: absolute;
+  z-index: 1;
+  right: max(14px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tools { top: max(12px, env(safe-area-inset-top)); }
+.tools button, .dock {
+  background: #fffdf8;
+  box-shadow: 0 4px 18px #33150726;
+  border: 1px solid #bea577;
+}
+.tools button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.dock {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  border-radius: 18px;
+  padding: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.dock span {
+  max-width: 163px;
+  padding-inline: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.dock a, .dock button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  min-height: 44px;
+  border-radius: 13px;
+  cursor: pointer;
+}
+.tools button:hover, .dock a:hover { background: #f7edd8; }
+.dock > :last-child { background: #721f24; color: white; }
+.dock > :last-child:hover { background: #50141b; }
+.tools button:focus-visible, .dock :focus-visible { outline: 3px solid #845119; outline-offset: 2px; }
+@media (max-width: 1060px) {
+  .dock { right: 50%; transform: translateX(50%); width: max-content; max-width: calc(100% - 16px); }
+  .dock span { display: none; }
+  .tools { right: 10px; }
+}
+@media (max-width: 540px) {
+  .details article > div:first-child { padding-top: 76px; }
+}

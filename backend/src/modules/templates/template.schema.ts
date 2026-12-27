@@ -32,6 +32,9 @@ export class CatalogTemplate {
   @Prop({ type: SchemaFactory.createForClass(InvitationDesign) })
   design?: InvitationDesign;
 
+  @Prop({ min: 1 })
+  designRevision?: number;
+
   @Prop({ default: 0 })
   revision!: number;
 }

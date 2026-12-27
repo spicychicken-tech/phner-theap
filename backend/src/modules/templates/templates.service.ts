@@ -8,6 +8,7 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { Category } from "../../database/schemas/category.schema";
 import { TemplateDto, EditTemplateDto } from "./template.dto";
+import { importBuiltIns, supportsDesign } from "./built-ins";
 import { CatalogTemplate } from "./template.schema";
 
 @Injectable()
@@ -16,6 +17,10 @@ export class TemplatesService {
     @InjectModel(CatalogTemplate.name) private readonly templates: Model<CatalogTemplate>,
     @InjectModel(Category.name) private readonly categories: Model<Category>
   ) {}
+
+  installBuiltIns() {
+    return importBuiltIns(this.categories, this.templates);
+  }
 
   list() {
     return this.templates
@@ -36,22 +41,35 @@ export class TemplatesService {
       })
       .sort({ updatedAt: -1 })
       .lean();
-    return records.map(
-      ({ id, name, categoryId, style, previewImage, priceCents, revision, design }) => {
-        const category = active.get(categoryId)!;
-        return {
+    return records
+      .filter((item) => supportsDesign(item.id, item.designRevision))
+      .map(
+        ({
           id,
           name,
-          ceremony: category.name,
-          occasion: category.slug,
+          categoryId,
           style,
           previewImage,
           priceCents,
           revision,
-          ...(includeDesign && id && design ? { design } : {}),
-        };
-      }
-    );
+          designRevision,
+          design,
+        }) => {
+          const category = active.get(categoryId)!;
+          return {
+            id,
+            name,
+            ceremony: category.name,
+            occasion: category.slug,
+            style,
+            previewImage,
+            priceCents,
+            revision,
+            ...(designRevision !== undefined && { designRevision }),
+            ...(includeDesign && id && design ? { design } : {}),
+          };
+        }
+      );
   }
 
   private async checkCategory(dto: TemplateDto) {

@@ -1,8 +1,9 @@
+import { paletteIds, titleFonts } from "./appearance-options";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { Schema as MongoSchema, Types } from "mongoose";
 
 @Schema({ _id: false })
-class InvitationEvent {
+class EventDetails {
   @Prop({ required: true, maxlength: 100 })
   eventName!: string;
 
@@ -23,6 +24,54 @@ class InvitationEvent {
 
   @Prop({ maxlength: 50 })
   province?: string;
+
+  @Prop({ maxlength: 2048 })
+  mapUrl?: string;
+}
+
+@Schema({ _id: false })
+class Activity extends EventDetails {
+  @Prop({ required: true })
+  id!: string;
+}
+
+@Schema({ _id: false })
+class InvitationEvent extends EventDetails {
+  @Prop({ maxlength: 80 })
+  timeZone?: string;
+
+  @Prop({ type: [SchemaFactory.createForClass(Activity)], default: undefined })
+  activities?: Activity[];
+}
+
+@Schema({ _id: false })
+class Appearance {
+  @Prop({ enum: titleFonts }) font?: string;
+  @Prop({ type: [String], default: undefined }) sections?: string[];
+  @Prop({ maxlength: 100 }) hosts!: string;
+  @Prop({ maxlength: 180 }) message!: string;
+  @Prop({ required: true, enum: paletteIds }) palette!: number;
+  @Prop({ required: true, enum: ["top", "center", "bottom"] }) placement!: string;
+  @Prop({ required: true, enum: ["small", "regular", "large"] }) size!: string;
+  @Prop({ required: true }) motion!: boolean;
+  @Prop({ required: true }) artwork!: boolean;
+}
+
+const AppearanceSchema = SchemaFactory.createForClass(Appearance);
+
+@Schema({ _id: false })
+export class PublishedInvitation {
+  @Prop({ required: true })
+  templateId!: string;
+
+  @Prop()
+  designRevision?: number;
+
+  @Prop({ type: SchemaFactory.createForClass(InvitationEvent), required: true })
+  event!: InvitationEvent;
+
+  @Prop({ type: AppearanceSchema })
+  appearance?: Appearance;
 }
 
 @Schema({ _id: false })
@@ -141,6 +190,9 @@ export class Invitation {
 
   @Prop({ type: MongoSchema.Types.Mixed, immutable: true })
   templateSnapshot?: Record<string, unknown>;
+
+  @Prop({ type: AppearanceSchema })
+  appearance?: Appearance;
 
   @Prop({ required: true, maxlength: 150 })
   title!: string;

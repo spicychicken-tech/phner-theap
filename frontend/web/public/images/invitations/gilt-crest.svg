@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64">
+  <g id="sprig">
+    <path d="M120 51Q61 53 13 37Q63 56 120 54ZM120 57H25L4 55H120Z"/>
+    <g id="leaf"><path d="M0 0Q-12 -3 -11 -15Q-1 -13 0 0ZM1 0Q-4 -9 4 -12Q8 -7 1 0Z"/></g>
+    <use href="#leaf" x="37" y="43"/><use href="#leaf" x="48" y="46"/><use href="#leaf" x="59" y="48"/><use href="#leaf" x="70" y="49"/>
+    <path d="M78 46C61 29 80 24 66 14C87 17 89 36 78 46ZM82 46C85 37 95 35 100 41C96 47 90 50 82 46Z"/>
+    <path d="M104 44C87 54 80 30 94 29C102 28 101 38 96 37C90 36 99 30 94 32C88 37 98 46 105 38C112 28 100 18 91 16C112 12 120 33 104 44Z"/>
+    <circle cx="26" cy="39" r="3"/><circle cx="74" cy="27" r="2"/>
+  </g>
+  <use href="#sprig" transform="translate(240 0) scale(-1 1)"/>
+  <path fill-rule="evenodd" d="M120 1Q144 28 120 45Q96 28 120 1ZM120 13Q109 29 120 35Q131 29 120 13Z"/>
+  <path d="M120 19l4 8 -4 5 -4 -5ZM120 36l9 10 -9 8 -9 -8ZM120 54l5 5 -5 5 -5 -5Z"/>
+</svg>

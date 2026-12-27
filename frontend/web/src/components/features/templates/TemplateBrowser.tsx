@@ -1,35 +1,22 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { localizePath, type Locale } from "@/i18n/config";
 import type { TemplateChoice } from "@/lib/invitations";
-import { InvitationCover } from "./InvitationCover";
-import { useRef, useState } from "react";
-import { ArrowUpRight, Grid3X3, LayoutGrid, List, Search, Sparkles, X } from "lucide-react";
+import { builtInFor } from "@/lib/templates/builtins";
+import { DesignCard, sampleCard } from "./DesignCard";
+import { useState } from "react";
+import { ArrowUpRight, Grid3X3, LayoutGrid, List, Search } from "lucide-react";
 import type { Messages } from "@/i18n/messages";
-import { designs, royalLotus } from "@/lib/templates/catalog";
-import { LotusEnvelope } from "./LotusEnvelope";
+import { TemplatePreview } from "./TemplatePreview";
 import styles from "@/styles/TemplateGallery.module.css";
 
 export type PublishedTemplate = TemplateChoice & { occasion: string; style: string; priceCents: number };
 
-function presetFor(item: PublishedTemplate) {
-  const design = designs.find((d) => d.id === item.id);
-  if (!design) return;
-  const originalImage =
-    design.preset === "photo-cover"
-      ? design.thumbnail
-      : design.preset === "lotus-envelope"
-        ? royalLotus.assets.splash
-        : "/images/templates/" + design.id + ".svg";
-  return originalImage === item.previewImage ? design : undefined;
-}
-
-function Cover({ item }: { item: PublishedTemplate }) {
-  const design = presetFor(item);
-  if (design) return <InvitationCover design={design} />;
+function Cover({ item, locale }: { item: PublishedTemplate; locale: Locale }) {
+  const design = builtInFor(item);
+  if (design) return <DesignCard {...sampleCard(design, locale)} />;
   return (
     <span className={styles.cover}>
       <Image src={item.previewImage} alt="" fill unoptimized />
@@ -49,9 +36,6 @@ export function TemplateBrowser({
   featured?: boolean;
 }) {
   const router = useRouter();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [selected, setSelected] = useState<PublishedTemplate | null>(null);
-
   const [query, setQuery] = useState("");
   const [tone, setTone] = useState("all");
   const [occasion, setOccasion] = useState("all");
@@ -59,7 +43,7 @@ export function TemplateBrowser({
   const term = query.trim().toLowerCase();
   const matches = (catalog ?? []).filter(
     (item) =>
-      (tone === "all" || designs.find((d) => d.id === item.id)?.tone === tone) &&
+      (tone === "all" || builtInFor(item)?.tone === tone) &&
       [item.name.en, item.name.km, item.style, item.ceremony[locale]].some((value) =>
         value.toLowerCase().includes(term)
       )
@@ -69,7 +53,7 @@ export function TemplateBrowser({
     ...(catalog ?? []).map((item) => [item.occasion, item.ceremony[locale]] as const),
   ]);
   const visible = featured
-    ? (catalog ?? []).filter((item) => designs.some((d) => d.id === item.id && d.featured))
+    ? (catalog ?? []).slice(0, 3)
     : matches.filter((item) => occasion === "all" || item.occasion === occasion);
   if (catalog === null)
     return (
@@ -164,17 +148,11 @@ export function TemplateBrowser({
       >
         {visible.map((design) => (
           <li className={styles.card} key={design.id}>
-            <button
-              className={styles.open}
-              aria-label={`${copy.preview} — ${design.name[locale]}`}
-              aria-haspopup="dialog"
-              onClick={() => {
-                setSelected(design);
-                dialog.current?.showModal();
-              }}
-            >
+            <TemplatePreview template={design} locale={locale} className={styles.open}
+              selectTemplate={localizePath(locale, "/invitations?new=1&template=" + encodeURIComponent(design.id))}
+              studioHref={builtInFor(design) ? localizePath(locale, `/studio/${design.id}`) : `/${locale}/editor/demo?template=${encodeURIComponent(design.id)}&title=${encodeURIComponent(design.name[locale])}&palette=${encodeURIComponent(design.style)}`}>
               <span className={styles.button}>
-                <Cover item={design} />
+                <span aria-hidden="true" className="contents"><Cover item={design} locale={locale} /></span>
                 <span className={styles.action}>
                   <span>
                     {copy.preview}
@@ -197,43 +175,10 @@ export function TemplateBrowser({
                       : "Free",
                 ].join(" · ")}
               </span>
-            </button>
+            </TemplatePreview>
           </li>
         ))}
       </ul>
-      <dialog
-        ref={dialog}
-        className={styles.dialog}
-        aria-label={selected?.name[locale]}
-        onClose={() => setSelected(null)}
-      >
-        {selected && presetFor(selected)?.preset === "lotus-envelope" ? (
-          <LotusEnvelope design={royalLotus} copy={copy.lotusPreview} />
-        ) : (
-          selected && <Cover item={selected} />
-        )}
-        {selected && (
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-            <Link
-              className={styles.useTemplate}
-              href={localizePath(locale, "/invitations/create/" + encodeURIComponent(selected.id))}
-            >
-              {locale === "km" ? "ប្រើគំរូនេះ" : "Use this template"}
-            </Link>
-            <Link
-              href={`/${locale}/editor/demo?template=${encodeURIComponent(selected.id)}&title=${encodeURIComponent(selected.name[locale])}&palette=${encodeURIComponent(selected.style)}`}
-              onClick={() => dialog.current?.close()}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#48232d] bg-white px-4 py-2 text-xs font-semibold text-[#48232d] transition hover:bg-[#fff7f6]"
-            >
-              <Sparkles size={14} aria-hidden />
-              <span>{locale === "km" ? "សាកល្បងរចនា" : "Try Studio"}</span>
-            </Link>
-          </div>
-        )}
-        <button aria-label={copy.close} onClick={() => dialog.current?.close()}>
-          <X />
-        </button>
-      </dialog>
     </>
   );
 }

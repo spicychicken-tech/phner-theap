@@ -46,6 +46,28 @@ describe("Invitation creation", () => {
     published: jest.fn().mockResolvedValue([{ id: input.templateId }]),
   } as unknown as TemplatesService);
 
+  it("rejects yesterday for events and activities but accepts the local calendar day", () => {
+    jest.useFakeTimers().setSystemTime(new Date("2027-01-01T17:05:00Z"));
+    try {
+      const today = { ...input.event, eventDate: "2027-01-02" };
+      const yesterday = { ...input.event, eventDate: "2027-01-01" };
+      expect(() => service.validateEventWindow(today)).not.toThrow();
+      expect(() => service.validateEventWindow(yesterday)).toThrow(BadRequestException);
+      expect(() =>
+        service.validateEventWindow({ ...yesterday, timeZone: "America/New_York" })
+      ).not.toThrow();
+      expect(() =>
+        service.validateEventWindow({
+          ...today,
+          timeZone: "Asia/Phnom_Penh",
+          activities: [{ ...yesterday, id: "reception" }],
+        })
+      ).toThrow(BadRequestException);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it("returns checked details without generating an invitation ID", async () => {
     await expect(service.validate(input)).resolves.toEqual({ valid: true, data: input });
   });

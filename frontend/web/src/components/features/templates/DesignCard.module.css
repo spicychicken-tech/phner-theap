@@ -1,0 +1,69 @@
+.card {
+  display: grid;
+  width: 100%;
+  min-height: 100%;
+  aspect-ratio: 9/16;
+  container-type: inline-size;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  text-align: center;
+  font-family: Georgia, "Noto Serif Khmer", "Khmer OS", serif;
+  line-height: 1.45;
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 55cqw 12cqw;
+  gap: 3.2cqw;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.copy > * { max-width: 100%; }
+.copy[data-placement="top"] { justify-content: flex-start; }
+.copy[data-placement="bottom"] { justify-content: flex-end; }
+.heading, .date { font: 600 3.65cqw/1.65 system-ui, sans-serif; letter-spacing: .48cqw; text-transform: uppercase; }
+.card:lang(km) .heading, .card:lang(km) .date { letter-spacing: 0; font-size: 4cqw; }
+.title { line-height: 1.12; text-wrap: balance; }
+.card:lang(km) .title { line-height: 1.55; }
+.hosts { font-size: 4.4cqw; }
+.message { font-size: 3.6cqw; white-space: pre-line; line-height: 1.65; }
+.divider { display: block; border-top: 1px solid; width: 16cqw; }
+.card[data-style="bloom"] .title { font-style: italic; }
+.card[data-style="bloom"] .divider { width: 2cqw; height: 2cqw; background: currentColor; transform: rotate(45deg); }
+.card[data-style="page"] .copy { margin-block: 51cqw 40cqw; }
+.card[data-style="page"] .title { text-transform: uppercase; letter-spacing: -.2cqw; }
+.card[data-style="gift"] .title { font-family: system-ui, sans-serif; font-weight: 900; transform: rotate(-4deg); }
+.card[data-style="gift"] .date { color: #1d2354; background: #ffce55; padding: 1cqw 4cqw; border-radius: 10cqw; }
+.card[data-style="curtain"] .heading { border-bottom: 1px solid; padding-bottom: 2cqw; }
+.card[data-style="portal"] .copy { align-items: flex-start; text-align: left; margin: 56cqw 12cqw; font-family: system-ui, sans-serif; }
+.card[data-style="portal"] .title { font-weight: 800; }
+.card[data-style="portal"] .divider { display: none; }
+.stage { position: relative; overflow: hidden; perspective: 900px; background: #19151a; }
+.play {
+  position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%); cursor: pointer;
+}
+.stage[data-envelope="true"] .sheet { animation-direction: reverse; animation-duration: .8s; }
+.play span {
+  display: block;
+  white-space: nowrap; padding: .65rem 1rem; border-radius: 2rem; color: white;
+  font: 600 14px/1.5 system-ui, sans-serif; background: #211921e6; border: 1px solid #fff9;
+}
+.play:focus-visible span { outline: 3px solid #fff; outline-offset: 2px; }
+.stage[data-motion] .sheet { animation-duration: 1.35s; animation-fill-mode: both; }
+.stage[data-motion="doors"] .sheet { animation-name: doors; }
+.stage[data-motion="bloom"] .sheet { animation-name: bloom; }
+.stage[data-motion="page"] .sheet { transform-origin: left; animation-name: page; }
+.stage[data-motion="gift"] .sheet { animation-name: gift; }
+.stage[data-motion="curtain"] .sheet { animation-name: curtain; }
+.stage[data-motion="portal"] .sheet { animation-name: portal; }
+@keyframes doors { 0% {clip-path: inset(0 50%)} 100% {clip-path: inset(0)} }
+@keyframes bloom { 0% {clip-path: circle(0%); transform: scale(1.2) rotate(7deg)} 100% {clip-path: circle(80%)} }
+@keyframes page { from { transform: rotateY(-95deg); opacity: 0; } }
+@keyframes gift { 0% { transform: translateY(80%) scale(.3) rotate(12deg); opacity: 0 } 55% { transform: translateY(-3%) scale(1.03) rotate(-3deg) } }
+@keyframes curtain { 0% {clip-path: inset(48% 0 52% round 50%)} 100% {clip-path: inset(0)} }
+@keyframes portal { 0% { transform: translateZ(-680px) rotateX(28deg); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-motion] .sheet { animation-duration: 1ms; }
+}

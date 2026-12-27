@@ -99,8 +99,8 @@ export const en = {
     ],
     updates: [
       [
-        "Six wedding designs",
-        "Explore floral covers from Orchid to Jade Fern. Select any card to see its full invitation cover."
+        "Ten bilingual invitations",
+        "Choose a celebration, open a cover and explore the programme in Khmer or English."
       ],
       [
         "A faster way to browse",
@@ -176,11 +176,13 @@ export const en = {
     time: "Time",
     venueName: "Venue name",
     address: "Address",
+    mapUrl: "Google Maps link",
     province: "Province",
     optional: "(optional)",
     required: "This field is required.",
     invalid: "Enter a valid date or time.",
     order: "Choose a time after the start time.",
+    past: "Choose today or a future date.",
     requiredTemplate: "Choose a template.",
     unavailable: "This template is unavailable. Choose another one.",
     privateDraft: "Only you can see this draft.",

@@ -15,13 +15,17 @@ import { UpdateInvitationDto } from "./dto/update-invitation.dto";
 import { Invitation } from "./invitation.schema";
 import { InvitationsService } from "./invitations.service";
 
-type InvitationSummaryDoc = Pick<Invitation, "templateId" | "title" | "status" | "event"> & {
+type InvitationSummaryDoc = Pick<
+  Invitation,
+  "templateId" | "title" | "status" | "event" | "appearance" | "templateSnapshot" | "finalizedAt"
+> & {
   slug?: string;
   _id: Types.ObjectId;
 };
 
 const ACTIVE_INVITATION_STATUSES = ["draft", "published"] as const;
-const SUMMARY_FIELDS = "_id templateId title status event slug";
+const SUMMARY_FIELDS =
+  "_id templateId title status event slug appearance templateSnapshot.designRevision finalizedAt";
 
 @Injectable()
 export class InvitationDraftsService {
@@ -47,11 +51,23 @@ export class InvitationDraftsService {
     };
   }
 
-  private serializeSummary({ slug, _id, templateId, title, status, event }: InvitationSummaryDoc) {
+  private serializeSummary({
+    slug,
+    _id,
+    templateId,
+    title,
+    status,
+    event,
+    appearance,
+    templateSnapshot,
+    finalizedAt,
+  }: InvitationSummaryDoc) {
+    const revision = templateSnapshot?.designRevision;
     return {
       id: _id.toHexString(),
       ...(status === "published" && slug ? { slug } : {}),
       templateId,
+      ...(!finalizedAt && typeof revision === "number" && { designRevision: revision, appearance }),
       title,
       status,
       event,
@@ -65,6 +81,7 @@ export class InvitationDraftsService {
       hostId: new Types.ObjectId(hostId),
       templateId,
       templateSnapshot,
+      appearance: input.appearance,
       title,
       event,
       status: "draft",
@@ -129,7 +146,13 @@ export class InvitationDraftsService {
     const updated = await this.invitations
       .findOneAndUpdate(
         this.ownershipFilter(hostId, id),
-        { $set: { title: input.title, event: input.event } },
+        {
+          $set: {
+            title: input.title,
+            event: input.event,
+            ...(input.appearance && { appearance: input.appearance }),
+          },
+        },
         { new: true }
       )
       .select(SUMMARY_FIELDS)
@@ -186,15 +209,35 @@ export class InvitationDraftsService {
     const record = await this.invitations
       .findOne({ slug, status: "published", deletedAt: null })
       .select(
-        "templateId title event.eventName event.eventDate event.startTime event.venueName design templateSnapshot.design"
+        "templateId title event appearance design templateSnapshot.design templateSnapshot.designRevision"
       )
       .lean()
       .exec();
     if (!record) throw new NotFoundException("Invitation not found");
+    const revision = record.templateSnapshot?.designRevision;
+    const designRevision = typeof revision === "number" ? revision : undefined;
+    const { eventName, eventDate, startTime, venueName } = record.event;
+    const programmeHidden =
+      record.appearance?.sections && !record.appearance.sections.includes("programme");
+    const { endTime, address, province, mapUrl, timeZone, activities } = record.event;
     return {
       templateId: record.templateId,
-      title: record.title,
-      event: record.event,
+      title: designRevision ? eventName : record.title,
+      event: {
+        eventName,
+        eventDate,
+        startTime,
+        venueName,
+        ...(designRevision && {
+          endTime,
+          address,
+          province,
+          mapUrl,
+          timeZone,
+          activities: programmeHidden ? undefined : activities,
+        }),
+      },
+      ...(designRevision && { designRevision, appearance: record.appearance }),
       design: record.design,
       templateDesign: record.design ? undefined : record.templateSnapshot?.design,
     };

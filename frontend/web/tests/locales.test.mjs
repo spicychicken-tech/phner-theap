@@ -36,8 +36,19 @@ for (const { locale, alternate, title, navigation, heading, footer } of localize
     const html = await response.text();
     const callout = html.match(/<section[^>]+aria-labelledby="callout-title"[\s\S]*?<\/section>/)?.[0] ?? "";
     const links = [...callout.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-    assert.deepEqual(links.map((link) => link[1]), [`/${locale}/templates`, `/${locale}/invitations/create`]);
+    assert.deepEqual(links.map((link) => link[1]), [`/${locale}/templates`, `/${locale}/invitations?new=1`]);
     assert.ok(links[1][2].includes(locale === "km" ? "បង្កើតធៀបដោយឥតគិតថ្លៃ" : "Create free invitation"));
+  });
+
+  test(`/${locale} redirects both legacy create links into the invitation studio`, async () => {
+    for (const suffix of ["", "/ivory-vow"]) {
+      const response = await fetch(new URL(`/${locale}/invitations/create${suffix}`, baseUrl), { redirect: "manual" });
+      assert.equal(response.status, 307);
+      const target = new URL(response.headers.get("location"), baseUrl);
+      assert.equal(target.pathname, `/${locale}/invitations`);
+      assert.equal(target.searchParams.get("new"), "1");
+      assert.equal(target.searchParams.get("template"), suffix ? "ivory-vow" : null);
+    }
   });
 
   test(`/${locale} renders localized HTML and links to both languages`, async () => {

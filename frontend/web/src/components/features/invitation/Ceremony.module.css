@@ -1,0 +1,116 @@
+.ceremony {
+  text-align: center;
+  color: var(--deep);
+  background: var(--pale);
+  overflow-wrap: anywhere;
+  font: 400 16px/1.8 "Kantumruy Pro", system-ui, sans-serif;
+}
+.hero {
+  padding: clamp(48px, 9vw, 100px) 20px;
+  background-color: var(--paper);
+  color: var(--ink);
+  background-image: radial-gradient(ellipse at center, transparent 32%, #0001),
+    repeating-linear-gradient(45deg, transparent 0 41px, color-mix(in srgb, var(--accent) 8%, transparent) 42px, transparent 43px),
+    repeating-linear-gradient(-45deg, transparent 0 41px, color-mix(in srgb, var(--accent) 8%, transparent) 42px, transparent 43px);
+  border-bottom: 3px double var(--accent);
+}
+.photos {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 44px minmax(0, 285px) 44px;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 38px;
+}
+.photos button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  cursor: pointer;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+}
+.photos button:hover { background: #8882; }
+.hero img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 4px solid var(--paper);
+  border-radius: 50% 50% 6px 6px / 36% 36% 6px 6px;
+  outline: 2px solid var(--accent);
+  box-shadow: 0 14px 36px #0003;
+}
+.hero p { letter-spacing: .14em; text-transform: uppercase; font-size: 14px; }
+.hero:lang(km) p { letter-spacing: normal; font-size: 18px; }
+.hero h1, .ceremony h2 {
+  font: 400 clamp(25px, 4vw, 36px)/1.5 "Palatino Linotype", Georgia, "Noto Serif Khmer", serif;
+  text-wrap: balance;
+  margin: 8px auto;
+}
+.hero h1 { max-width: 20em; font-size: clamp(34px, 6vw, 62px); }
+.hero h1::after, .body > div + div::before {
+  display: block;
+  content: "◇  ✦  ◇";
+  font: 18px/1.5 Georgia, serif;
+  margin: 24px auto 0;
+}
+.body {
+  margin: auto;
+  max-width: 680px;
+  padding: 44px clamp(16px, 5vw, 56px) 72px;
+  border-inline: 1px solid color-mix(in srgb, var(--deep) 15%, transparent);
+}
+.body > div + div::before { margin: 30px auto; }
+.greeting {
+  border: 1px solid color-mix(in srgb, var(--deep) 28%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--deep) 16%, transparent);
+  outline-offset: -8px;
+  padding: 32px 24px;
+  background: #ffffff9c;
+  box-shadow: 0 12px 26px #49250212;
+}
+.greeting strong { display: block; margin-top: 14px; }
+.calendar, .countdown {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: center;
+  max-width: 385px;
+  margin: 24px auto;
+  font-variant-numeric: tabular-nums;
+}
+.calendar b { font-size: 13px; padding-bottom: 8px; }
+.calendar span { justify-self: center; line-height: 34px; width: 34px; }
+.calendar [data-selected="true"], .links a:first-child {
+  color: var(--pale);
+  background: var(--deep);
+  border-radius: 99px;
+}
+.countdown { grid-template-columns: repeat(4, 1fr); font-size: 13px; min-height: 84px; }
+.countdown b {
+  display: block;
+  width: 52px;
+  line-height: 50px;
+  margin: 0 auto 6px;
+  border-radius: 50%;
+  border: 1px solid;
+  font-size: 18px;
+}
+.venue { margin-top: 44px; }
+.venue > svg { margin: auto; }
+.venue > div { justify-content: center; }
+.links { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px auto 8px; }
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 20px;
+  border: 1px solid var(--deep);
+  font-size: 14px;
+  border-radius: 99px;
+}
+.links a:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero { animation: unfold .55s ease-out both; }
+  @keyframes unfold { from { opacity: 0; transform: translateY(12px); } }
+}
