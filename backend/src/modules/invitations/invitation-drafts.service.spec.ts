@@ -111,6 +111,22 @@ describe("InvitationDraftsService (PT-027)", () => {
     await expect(service.publishedCard(slug)).rejects.toThrow(NotFoundException);
   });
 
+  it("keeps a hidden programme private and returns the pinned cover", async () => {
+    const { service, findOneMock } = makeSubject();
+    findOneMock.mockReturnValue(
+      createQueryChain({
+        title: "Private draft label",
+        templateSnapshot: { designRevision: 1 },
+        event: { ...baseEvent, activities: [{ eventName: "Private dinner" }] },
+        appearance: { sections: ["details"] },
+      })
+    );
+    const result = await service.publishedCard("3ba7b810-9dad-41d1-80b4-00c04fd430c8");
+    expect(result.designRevision).toBe(1);
+    expect(result.title).toBe(baseEvent.eventName);
+    expect(result.event.activities).toBeUndefined();
+  });
+
   it("rejects malformed invitation IDs before querying MongoDB", async () => {
     const { findOneMock, service } = makeSubject();
     await expect(service.findOne(hostId, "not-an-id")).rejects.toThrow(BadRequestException);
@@ -143,6 +159,26 @@ describe("InvitationDraftsService (PT-027)", () => {
       },
     ]);
     expect(paidInvitationIdsMock).toHaveBeenCalledWith(hostId, [invitationId]);
+  });
+
+  it("returns the saved cover settings and revision in the host list", async () => {
+    const { findMock, service } = makeSubject();
+    const appearance = { hosts: "First & Second", palette: 1 };
+    findMock.mockReturnValue(
+      createQueryChain([
+        {
+          _id: new Types.ObjectId(invitationId),
+          templateId: "emerald-silk",
+          templateSnapshot: { designRevision: 1 },
+          status: "draft",
+          event: baseEvent,
+          appearance,
+        },
+      ])
+    );
+    const [record] = await service.list(hostId);
+    expect(record).toMatchObject({ appearance, designRevision: 1 });
+    expect(record).not.toHaveProperty("templateSnapshot");
   });
 
   it("moves a legacy unpaid published invitation back to drafts", async () => {

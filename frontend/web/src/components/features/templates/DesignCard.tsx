@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import type { Locale } from "@/i18n/config";
+import { formatInvitationDate } from "@/lib/invitation-form";
+import { coverMonogram } from "@/lib/published-invitation";
 import { artwork } from "@/lib/templates/builtins";
 import { defaults, type Appearance, type BuiltIn } from "@/lib/templates/builtins/types";
 import styles from "./DesignCard.module.css";
+import envelope from "./Envelope.module.css";
 
 export const paletteFilters = ["none", "hue-rotate(80deg)", "hue-rotate(218deg)"];
 
@@ -17,7 +20,7 @@ export type CardProps = {
 };
 
 export function sampleCard(design: BuiltIn, locale: Locale): CardProps {
-  return { design, locale, title: design.sample[locale], date: "18 · 12 · 2027" };
+  return { design, locale, title: design.sample[locale], date: "2027-12-18" };
 }
 
 export function DesignCard({ design, locale, title, date, appearance = defaults }: CardProps) {
@@ -37,14 +40,41 @@ export function DesignCard({ design, locale, title, date, appearance = defaults 
         <span className={styles.title} style={{ fontSize: fontSize + "cqw" }}>{title}</span>
         {hosts && <span className={styles.hosts}>{hosts}</span>}
         <span className={styles.divider} style={{ color: accent }} aria-hidden="true" />
-        {date && <span className={styles.date}>{date}</span>}
+        {date && <span className={styles.date}>{formatInvitationDate(date, locale, "long")}</span>}
         {message && <span className={styles.message}>{message}</span>}
       </span>
     </span>
   );
 }
 
-export function AnimatedCard({ onOpen, ...props }: CardProps & { onOpen?: () => void }) {
+function Envelope({ design, title, date, locale, guest, appearance = defaults }: CardProps & { guest?: string }) {
+  const km = locale === "km";
+  const { paper, ink, accent } = design.theme;
+  return (
+    <div className={envelope.cover} lang={locale} data-art={appearance.artwork}
+      data-placement={appearance.placement} data-font={appearance.font} data-size={appearance.size}
+      style={{ "--paper": paper, "--ink": ink, "--accent": accent, filter: paletteFilters[appearance.palette] } as CSSProperties}>
+      <div className={envelope.frame} aria-hidden><i /><i /><i /><i /></div>
+      <div className={envelope.copy}>
+        <div className={envelope.crest} aria-hidden />
+        <p>{design.heading[locale]}</p>
+        <h1>{title}</h1>
+        {appearance.hosts && <strong>{appearance.hosts}</strong>}
+        {date && <time dateTime={date}>{formatInvitationDate(date, locale, "long")}</time>}
+        {appearance.message && <p className={envelope.message}>{appearance.message}</p>}
+      </div>
+      <div className={envelope.plaque}>
+        <span>{km ? "សូមគោរពអញ្ជើញ" : "Respectfully inviting"}</span>
+        <b>{guest || (km ? "ភ្ញៀវកិត្តិយស" : "Honored Guest")}</b>
+      </div>
+      <div className={envelope.ribbon} aria-hidden>
+        <div className={envelope.seal}>{coverMonogram(title)}</div>
+      </div>
+    </div>
+  );
+}
+
+export function AnimatedCard({ onOpen, guest, ...props }: CardProps & { onOpen?: () => void; guest?: string }) {
   const [opening, setOpening] = useState(false);
   const km = props.locale === "km";
   const finish = () => {
@@ -52,21 +82,21 @@ export function AnimatedCard({ onOpen, ...props }: CardProps & { onOpen?: () => 
     onOpen?.();
   };
   return (
-    <div className={styles.stage} data-motion={opening ? props.design.opening : undefined}>
+    <div className={styles.stage} data-envelope={!!onOpen} data-motion={opening ? props.design.opening : undefined}>
       <div className={styles.sheet} onAnimationEnd={(event) => {
         if (event.target === event.currentTarget && opening) finish();
       }}>
-        <DesignCard {...props} />
+        {onOpen ? <Envelope {...props} guest={guest} /> : <DesignCard {...props} />}
       </div>
       {(onOpen || props.appearance?.motion !== false) && (
-        <button type="button" className={styles.play} onClick={() => {
+        <button type="button" className={onOpen ? envelope.open : styles.play} onClick={() => {
           if (opening || props.appearance?.motion === false ||
             window.matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
           else setOpening(true);
         }}>
-          {opening ? (km ? "រំលង" : "Skip") : onOpen
+          <span>{opening ? (km ? "រំលង" : "Skip") : onOpen
             ? (km ? "បើកធៀប" : "Open invitation")
-            : (km ? "មើលចលនា" : "Play animation")}
+            : (km ? "មើលចលនា" : "Play animation")}</span>
         </button>
       )}
     </div>

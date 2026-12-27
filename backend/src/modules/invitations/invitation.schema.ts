@@ -190,6 +190,9 @@ export class Invitation {
   @Prop({ type: MongoSchema.Types.Mixed, immutable: true })
   templateSnapshot?: Record<string, unknown>;
 
+  @Prop({ type: AppearanceSchema })
+  appearance?: Appearance;
+
   @Prop({ required: true, maxlength: 150 })
   title!: string;
 

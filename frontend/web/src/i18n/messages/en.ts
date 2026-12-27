@@ -99,8 +99,8 @@ export const en = {
     ],
     updates: [
       [
-        "Six wedding designs",
-        "Explore floral covers from Orchid to Jade Fern. Select any card to see its full invitation cover."
+        "Ten bilingual invitations",
+        "Choose a celebration, open a cover and explore the programme in Khmer or English."
       ],
       [
         "A faster way to browse",

@@ -1,3 +1,5 @@
+import { Ceremony } from "./Ceremony";
+import type { BuiltIn } from "@/lib/templates/builtins/types";
 import { Fragment, type ReactNode } from "react";
 import { Calendar, Clock, ExternalLink, MapPin, Sparkles } from "lucide-react";
 import type { Locale } from "@/i18n/config";
@@ -21,12 +23,17 @@ export function InvitationSections({
   locale,
   guestDisplayName,
   share,
+  design,
 }: {
+  design?: BuiltIn;
   invitation: GuestInvitation;
   locale: Locale;
   guestDisplayName: string;
   share: ReactNode;
 }) {
+  if (design) {
+    return <Ceremony {...{ invitation, locale, guestDisplayName, share, design }} />;
+  }
   const isKhmer = locale === "km";
   const mapsUrl = invitation.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     invitation.mapsQuery

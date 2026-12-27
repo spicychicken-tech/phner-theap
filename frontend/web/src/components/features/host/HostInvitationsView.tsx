@@ -780,6 +780,7 @@ export function HostInvitationsView() {
             {/* Left Rail */}
             <div className="space-y-4">
               <InvitationStudioPhonePreview
+                draft={activeInvitation.draft}
                 locale={locale}
                 title={displayTitle}
                 category={displayCategory}
@@ -1160,6 +1161,7 @@ export function HostInvitationsView() {
       {activeTab === "design" ? (
         <div className="grid gap-5 lg:grid-cols-[290px_1fr]">
           <InvitationStudioPhonePreview
+            draft={activeInvitation.draft}
             locale={locale}
             title={displayTitle}
             category={displayCategory}
@@ -1174,7 +1176,7 @@ export function HostInvitationsView() {
                 {isKhmer ? "ការរចនាបច្ចុប្បន្ន" : "CURRENT DESIGN"}
               </p>
               <h2 className="mt-1 font-[var(--font-display)] text-xl font-bold text-[#231d18]">
-                {activeInvitation.draft?.templateId || "royal-lotus"}
+                {activeInvitation.draft?.templateId || displayCategory}
               </h2>
               <p className="mt-1 text-sm text-[#746a61]">
                 {isKhmer

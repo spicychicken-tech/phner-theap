@@ -19,6 +19,9 @@ import { useHostSession } from "./host-session-context";
 import { InvitationEventForm, InvitationReview } from "./InvitationEventForm";
 import { InvitationStepper } from "./InvitationStepper";
 import { InvitationTemplateSelector, SelectedTemplate } from "./InvitationTemplateSelector";
+import { builtInFor } from "@/lib/templates/builtins";
+import { consumeDesign, type StudioTransfer } from "@/lib/templates/builtins/studio-transfer";
+import { TemplatePreview } from "../templates/TemplatePreview";
 
 type Stage =
   { step: "template" | "details"; review?: never } | { step: "review"; review: InvitationDetails };
@@ -40,6 +43,7 @@ export function HostCreateInvitationView({
   const [options, setOptions] = useState<TemplateChoice[] | null>(null);
   const [templateId, setTemplateId] = useState(initialTemplateId);
   const [{ step, review }, setStage] = useState<Stage>({ step: "template" });
+  const [transfer, setTransfer] = useState<StudioTransfer>();
   const [errors, setErrors] = useState<FormErrors>({});
   const [failure, setFailure] = useState("");
   const [busyAction, setBusyAction] = useState<"validate" | "save" | "checkout" | null>(null);
@@ -54,14 +58,29 @@ export function HostCreateInvitationView({
     if (user.role !== "host") return;
     const controller = new AbortController();
     getCreationOptions(controller.signal)
-      .then(setOptions)
+      .then((items) => {
+        if (controller.signal.aborted) return;
+        const chosen = items.find(item => item.id === initialTemplateId);
+        if (chosen) {
+          const design = builtInFor(chosen);
+          if (design) {
+            try {
+              setTransfer(consumeDesign(sessionStorage, design.id, design.revision));
+            } catch {
+              setTransfer(undefined);
+            }
+          }
+          setStage({ step: "details" });
+        }
+        setOptions(items);
+      })
       .catch(() => {
         if (!controller.signal.aborted) {
           setFailure(copy.loadFailed);
         }
       });
     return () => controller.abort();
-  }, [copy.loadFailed, user.role]);
+  }, [copy.loadFailed, user.role, initialTemplateId]);
 
   function goTo(next: Stage) {
     setFailure("");
@@ -96,27 +115,21 @@ export function HostCreateInvitationView({
       if (action === "validate") {
         const review = await checkInvitation(details);
         goTo({ step: "review", review });
-      } else if (action === "save") {
-        if (persistedDraftId) {
-          await updateInvitationDraft(persistedDraftId, {
-            title: details.title,
-            event: details.event,
-          });
-        } else {
-          persistedDraftId = await createInvitationDraft(details);
-          setSavedDraftId(persistedDraftId);
-        }
-        resetForm();
-        router.replace(`${invitationsPath}?status=drafts&created=${persistedDraftId}`);
       } else {
         if (persistedDraftId) {
           await updateInvitationDraft(persistedDraftId, {
             title: details.title,
             event: details.event,
+            appearance: details.appearance,
           });
         } else {
           persistedDraftId = await createInvitationDraft(details);
           setSavedDraftId(persistedDraftId);
+        }
+        if (action === "save") {
+          resetForm();
+          router.replace(`${invitationsPath}?status=drafts&created=${persistedDraftId}`);
+          return;
         }
         await addInvitation(persistedDraftId);
         resetForm();
@@ -165,6 +178,12 @@ export function HostCreateInvitationView({
     }
     void processInvitation("validate", result.data);
   }
+
+  const design = selected && builtInFor(selected);
+  const initial = transfer && transfer.id === design?.id ? {
+    appearance: transfer.appearance,
+    event: { eventName: transfer.eventName, eventDate: transfer.eventDate, startTime: "", venueName: "" },
+  } : undefined;
 
   const templateError =
     templateId && !selected ? copy.unavailable : errors.templateId && copy.requiredTemplate;
@@ -228,6 +247,10 @@ export function HostCreateInvitationView({
                   selected={selected}
                   options={options}
                   onSelect={setTemplateId}
+                  onUse={(id) => {
+                    setTemplateId(id);
+                    goTo({ step: "details" });
+                  }}
                   error={templateError}
                 />
               </div>
@@ -239,9 +262,14 @@ export function HostCreateInvitationView({
                 />
               )}
               <div hidden={step !== "details"} className="space-y-5">
-                <InvitationEventForm locale={locale} errors={errors} />
+                <InvitationEventForm locale={locale} errors={errors} design={design} defaultValues={initial} />
               </div>
               {review && <InvitationReview locale={locale} details={review} />}
+              {review && selected && (
+                <TemplatePreview template={selected} locale={locale} details={review} className={`${secondary} self-start`}>
+                  {locale === "km" ? "មើលជាភ្ញៀវ" : "Preview as guest"}
+                </TemplatePreview>
+              )}
             </div>
             {failure && (
               <p role="alert" className="text-sm text-red-700">

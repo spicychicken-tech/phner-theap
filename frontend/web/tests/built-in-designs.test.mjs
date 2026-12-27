@@ -2,17 +2,30 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { readInvitation } from "../src/lib/invitation-form.ts";
-import { guestInvitation } from "../src/lib/published-invitation.ts";
+import { guestInvitation, sampleTemplateInvitation, coverMonogram } from "../src/lib/published-invitation.ts";
+import { collection } from "../src/lib/templates/builtins/collection.ts";
 import { consumeDesign, transferDesign } from "../src/lib/templates/builtins/studio-transfer.ts";
 
-const ids = ["royal-khmer", "eternal-bloom", "ivory-editorial", "confetti-pop", "dine-with-us", "executive-summit"];
+const ids = collection.map(design => design.id);
+const [example] = collection;
+
+test("template previews use the selected design and localize the sample programme", () => {
+  const template = { id: example.id, name: example.name, ceremony: example.heading, previewImage: "/cover.svg" };
+  const preview = sampleTemplateInvitation(template, "km", example);
+  assert.equal(preview.titleKm, example.sample.km);
+  assert.equal(preview.titleEn, example.sample.en);
+  assert.equal(preview.activities[0].eventName, example.programme[0].name.km);
+  assert.equal(preview.activities[0].eventDate, preview.eventDate);
+  const custom = sampleTemplateInvitation(template, "en");
+  assert.equal(custom.titleEn, template.name.en);
+  assert.deepEqual(custom.activities, []);
+});
 
 test("each shipped revision has bilingual content, distinct motion and local artwork", async () => {
   const openings = new Set();
   const css = await readFile(new URL("../src/components/features/templates/DesignCard.module.css", import.meta.url), "utf8");
   for (const id of ids) {
-    const definition = await import(`../src/lib/templates/builtins/${id}/v1.ts`);
-    const [design] = Object.values(definition);
+    const design = collection.find(item => item.id === id);
     assert.equal(design.id, id);
     assert.equal(design.revision, 1);
     assert.ok(design.programme.length >= 2);
@@ -25,7 +38,8 @@ test("each shipped revision has bilingual content, distinct motion and local art
     assert.match(svg, /viewBox="0 0 450 800"/);
     assert.doesNotMatch(svg, /<script|foreignObject|href="(?!#)/i);
   }
-  assert.equal(openings.size, ids.length);
+  assert.equal(new Set(ids).size, 10);
+  assert.equal(openings.size, 6);
 });
 
 test("host adjustments reach guest content and preserve disabled settings", () => {
@@ -78,4 +92,11 @@ test("the visible section order survives host editing, studio transfer and guest
     transferDesign(storage, {...draft, appearance: {...draft.appearance, sections}});
     assert.equal(consumeDesign(storage, ids[0], 1), undefined);
   }
+});
+
+test("the envelope seal uses names or initials and preserves Khmer clusters", () => {
+  assert.equal(coverMonogram("Malis & Dara"), "M & D");
+  assert.equal(coverMonogram("Our First Home"), "OH");
+  assert.equal(coverMonogram("សុខា និង ដារ៉ា"), "សុ & ដា");
+  assert.equal(coverMonogram("  "), "✦");
 });

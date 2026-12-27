@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 108" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="g"><stop stop-color="#806330"/><stop offset=".3" stop-color="#b69960"/><stop offset=".5" stop-color="#f7e8bc"/><stop offset=".76" stop-color="#ab894a"/><stop offset="1" stop-color="#715323"/></linearGradient>
+    <path id="edge" d="M7 54C34 39 19 6 56 6H304C341 6 326 39 353 54C326 69 341 102 304 102H56C19 102 34 69 7 54Z"/>
+  </defs>
+  <use href="#edge" fill="#fffdf7" stroke="url(#g)" stroke-width="5"/>
+  <use href="#edge" fill="none" stroke="#997a42" stroke-width="1.3" stroke-dasharray="1.3 2.6" transform="translate(16 10) scale(.911 .815)"/>
+</svg>

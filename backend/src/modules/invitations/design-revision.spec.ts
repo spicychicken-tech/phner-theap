@@ -31,10 +31,10 @@ function setup(id: string, designRevision?: unknown) {
 }
 
 it("pins the bundled design independently from the admin revision", async () => {
-  const { save, create } = setup("royal", 1);
+  const { save, create } = setup("crimson-courtyard", 1);
   await save();
   expect(create.mock.calls[0][0].templateSnapshot).toMatchObject({
-    id: "royal",
+    id: "crimson-courtyard",
     revision: 9,
     designRevision: 1,
   });

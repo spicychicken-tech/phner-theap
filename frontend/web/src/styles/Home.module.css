@@ -154,12 +154,12 @@
   padding: clamp(36px, 4vw, 72px) 6% 80px;
   min-height: 72svh;
 }
-.page h1 {
+.page h1:not(:where(dialog *)) {
   font: 500 clamp(38px, 4vw, 64px)/1.4 var(--font-en);
   text-align: center;
   margin-bottom: 32px;
 }
-.page h1:lang(km) { font-family: var(--font-khmer); }
+.page h1:not(:where(dialog *)):lang(km) { font-family: var(--font-khmer); }
 .reading { max-width: 760px; margin: auto; }
 .reading details, .reading article { border-bottom: 1px solid var(--line); padding: 20px 0; }
 .reading summary, .reading h2 { font-size: clamp(19px, 2vw, 26px); font-weight: 500; }

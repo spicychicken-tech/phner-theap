@@ -15,7 +15,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin: 43cqw 12cqw;
+  margin: 55cqw 12cqw;
   gap: 3.2cqw;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -23,7 +23,7 @@
 .copy > * { max-width: 100%; }
 .copy[data-placement="top"] { justify-content: flex-start; }
 .copy[data-placement="bottom"] { justify-content: flex-end; }
-.heading, .date { font: 600 3cqw/1.65 system-ui, sans-serif; letter-spacing: .48cqw; text-transform: uppercase; }
+.heading, .date { font: 600 3.65cqw/1.65 system-ui, sans-serif; letter-spacing: .48cqw; text-transform: uppercase; }
 .card:lang(km) .heading, .card:lang(km) .date { letter-spacing: 0; font-size: 4cqw; }
 .title { line-height: 1.12; text-wrap: balance; }
 .card:lang(km) .title { line-height: 1.55; }
@@ -35,18 +35,22 @@
 .card[data-style="page"] .copy { margin-block: 51cqw 40cqw; }
 .card[data-style="page"] .title { text-transform: uppercase; letter-spacing: -.2cqw; }
 .card[data-style="gift"] .title { font-family: system-ui, sans-serif; font-weight: 900; transform: rotate(-4deg); }
-.card[data-style="gift"] .date { background: #ffce55; padding: 1cqw 4cqw; border-radius: 10cqw; }
+.card[data-style="gift"] .date { color: #1d2354; background: #ffce55; padding: 1cqw 4cqw; border-radius: 10cqw; }
 .card[data-style="curtain"] .heading { border-bottom: 1px solid; padding-bottom: 2cqw; }
-.card[data-style="portal"] .copy { align-items: flex-start; text-align: left; margin: 56cqw 8cqw; font-family: system-ui, sans-serif; }
+.card[data-style="portal"] .copy { align-items: flex-start; text-align: left; margin: 56cqw 12cqw; font-family: system-ui, sans-serif; }
 .card[data-style="portal"] .title { font-weight: 800; }
 .card[data-style="portal"] .divider { display: none; }
 .stage { position: relative; overflow: hidden; perspective: 900px; background: #19151a; }
 .play {
-  position: absolute; bottom: 6%; left: 50%; transform: translateX(-50%); cursor: pointer;
+  position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%); cursor: pointer;
+}
+.stage[data-envelope="true"] .sheet { animation-direction: reverse; animation-duration: .8s; }
+.play span {
+  display: block;
   white-space: nowrap; padding: .65rem 1rem; border-radius: 2rem; color: white;
   font: 600 14px/1.5 system-ui, sans-serif; background: #211921e6; border: 1px solid #fff9;
 }
-.play:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.play:focus-visible span { outline: 3px solid #fff; outline-offset: 2px; }
 .stage[data-motion] .sheet { animation-duration: 1.35s; animation-fill-mode: both; }
 .stage[data-motion="doors"] .sheet { animation-name: doors; }
 .stage[data-motion="bloom"] .sheet { animation-name: bloom; }

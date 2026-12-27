@@ -66,7 +66,7 @@ export function LotusEnvelope({ copy, design, guest }: {
   return (
     <div data-lotus="" className={styles.preview}>
       {stage === "cover" ? (
-        <button className={styles.start} aria-label={copy.open}
+        <button type="button" className={styles.start} aria-label={copy.open}
           onClick={() => {
             setLoading(true);
             const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -87,7 +87,7 @@ export function LotusEnvelope({ copy, design, guest }: {
           ) : <LotusCover design={design} />}
         </button>
       ) : (
-        <button className={styles.back} aria-label={copy.back} onClick={() => setStage("cover")}>
+        <button type="button" className={styles.back} aria-label={copy.back} onClick={() => setStage("cover")}>
           <ArrowLeft size={19} />
         </button>
       )}
@@ -104,7 +104,7 @@ export function LotusEnvelope({ copy, design, guest }: {
         </div>
       )}
       {(opening || film) && (
-        <button className={styles.skip} onClick={showDetails}>{copy.skip}</button>
+        <button type="button" className={styles.skip} onClick={showDetails}>{copy.skip}</button>
       )}
       {film && (
         <>

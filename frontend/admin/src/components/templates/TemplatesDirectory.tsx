@@ -136,7 +136,7 @@ export function TemplatesDirectory() {
           <p className="text-[#536860]">{t("Import new designs as drafts. Review each design before setting it active.", "នាំចូលគំរូថ្មីជាសេចក្ដីព្រាង។ សូមពិនិត្យមុនដាក់ឱ្យសកម្ម។")}</p>
           {notice && <p role="status">{notice}</p>}
         </div>
-        <button type="button" className="underline" onClick={() => preview("royal-khmer")}>
+        <button type="button" className="underline" onClick={() => preview("crimson-courtyard")}>
           {t("Preview collection", "មើលបណ្ដុំគំរូ")}
         </button>
         <button type="button" disabled={installing || loading} className={primary} onClick={installBuiltIns}>
@@ -260,7 +260,7 @@ export function TemplatesDirectory() {
                     </td>
                     <td className="px-4">
                       <div className="flex">
-                        {item.designRevision && item.id !== "royal" && (
+                        {item.designRevision && (
                           <button type="button" onClick={() => preview(item.id)}
                             className="p-2 text-xs font-semibold underline">
                             {t("Preview", "មើលគំរូ")}

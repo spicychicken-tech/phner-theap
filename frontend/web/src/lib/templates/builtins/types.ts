@@ -21,7 +21,7 @@ export interface BuiltIn {
   name: Localized;
   heading: Localized;
   sample: Localized;
-  tone: "maroon" | "pink" | "ivory" | "blue" | "green";
+  tone: "maroon" | "pink" | "ivory" | "blue" | "green" | "gold";
   opening: "doors" | "bloom" | "page" | "gift" | "curtain" | "portal";
   theme: { paper: string; ink: string; accent: string };
   programme: { name: Localized; startTime: string }[];

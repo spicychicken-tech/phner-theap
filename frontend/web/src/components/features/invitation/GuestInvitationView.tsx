@@ -70,17 +70,16 @@ export function GuestInvitationView({
 
   if (builtIn && !opened) {
     return (
-      <main className="grid min-h-dvh place-items-center bg-[#181418]">
-        <div className="w-[min(100vw,56.25dvh)]">
-          <AnimatedCard
-            design={builtIn}
-            locale={locale}
-            appearance={invitation.appearance}
-            title={invitation.titleEn}
-            date={invitation.eventDate}
-            onOpen={() => setOpened(true)}
-          />
-        </div>
+      <main>
+        <AnimatedCard
+          design={builtIn}
+          guest={guestDisplayName}
+          locale={locale}
+          appearance={invitation.appearance}
+          title={isKhmer ? invitation.titleKm : invitation.titleEn}
+          date={invitation.eventDate}
+          onOpen={() => { setOpened(true); window.scrollTo(0, 0); }}
+        />
       </main>
     );
   }
@@ -171,9 +170,10 @@ export function GuestInvitationView({
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+      <main className={builtIn ? "" : "mx-auto max-w-2xl space-y-6 px-4 py-8 sm:px-6 sm:py-10"}>
         <InvitationSections
           invitation={invitation}
+          design={builtIn}
           locale={locale}
           guestDisplayName={guestDisplayName}
           share={

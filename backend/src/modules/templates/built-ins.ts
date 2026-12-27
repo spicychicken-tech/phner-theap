@@ -4,45 +4,73 @@ import type { CatalogTemplate } from "./template.schema";
 
 export const builtIns = [
   {
-    id: "royal-khmer",
-    name: { en: "Royal Khmer", km: "មង្គលខ្មែរ" },
+    id: "crimson-courtyard",
+    name: { en: "Crimson Courtyard", km: "មង្គលគេហដ្ឋាន" },
+    category: "house-blessing",
+    style: "Heritage",
+    designRevision: 1,
+  },
+  {
+    id: "emerald-silk",
+    name: { en: "Emerald Silk", km: "សូត្រមរកត" },
     category: "wedding",
     style: "Traditional",
     designRevision: 1,
   },
   {
-    id: "eternal-bloom",
-    name: { en: "Eternal Bloom", km: "បុប្ផាអមតៈ" },
-    category: "wedding",
-    style: "Floral",
-    designRevision: 1,
-  },
-  {
-    id: "ivory-editorial",
-    name: { en: "Ivory Editorial", km: "ភ្លុកដំរី" },
+    id: "ivory-vow",
+    name: { en: "Ivory Vow", km: "សច្ចាស្នេហ៍" },
     category: "wedding",
     style: "Minimalist",
     designRevision: 1,
   },
   {
-    id: "confetti-pop",
-    name: { en: "Confetti Pop", km: "ពិធីរីករាយ" },
+    id: "rose-jasmine",
+    name: { en: "Rose Jasmine", km: "ផ្កាម្លិះពណ៌ផ្កាឈូក" },
+    category: "engagement",
+    style: "Floral",
+    designRevision: 1,
+  },
+  {
+    id: "midnight-orbit",
+    name: { en: "Midnight Orbit", km: "តារារាត្រី" },
     category: "birthday",
-    style: "Playful",
+    style: "Celestial",
     designRevision: 1,
   },
   {
-    id: "dine-with-us",
-    name: { en: "Dine With Us", km: "អាហារពេលល្ងាច" },
-    category: "general-event",
-    style: "Botanical",
-    designRevision: 1,
-  },
-  {
-    id: "executive-summit",
-    name: { en: "Executive Summit", km: "សន្និសីទថ្នាក់ដឹកនាំ" },
-    category: "corporate-event",
+    id: "navy-horizon",
+    name: { en: "Navy Horizon", km: "ជើងមេឃខៀវ" },
+    category: "graduation",
     style: "Modern",
+    designRevision: 1,
+  },
+  {
+    id: "golden-dawn",
+    name: { en: "Golden Dawn", km: "អរុណមាស" },
+    category: "khmer-new-year",
+    style: "Traditional",
+    designRevision: 1,
+  },
+  {
+    id: "sage-remembrance",
+    name: { en: "Sage Remembrance", km: "សេចក្ដីរំលឹក" },
+    category: "memorial",
+    style: "Minimalist",
+    designRevision: 1,
+  },
+  {
+    id: "silk-saffron",
+    name: { en: "Saffron Light", km: "ពន្លឺកាសាវពស្ត្រ" },
+    category: "monk-ordination",
+    style: "Heritage",
+    designRevision: 1,
+  },
+  {
+    id: "blush-arc",
+    name: { en: "Blush Arc", km: "ចំណងស្នេហ៍" },
+    category: "anniversary",
+    style: "Floral",
     designRevision: 1,
   },
 ] as const;
@@ -57,7 +85,8 @@ export function supportsDesign(id: string, revision: unknown) {
 
 export async function importBuiltIns(
   categories: Model<Category>,
-  templates: Model<CatalogTemplate>
+  templates: Model<CatalogTemplate>,
+  status: "active" | "draft" = "draft"
 ) {
   let inserted = 0;
   const missingCategories = new Set<string>();
@@ -73,7 +102,7 @@ export async function importBuiltIns(
         $setOnInsert: {
           ...item,
           categoryId: entry._id.toString(),
-          status: "draft",
+          status,
           revision: 0,
           priceCents: 0,
           previewImage: "/images/invitations/" + item.id + "/v" + item.designRevision + ".svg",

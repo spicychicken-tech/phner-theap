@@ -4,7 +4,13 @@ import { Calendar, Clock, MapPin, Sparkles } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { formatInvitationDate } from "@/lib/invitation-form";
 
+import type { InvitationDraft } from "@/lib/invitations";
+import { artwork, builtInFor } from "@/lib/templates/builtins";
+import { DesignCard } from "../templates/DesignCard";
+import { TemplatePreview } from "../templates/TemplatePreview";
+
 interface PhonePreviewProps {
+  draft?: InvitationDraft;
   locale: Locale;
   title: string;
   category: string;
@@ -24,6 +30,7 @@ export function daysUntilEvent(eventDate?: string): number | null {
 }
 
 export function InvitationStudioPhonePreview({
+  draft,
   locale,
   title,
   category,
@@ -33,6 +40,7 @@ export function InvitationStudioPhonePreview({
   onOpenDesign,
 }: PhonePreviewProps) {
   const isKhmer = locale === "km";
+  const design = draft && builtInFor({ id: draft.templateId, designRevision: draft.designRevision });
   const days = daysUntilEvent(eventDate);
   const countdownText =
     days === null
@@ -53,6 +61,13 @@ export function InvitationStudioPhonePreview({
 
   return (
     <div className="rounded-2xl border border-[#e9e1d5] bg-[#fdfaf4] p-4 shadow-sm">
+      {draft && design ? (
+        <TemplatePreview locale={locale} details={draft}
+          template={{ id: design.id, designRevision: design.revision, name: design.name, ceremony: design.heading, previewImage: artwork(design) }}
+          className="mx-auto block w-full max-w-[248px] cursor-pointer overflow-hidden rounded-[28px] border-[5px] border-[#231d18] shadow-md">
+          <DesignCard design={design} locale={locale} title={draft.event.eventName} date={draft.event.eventDate} appearance={draft.appearance} />
+        </TemplatePreview>
+      ) : (
       <div className="mx-auto w-full max-w-[248px] rounded-[28px] border-[5px] border-[#231d18] bg-[#0b4c4b] p-3 shadow-md">
         <div className="mx-auto mb-2.5 h-1.5 w-12 rounded-full bg-white/25" />
         <div className="rounded-2xl border border-[#b68638]/40 bg-[#fbfaf7] p-4 text-center shadow-inner">
@@ -96,6 +111,7 @@ export function InvitationStudioPhonePreview({
           </div>
         </div>
       </div>
+      )}
 
       {onOpenDesign ? (
         <button

@@ -7,6 +7,7 @@ export interface TemplateChoice {
   name: Record<Locale, string>;
   ceremony: Record<Locale, string>;
   previewImage: string;
+  designRevision?: number;
 }
 
 export function getCreationOptions(signal: AbortSignal) {
@@ -33,6 +34,7 @@ export interface InvitationDraft extends InvitationDetails {
   id: string;
   status: InvitationStatus;
   premium?: boolean;
+  designRevision?: number;
   slug?: string;
 }
 
@@ -53,7 +55,7 @@ export function getInvitationDrafts(signal: AbortSignal) {
 
 export function updateInvitationDraft(
   id: string,
-  details: Pick<InvitationDetails, "title" | "event">
+  details: Pick<InvitationDetails, "title" | "event" | "appearance">
 ) {
   return apiFetch<InvitationDraft>(`/host/invitations/${encodeURIComponent(id)}`, {
     method: "PATCH",

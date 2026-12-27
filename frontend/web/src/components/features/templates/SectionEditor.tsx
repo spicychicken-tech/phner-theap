@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, LockKeyhole, Maximize } from "lucide-react";
 import type { Locale } from "@/i18n/config";
-import { readInvitation } from "@/lib/invitation-form";
-import { guestInvitation, type GuestInvitation } from "@/lib/published-invitation";
+import { readInvitation, type InvitationDetails } from "@/lib/invitation-form";
+import { guestInvitation } from "@/lib/published-invitation";
 import {
   defaultSections,
   type BuiltIn,
@@ -12,6 +12,8 @@ import {
   type SectionId,
 } from "@/lib/templates/builtins/types";
 import { InvitationSections } from "../invitation/InvitationSections";
+import { artwork } from "@/lib/templates/builtins";
+import { TemplatePreview } from "./TemplatePreview";
 import { DesignCard } from "./DesignCard";
 
 export function SectionEditor({
@@ -37,7 +39,8 @@ export function SectionEditor({
     share: km ? "តំណ និងកូដ QR" : "Link & QR",
   };
   const dialog = useRef<HTMLDialogElement>(null);
-  const [preview, setPreview] = useState<GuestInvitation>();
+  const [details, setDetails] = useState<InvitationDetails>();
+  const preview = details && guestInvitation("", details);
   const [phone, setPhone] = useState(true);
 
   function move(index: number, offset: number) {
@@ -49,7 +52,8 @@ export function SectionEditor({
 
   function open(form: HTMLFormElement | null) {
     if (!form || !dialog.current) return;
-    const { event } = readInvitation(new FormData(form)).data;
+    const { data } = readInvitation(new FormData(form));
+    const { event } = data;
     event.eventName ||= sample ? design.sample[locale] : km ? "ឈ្មោះកម្មវិធី" : "Event name";
     event.venueName ||= km ? "ទីកន្លែង" : "Venue";
     if (sample) {
@@ -63,7 +67,7 @@ export function SectionEditor({
         venueName: event.venueName,
       }));
     }
-    setPreview(guestInvitation("", { templateId: design.id, event, appearance: value }));
+    setDetails({ ...data, templateId: design.id, appearance: value });
     dialog.current.showModal();
     dialog.current.scrollTop = 0;
   }
@@ -144,7 +148,7 @@ export function SectionEditor({
         aria-label={km ? "មើលធៀប" : "Invitation preview"}
         className="fixed inset-0 m-auto max-h-[92dvh] w-[min(96vw,900px)] rounded-2xl bg-stone-100 text-[#48232d] backdrop:bg-black/55"
       >
-        <div className="sticky top-0 z-10 flex items-center gap-2 bg-white p-3 text-sm font-semibold shadow-sm">
+        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 bg-white p-2 text-sm font-semibold shadow-sm">
           <button
             type="button"
             aria-pressed={phone}
@@ -161,6 +165,13 @@ export function SectionEditor({
           >
             {km ? "កុំព្យូទ័រ" : "Desktop"}
           </button>
+          {details && (
+            <TemplatePreview locale={locale} details={details}
+              template={{ id: design.id, designRevision: design.revision, name: design.name, ceremony: design.heading, previewImage: artwork(design) }}
+              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[#dbc9bc]">
+              <Maximize size={18} aria-hidden />
+            </TemplatePreview>
+          )}
           <button type="button" onClick={() => dialog.current?.close()} className="ml-auto p-2">
             {km ? "បិទ" : "Close"}
           </button>
@@ -181,6 +192,7 @@ export function SectionEditor({
             </div>
             <InvitationSections
               invitation={preview}
+              design={design}
               locale={locale}
               guestDisplayName={km ? "ភ្ញៀវកិត្តិយស" : "Honored Guest"}
               share={
