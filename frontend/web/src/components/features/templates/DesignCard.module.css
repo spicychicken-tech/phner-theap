@@ -67,6 +67,3 @@
 @media (prefers-reduced-motion: reduce) {
   .stage[data-motion] .sheet { animation-duration: 1ms; }
 }
-
-.card .copy[data-font="serif"] .title { font-family: Georgia, "Noto Serif Khmer", "Khmer OS Muol Light", serif; }
-.card .copy[data-font="sans"] .title { font-family: Arial, "Noto Sans Khmer", "Khmer OS Battambang", sans-serif; }

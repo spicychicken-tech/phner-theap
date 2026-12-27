@@ -1,6 +1,14 @@
 import type { Appearance } from "./templates/builtins/types";
 import type { Locale } from "@/i18n/config";
 
+export function eventCategoryNames(
+  categories: { isActive: boolean; name: Record<Locale, string> }[],
+  locale: Locale
+) {
+  const names = categories.filter(item => item.isActive).map(item => item.name[locale]);
+  return [...new Set(names.filter(name => typeof name === "string" && name.trim() && name.length <= 100))];
+}
+
 export interface InvitationDetails {
   templateId: string;
   appearance?: Appearance;
@@ -58,14 +66,23 @@ export function formatInvitationDate(
   });
 }
 
+export const defaultEventZone = "Asia/Phnom_Penh";
+
+export function eventToday(timeZone = defaultEventZone, now = new Date()) {
+  try {
+    return new Intl.DateTimeFormat("sv-SE", { timeZone }).format(now);
+  } catch {
+    // The time zone field can be incomplete while the host is typing.
+    return "";
+  }
+}
+
 /** A multi-day invitation stays upcoming through its last local calendar day. */
 export function isInvitationPast(
   event: Pick<InvitationDetails["event"], "eventDate" | "timeZone" | "activities">,
   now: Date
 ) {
-  const today = event.timeZone
-    ? new Intl.DateTimeFormat("sv-SE", { timeZone: event.timeZone }).format(now)
-    : now.toISOString().slice(0, 10);
+  const today = eventToday(event.timeZone, now);
   return event.eventDate < today && (event.activities ?? []).every(({ eventDate }) => eventDate < today);
 }
 
@@ -77,17 +94,21 @@ export function formatInvitationAddress({ address, province }: InvitationDetails
   return [address, province].filter(Boolean).join(", ");
 }
 
-export type FormErrors = Partial<Record<string, "required" | "invalid" | "order">>;
+export type FormErrors = Partial<Record<string, "required" | "invalid" | "order" | "past">>;
 
 const googleMapsLink = /^https:\/\/(?:(?:www\.)?google\.com\/maps(?:[/?][^\s\\]*)?|maps\.google\.com\/\?[^\s\\]+|maps\.app\.goo\.gl\/[a-zA-Z0-9_-]+(?:\?[^\s\\]*)?|goo\.gl\/maps\/[a-zA-Z0-9_-]+(?:\?[^\s\\]*)?)$/;
 
-export function readInvitation(form: FormData) {
+export function readInvitation(form: FormData, now = new Date()) {
   const errors: FormErrors = {};
   function read(name: string, optional = false) {
     const value = String(form.get(name) ?? "").trim();
     if (!value && !optional) errors[name] = "required";
     return value;
   }
+
+  const timeZone = read("timeZone", !form.has("activityId") && !form.has("timeZone"));
+  const today = eventToday(timeZone || defaultEventZone, now);
+  if (!today) errors.timeZone = "invalid";
 
   function readEvent(prefix = ""): EventDetails {
     const eventDate = read(prefix + "eventDate");
@@ -102,6 +123,8 @@ export function readInvitation(form: FormData) {
     const date = new Date(eventDate);
     if (eventDate && (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== eventDate)) {
       errors[prefix + "eventDate"] = "invalid";
+    } else if (eventDate && eventDate < today) {
+      errors[prefix + "eventDate"] = "past";
     }
     const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
     if (startTime && !time.test(startTime)) errors[prefix + "startTime"] = "invalid";
@@ -124,14 +147,6 @@ export function readInvitation(form: FormData) {
   const activities = form.getAll("activityId").map(String).map((id) => ({
     id, ...readEvent(id + "."),
   }));
-  const timeZone = read("timeZone", !activities.length && !form.has("timeZone"));
-  if (timeZone) {
-    try {
-      new Intl.DateTimeFormat("en", { timeZone });
-    } catch {
-      errors.timeZone = "invalid";
-    }
-  }
   const sections = form.getAll("sections");
   const data: InvitationDetails = {
     templateId: read("templateId"),
@@ -156,4 +171,40 @@ export function readInvitation(form: FormData) {
     },
   };
   return { data, errors };
+}
+
+export function newActivity(form: FormData, sourceId?: string): Activity {
+  const read = (name: keyof EventDetails) =>
+    String(form.get(sourceId ? sourceId + "." + name : name) ?? "").trim();
+  return {
+    id: crypto.randomUUID(),
+    eventName: sourceId ? read("eventName") : "",
+    eventDate: read("eventDate"),
+    startTime: sourceId ? read("startTime") : "",
+    endTime: sourceId ? read("endTime") : "",
+    venueName: read("venueName"),
+    address: read("address"),
+    province: read("province"),
+    mapUrl: read("mapUrl"),
+  };
+}
+
+export function orderBySchedule(activities: Activity[]) {
+  const key = (item: Activity) =>
+    item.eventDate && item.startTime ? item.eventDate + item.startTime : "~";
+  return [...activities].sort((a, b) => key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
+}
+
+export function detailProgress(form: FormData) {
+  const { data: { event, appearance }, errors } = readInvitation(form);
+  const destination = [event.venueName, formatInvitationAddress(event)].filter(Boolean).join(", ");
+  return {
+    event: !Object.keys(errors).some(key => !["venueName", "mapUrl", "templateId"].includes(key)),
+    place: !errors.venueName && !errors.mapUrl,
+    message: Boolean(appearance?.message || appearance?.hosts),
+    activities: event.activities ?? [],
+    programmeHidden: !!appearance?.sections && !appearance.sections.includes("programme"),
+    map: errors.mapUrl || !destination ? undefined : event.mapUrl ||
+      "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(destination),
+  };
 }

@@ -80,8 +80,6 @@
   letter-spacing: -.02em;
 }
 .cover:lang(km) h1 { line-height: 1.6; letter-spacing: normal; }
-.cover[data-font="sans"] h1 { font-family: var(--font-ui), var(--font-khmer), sans-serif; }
-.cover[data-font="serif"] h1 { font-family: Georgia, "Noto Serif Khmer", serif; }
 .cover[data-size="small"] h1 { font-size: 1.35em; }
 .cover[data-size="large"] h1 { font-size: 2.45em; }
 .cover[data-placement="top"] .copy { margin-bottom: auto; }

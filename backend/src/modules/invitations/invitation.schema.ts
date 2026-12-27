@@ -1,3 +1,4 @@
+import { paletteIds, titleFonts } from "./appearance-options";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { Schema as MongoSchema, Types } from "mongoose";
 
@@ -45,11 +46,11 @@ class InvitationEvent extends EventDetails {
 
 @Schema({ _id: false })
 class Appearance {
-  @Prop({ enum: ["template", "serif", "sans"] }) font?: string;
+  @Prop({ enum: titleFonts }) font?: string;
   @Prop({ type: [String], default: undefined }) sections?: string[];
   @Prop({ maxlength: 100 }) hosts!: string;
   @Prop({ maxlength: 180 }) message!: string;
-  @Prop({ required: true, enum: [0, 1, 2] }) palette!: number;
+  @Prop({ required: true, enum: paletteIds }) palette!: number;
   @Prop({ required: true, enum: ["top", "center", "bottom"] }) placement!: string;
   @Prop({ required: true, enum: ["small", "regular", "large"] }) size!: string;
   @Prop({ required: true }) motion!: boolean;

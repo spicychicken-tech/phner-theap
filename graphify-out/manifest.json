@@ -207,9 +207,9 @@
     "semantic_hash": "6c4307ffa009658f5c97f5629094c0c2"
   },
   "frontend/web/next.config.ts": {
-    "mtime": 1797743254.1741612,
-    "seen": 1797743743.3636389,
-    "ast_hash": "fe5ddfa6aa0899e1323b893fcf7f9179",
+    "mtime": 1798331366.9572084,
+    "seen": 1798331990.4959388,
+    "ast_hash": "8d035bbd43a025aa97e39355d87fdc7e",
     "semantic_hash": ""
   },
   "frontend/web/package.json": {
@@ -621,9 +621,9 @@
     "semantic_hash": ""
   },
   "frontend/web/src/components/layout/SiteFooter.tsx": {
-    "mtime": 1798219110.843293,
-    "seen": 1798328025.9229639,
-    "ast_hash": "93373aabfe5df02f250953bdb1b82859",
+    "mtime": 1798331367.6035933,
+    "seen": 1798331990.4960191,
+    "ast_hash": "f6cc9da3e8ff913281e5433b9d29d3bb",
     "semantic_hash": ""
   },
   "frontend/web/src/components/layout/SiteHeader.tsx": {
@@ -645,9 +645,9 @@
     "semantic_hash": ""
   },
   "frontend/web/tests/locales.test.mjs": {
-    "mtime": 1797743254.1807427,
-    "seen": 1797743743.3637197,
-    "ast_hash": "68049b96fec8cfa5edf064c7d4608119",
+    "mtime": 1798331366.674294,
+    "seen": 1798331990.4960625,
+    "ast_hash": "c48ea6475e6671634a42ae8b5f18e8c4",
     "semantic_hash": ""
   },
   "frontend/web/src/i18n/config.ts": {
@@ -663,9 +663,9 @@
     "semantic_hash": ""
   },
   "frontend/web/src/i18n/messages/en.ts": {
-    "mtime": 1798329028.8205733,
-    "seen": 1798329822.855564,
-    "ast_hash": "3f5abecbdf0b533b3afbf2e193bea36c",
+    "mtime": 1798335420.92457,
+    "seen": 1798335652.8869681,
+    "ast_hash": "2f834c65d682f841d2d67e2b4d21f2c9",
     "semantic_hash": ""
   },
   "frontend/web/src/i18n/messages/index.ts": {
@@ -675,9 +675,9 @@
     "semantic_hash": ""
   },
   "frontend/web/src/i18n/messages/km.ts": {
-    "mtime": 1798329029.216241,
-    "seen": 1798329822.8555658,
-    "ast_hash": "3a999ac51ca3fa7f2665ff6d6f62413c",
+    "mtime": 1798335421.3547883,
+    "seen": 1798335652.8869698,
+    "ast_hash": "867ca8d8e6d264aebeeb0a64b8a4d61b",
     "semantic_hash": ""
   },
   "frontend/web/README.md": {
@@ -837,9 +837,9 @@
     "semantic_hash": ""
   },
   "frontend/web/src/app/[locale]/(host)/layout.tsx": {
-    "mtime": 1798219110.8352945,
-    "seen": 1798328025.9228199,
-    "ast_hash": "1aa370de6bd196debca8c527f0b47461",
+    "mtime": 1798331368.5293844,
+    "seen": 1798331990.4959514,
+    "ast_hash": "b5c6e9d495e119f66fb7612638b6350a",
     "semantic_hash": ""
   },
   "frontend/web/src/app/[locale]/not-found.tsx": {
@@ -1641,9 +1641,9 @@
     "semantic_hash": ""
   },
   "backend/src/modules/invitations/invitation.schema.ts": {
-    "mtime": 1798329030.0837977,
-    "seen": 1798329822.8554087,
-    "ast_hash": "ae8c380fe935d51b36779f9dd9f88871",
+    "mtime": 1798332589.5573552,
+    "seen": 1798332945.0408025,
+    "ast_hash": "c1d46977811681462a4572e379caa3af",
     "semantic_hash": ""
   },
   "backend/src/modules/invitations/invitations.controller.ts": {
@@ -1659,15 +1659,15 @@
     "semantic_hash": ""
   },
   "backend/src/modules/invitations/invitations.service.spec.ts": {
-    "mtime": 1798219110.8222938,
-    "seen": 1798328025.922599,
-    "ast_hash": "84b3459dae0fea6edcde217ff5d508ab",
+    "mtime": 1798335518.3623803,
+    "seen": 1798335652.8867674,
+    "ast_hash": "c9dcfd9a5a5b0c3c9bafc9372d4a92a3",
     "semantic_hash": ""
   },
   "backend/src/modules/invitations/invitations.service.ts": {
-    "mtime": 1798219120.2362134,
-    "seen": 1798328025.9226015,
-    "ast_hash": "76c5b12db39de1027abd1339743b9437",
+    "mtime": 1798335420.3008265,
+    "seen": 1798335652.8867688,
+    "ast_hash": "f2c5237cc27849eaf61b20f385fbe746",
     "semantic_hash": ""
   },
   "backend/src/modules/orders/bakong-khqr.d.ts": {
@@ -1802,18 +1802,6 @@
     "ast_hash": "a13ed60e3e6f02c9a25745f660cc4289",
     "semantic_hash": ""
   },
-  "frontend/web/src/app/[locale]/(host)/invitations/create/[templateId]/page.tsx": {
-    "mtime": 1797562584.7378924,
-    "seen": 1797563394.9783604,
-    "ast_hash": "8d35fa728275afd802c813b69b37ba5c",
-    "semantic_hash": ""
-  },
-  "frontend/web/src/app/[locale]/(host)/invitations/create/page.tsx": {
-    "mtime": 1797562584.7378924,
-    "seen": 1797563394.9783614,
-    "ast_hash": "a841a8c57f80d8d97b9cbe51bbc1f56a",
-    "semantic_hash": ""
-  },
   "frontend/web/src/app/[locale]/(host)/invitations/page.tsx": {
     "mtime": 1798219110.8352945,
     "seen": 1798328025.9228177,
@@ -1845,15 +1833,15 @@
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/host/CreateInvitationLink.tsx": {
-    "mtime": 1797562584.741192,
-    "seen": 1797563394.9783823,
-    "ast_hash": "27f22194418d66a2e0634354eb2a19ad",
+    "mtime": 1798331367.28804,
+    "seen": 1798331990.4959779,
+    "ast_hash": "c53cbd997520feca6c79ded339baec43",
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/host/HostCreateInvitationView.tsx": {
-    "mtime": 1798329415.9900434,
-    "seen": 1798329822.8555233,
-    "ast_hash": "d58d5e3864d6316bdf4cdce3c612d5dc",
+    "mtime": 1798334206.4096272,
+    "seen": 1798334357.2714398,
+    "ast_hash": "648d1c469b1c2ed003398bb32ccf5b53",
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/host/HostDashboardView.tsx": {
@@ -1869,9 +1857,9 @@
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/host/HostInvitationsView.tsx": {
-    "mtime": 1798329734.628964,
-    "seen": 1798329822.855527,
-    "ast_hash": "193757f632b1d1b5098754572b9e4e1c",
+    "mtime": 1798334206.1136916,
+    "seen": 1798334357.2714446,
+    "ast_hash": "d05af97a4e135c0a354d865dcaa05022",
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/host/HostProfileSettingsView.tsx": {
@@ -1881,21 +1869,21 @@
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/host/InvitationEventForm.tsx": {
-    "mtime": 1798219120.2402132,
-    "seen": 1798328025.9229004,
-    "ast_hash": "d03074de15d06608cb2cff2d4e9c8e73",
+    "mtime": 1798335615.106187,
+    "seen": 1798335652.8869221,
+    "ast_hash": "92aa850d80ded8892225793b96cd0273",
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/host/InvitationStepper.tsx": {
-    "mtime": 1797562584.744192,
-    "seen": 1797563394.9783907,
-    "ast_hash": "30c46772ffaea1d3be1d0682188ecf78",
+    "mtime": 1798331479.6791713,
+    "seen": 1798331990.4959881,
+    "ast_hash": "58f98e4bda66001af47096eac19040dd",
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/host/InvitationTemplateSelector.tsx": {
-    "mtime": 1798329086.0305643,
-    "seen": 1798329822.8555322,
-    "ast_hash": "14f0920cabec148a7788a4d54013a5dd",
+    "mtime": 1798331480.1950696,
+    "seen": 1798331990.4959912,
+    "ast_hash": "ce6325a57ee8070604a411a0094e0b38",
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/host/host-session-context.tsx": {
@@ -1989,9 +1977,9 @@
     "semantic_hash": ""
   },
   "frontend/web/src/lib/invitation-form.ts": {
-    "mtime": 1798219120.242214,
-    "seen": 1798328025.9229975,
-    "ast_hash": "881f1df6f1ee202ebf47ade520690406",
+    "mtime": 1798335420.5563357,
+    "seen": 1798335652.886978,
+    "ast_hash": "852f2e772d2d1736e634b0ab6cea79cf",
     "semantic_hash": ""
   },
   "frontend/web/src/lib/invitations.ts": {
@@ -2031,9 +2019,9 @@
     "semantic_hash": ""
   },
   "frontend/web/tests/invitation-form.test.mjs": {
-    "mtime": 1798219120.242214,
-    "seen": 1798328025.9230864,
-    "ast_hash": "06ab052851646cc2321cd8d4a0c12710",
+    "mtime": 1798335393.3487854,
+    "seen": 1798335652.8870082,
+    "ast_hash": "32718dd00adb78b1742b5b796e89bfef",
     "semantic_hash": ""
   },
   "frontend/web/tests/orders.test.mjs": {
@@ -2139,9 +2127,9 @@
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/templates/TemplateBrowser.tsx": {
-    "mtime": 1798329647.151532,
-    "seen": 1798329822.8555539,
-    "ast_hash": "4eaeca558c99922c9cd285615ae5cee2",
+    "mtime": 1798331367.9026327,
+    "seen": 1798331990.4960139,
+    "ast_hash": "d8ff8c825fb165a3f79b677dc4f837d1",
     "semantic_hash": ""
   },
   "backend/src/modules/templates/template.dto.ts": {
@@ -2235,9 +2223,9 @@
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/host/InvitationEditModal.tsx": {
-    "mtime": 1798220057.8063264,
-    "seen": 1798328025.9228988,
-    "ast_hash": "25b524fc62dd496e2a6202d6daf871fb",
+    "mtime": 1798334858.5292265,
+    "seen": 1798335017.5623221,
+    "ast_hash": "df317b3e48530ffb239632b0eb48b972",
     "semantic_hash": ""
   },
   "frontend/web/tests/template-assets.test.mjs": {
@@ -2343,9 +2331,9 @@
     "semantic_hash": ""
   },
   "backend/src/modules/invitations/dto/appearance.dto.ts": {
-    "mtime": 1798219120.2845504,
-    "seen": 1798328025.9225495,
-    "ast_hash": "b8e014119dc9576d0e4f9c0161cf9a62",
+    "mtime": 1798332589.2432773,
+    "seen": 1798332945.040791,
+    "ast_hash": "8ff09fd89d6af0c905becdc67ae5868d",
     "semantic_hash": ""
   },
   "backend/src/modules/templates/built-ins.ts": {
@@ -2361,27 +2349,27 @@
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/templates/DesignCard.module.css": {
-    "mtime": 1798330244.6206017,
-    "seen": 1798330578.5284696,
-    "ast_hash": "be96db472093cea6cfc98cee18bd5556",
+    "mtime": 1798332590.9564438,
+    "seen": 1798332945.0409486,
+    "ast_hash": "eca4f72ec37a45c73ea8fbb11ada8eeb",
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/templates/DesignCard.tsx": {
-    "mtime": 1798330244.2565029,
-    "seen": 1798330578.5284705,
-    "ast_hash": "61221a03a22f707123bf72acae8b064b",
+    "mtime": 1798332848.7352252,
+    "seen": 1798332945.0409496,
+    "ast_hash": "4c6f2fa88e9db9ff3539049f4e6dd788",
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/templates/DesignEditor.tsx": {
-    "mtime": 1798219120.2905476,
-    "seen": 1798328025.9229412,
-    "ast_hash": "19952dcee93d0c7cb823301e7e675d87",
+    "mtime": 1798335508.391841,
+    "seen": 1798335652.8869486,
+    "ast_hash": "6ef7769943fa7667e7b1f260e1280087",
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/templates/DesignStudio.tsx": {
-    "mtime": 1798219120.2905476,
-    "seen": 1798328025.922943,
-    "ast_hash": "07badb15655190c4f35086db59f39380",
+    "mtime": 1798335615.6961646,
+    "seen": 1798335652.8869495,
+    "ast_hash": "b44cc5aa60a345eaf4b4654a01a65275",
     "semantic_hash": ""
   },
   "frontend/web/src/lib/templates/builtins/index.ts": {
@@ -2391,21 +2379,21 @@
     "semantic_hash": ""
   },
   "frontend/web/src/lib/templates/builtins/studio-transfer.ts": {
-    "mtime": 1798219120.2925465,
-    "seen": 1798328025.923043,
-    "ast_hash": "1ac7ad1b28c63fa4877aa7f813b1b106",
+    "mtime": 1798332590.2707274,
+    "seen": 1798332945.0409908,
+    "ast_hash": "7be1fd3d8050f1a54a5eddc4c6524123",
     "semantic_hash": ""
   },
   "frontend/web/src/lib/templates/builtins/types.ts": {
-    "mtime": 1798328943.4240634,
-    "seen": 1798329822.855585,
-    "ast_hash": "e415b350a4eb64c147aac14b46ad5dcb",
+    "mtime": 1798332589.871558,
+    "seen": 1798332945.0409915,
+    "ast_hash": "e56e0891d0a4d384410928305365e980",
     "semantic_hash": ""
   },
   "frontend/web/tests/built-in-designs.test.mjs": {
-    "mtime": 1798330243.677653,
-    "seen": 1798330578.5285232,
-    "ast_hash": "62e3b3b295e019f9614de61baf443353",
+    "mtime": 1798332564.9143336,
+    "seen": 1798332945.0410037,
+    "ast_hash": "01a6ac96a67420adbe1dfa91adf282d3",
     "semantic_hash": ""
   },
   "docs/invitations/BUILT_IN_DESIGNS.md": {
@@ -2421,15 +2409,15 @@
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/templates/SectionEditor.tsx": {
-    "mtime": 1798330515.3667212,
-    "seen": 1798330578.5284767,
-    "ast_hash": "27e3e8dc1e21a785656e2f18b0dd0b9b",
+    "mtime": 1798332627.6165574,
+    "seen": 1798332945.0409565,
+    "ast_hash": "1e12a57473d1e48318c7be3df2fed04e",
     "semantic_hash": ""
   },
   "backend/src/modules/invitations/dto/studio.spec.ts": {
-    "mtime": 1798219120.2845504,
-    "seen": 1798328025.9225743,
-    "ast_hash": "964d69d30ad564ad2f304045c4a5f07a",
+    "mtime": 1798332860.2277396,
+    "seen": 1798332945.0407958,
+    "ast_hash": "f882e8a6d09a8a495dd8412f0fcef379",
     "semantic_hash": ""
   },
   "backend/src/database/database.module.spec.ts": {
@@ -2619,9 +2607,9 @@
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/host/InvitationStudioPreview.tsx": {
-    "mtime": 1798329734.9155352,
-    "seen": 1798329822.8555312,
-    "ast_hash": "d5d39727c2aa9cca5cd4aa60b95f46af",
+    "mtime": 1798334205.8393338,
+    "seen": 1798334357.2714524,
+    "ast_hash": "29a992dc6c1a3617f3f970e902f300b4",
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/invitation/PublishedCard.tsx": {
@@ -2859,9 +2847,9 @@
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/templates/Envelope.module.css": {
-    "mtime": 1798330515.0626757,
-    "seen": 1798330578.5284736,
-    "ast_hash": "0de66d6f7b8d3238b3b70023a5d1679d",
+    "mtime": 1798332591.354677,
+    "seen": 1798332945.0409536,
+    "ast_hash": "783f12ad15647bd99135dc92b46e8836",
     "semantic_hash": ""
   },
   "frontend/web/src/components/features/templates/TemplatePreview.module.css": {
@@ -2892,6 +2880,42 @@
     "mtime": 1798330214.5238156,
     "seen": 1798330578.528664,
     "ast_hash": "e0bd1962fab1f22acb7564155ffb5809",
+    "semantic_hash": ""
+  },
+  "frontend/web/src/components/features/host/InvitationStudio.module.css": {
+    "mtime": 1798331407.2951937,
+    "seen": 1798331990.4959893,
+    "ast_hash": "b8957f9385aa6e430410d2c95cd93a07",
+    "semantic_hash": ""
+  },
+  "backend/src/modules/invitations/appearance-options.ts": {
+    "mtime": 1798332587.1517978,
+    "seen": 1798332945.0407882,
+    "ast_hash": "1e1a00abb369ed5d4de43cdff909d182",
+    "semantic_hash": ""
+  },
+  "frontend/web/src/components/features/templates/DesignEditor.module.css": {
+    "mtime": 1798332848.1635513,
+    "seen": 1798332945.0409508,
+    "ast_hash": "258c18ac48952c1127e4a2a5509719d8",
+    "semantic_hash": ""
+  },
+  "frontend/web/src/components/features/host/InvitationDetails.module.css": {
+    "mtime": 1798335615.4031277,
+    "seen": 1798335652.8869205,
+    "ast_hash": "082add1f936f01b0878739f378096674",
+    "semantic_hash": ""
+  },
+  "frontend/web/src/components/features/invitation/EventCategorySelect.tsx": {
+    "mtime": 1798334879.9966457,
+    "seen": 1798335017.562331,
+    "ast_hash": "dbbb67d3a856bb1fd14f8bf532f474ea",
+    "semantic_hash": ""
+  },
+  "frontend/web/src/components/features/invitation/useEventToday.ts": {
+    "mtime": 1798335453.0432267,
+    "seen": 1798335652.886937,
+    "ast_hash": "4fad68a56cf1b64c57095710b8d5d2ff",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

@@ -13,7 +13,7 @@ import {
   updateInvitationDraft,
   type InvitationDraft,
 } from "@/lib/invitations";
-import { InvitationEventForm } from "./InvitationEventForm";
+import { focusInvitationError, InvitationEventForm } from "./InvitationEventForm";
 
 interface InvitationEditModalProps {
   invitation: InvitationDraft | null;
@@ -81,7 +81,7 @@ function InvitationEditModalContent({
     setFailure("");
     if (Object.keys(result.errors).length) {
       requestAnimationFrame(() =>
-        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+        focusInvitationError(form)
       );
       return;
     }
@@ -129,7 +129,7 @@ function InvitationEditModalContent({
     setFailure("");
     if (Object.keys(result.errors).length) {
       requestAnimationFrame(() =>
-        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+        focusInvitationError(form)
       );
       return;
     }
@@ -216,7 +216,7 @@ function InvitationEditModalContent({
           onSubmit={handleSubmit}
           onChange={(event) => {
             const target = event.target;
-            if (!(target instanceof HTMLInputElement)) return;
+            if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
             setFailure("");
             setErrors((previous) => ({
               ...previous,

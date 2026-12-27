@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { readInvitation } from "@/lib/invitation-form";
+import { formatInvitationDate, readInvitation } from "@/lib/invitation-form";
 import { transferDesign } from "@/lib/templates/builtins/studio-transfer";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -9,10 +9,13 @@ import { localizePath, type Locale } from "@/i18n/config";
 import { apiFetch } from "@/lib/api-client";
 import { builtIns } from "@/lib/templates/builtins";
 import type { BuiltIn } from "@/lib/templates/builtins/types";
+import { useEventToday } from "../invitation/useEventToday";
+import { EventCategorySelect } from "../invitation/EventCategorySelect";
 import { DesignEditor } from "./DesignEditor";
 
 export function DesignStudio({ design, locale }: { design: BuiltIn; locale: Locale }) {
   const router = useRouter();
+  const today = useEventToday();
   const [failed, setFailed] = useState(false);
   const [available, setAvailable] = useState(false);
   const km = locale === "km";
@@ -52,20 +55,24 @@ export function DesignStudio({ design, locale }: { design: BuiltIn; locale: Loca
           try {
             transferDesign(sessionStorage, {
               id: design.id, revision: design.revision, appearance,
-              eventName: event.eventName === design.sample[locale] ? "" : event.eventName,
-              eventDate: event.eventDate === "2027-12-18" ? "" : event.eventDate,
+              eventName: event.eventName,
+              eventDate: event.eventDate,
             });
-            router.push(localizePath(locale, "/invitations/create/" + design.id));
+            router.push(localizePath(locale, "/invitations?new=1&template=" + encodeURIComponent(design.id)));
           } catch {
             setFailed(true);
           }
         }}>
           <div className="grid gap-3 text-sm font-semibold sm:grid-cols-2">
-            <label>{km ? "ឈ្មោះកម្មវិធី" : "Event name"}
-              <input name="eventName" className={input} maxLength={100} defaultValue={design.sample[locale]} />
-            </label>
+            <div>
+              <label htmlFor="eventName">{km ? "ឈ្មោះកម្មវិធី" : "Event name"}</label>
+              <EventCategorySelect key={design.id} locale={locale} className={input} />
+            </div>
             <label>{km ? "កាលបរិច្ឆេទ" : "Date"}
-              <input name="eventDate" className={input} type="date" defaultValue="2027-12-18" />
+              <input name="eventDate" className={input} type="date" min={today || undefined} />
+              {today && <small className="mt-1 block text-xs font-normal text-[#716359]">
+                {km ? "ចាប់ពី " : "From "}{formatInvitationDate(today, locale, "long")}
+              </small>}
             </label>
           </div>
           <DesignEditor sample design={design} locale={locale} />

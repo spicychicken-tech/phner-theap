@@ -1,0 +1,94 @@
+.banner {
+  position: relative;
+  isolation: isolate;
+  padding: 18px 26px;
+  border: 1px solid #e2d3b7;
+  outline: 1px solid #eedfc5;
+  outline-offset: -6px;
+  border-radius: 18px;
+  background: linear-gradient(105deg, #fff 5%, #fffaf0);
+  box-shadow: 0 3px 12px #522e1110;
+}
+.banner::before, .banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: #ba9149;
+  opacity: .58;
+}
+.banner::before {
+  inset: 6px;
+  mask: url("/images/invitations/gilt-corner.svg") left top / 38px no-repeat;
+}
+.banner::after {
+  width: 126px;
+  height: 35px;
+  top: 50%;
+  left: 51%;
+  transform: translate(-50%, -50%);
+  mask: url("/images/invitations/gilt-crest.svg") center / contain no-repeat;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-radius: 16px;
+  border: 1px solid #e9e1d5;
+  background: white;
+  padding: 5px;
+  box-shadow: 0 2px 7px #36240008;
+}
+.tabs button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #5f544c;
+}
+.tabs button:enabled { cursor: pointer; }
+.tabs button:enabled:hover { background: #faf4ed; }
+.tabs button[aria-current] { background: linear-gradient(105deg, #922e36, #65181e); color: white; }
+.tabs button:disabled:not([aria-current]) { color: #756963; }
+.tabs button > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+  background: #fff8eb;
+  border: 1px solid #e7d6ae;
+  color: #815c25;
+  border-radius: 50%;
+}
+.tabs button > span[data-done="true"]:first-child { color: white; background: #23714e; border-color: transparent; }
+.workspace {
+  display: grid;
+  align-items: start;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 25%);
+}
+.phone {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 126px;
+}
+@media (max-width: 1220px) {
+  .banner::after { display: none; }
+}
+@media (max-width: 1060px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .phone { position: static; grid-column: auto; grid-row: auto; order: 1; }
+}
+@media (max-width: 680px) {
+  .banner { padding: 18px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tabs:has(button:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tabs button { flex-direction: column; font-size: 12px; gap: 3px; padding: 6px 3px; }
+}

@@ -24,7 +24,7 @@ const celebrationLinks = [
 const hostGuestLinks = [
   { href: "/login", label: "hostSignIn" },
   { href: "/dashboard", label: "liveRsvp" },
-  { href: "/invitations/create", label: "invitationStudio" },
+  { href: "/invitations?new=1", label: "invitationStudio" },
   { href: "/guests", label: "guestLinks" },
   { href: "/templates", label: "giftQr" },
 ] as const;

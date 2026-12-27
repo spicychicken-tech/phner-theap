@@ -18,3 +18,22 @@ it("only allows known title fonts", () => {
   const dto = Object.assign(new AppearanceDto(), { font: "custom" });
   expect(validateSync(dto).some((error) => error.property === "font")).toBe(true);
 });
+
+it.each(["template", "serif", "sans", "playfair", "poppins", "moul", "kantumruy"])(
+  "accepts the %s invitation title font",
+  (font) => {
+    const dto = Object.assign(new AppearanceDto(), { font });
+    expect(validateSync(dto).some((error) => error.property === "font")).toBe(false);
+  }
+);
+
+it.each([
+  [-1, false],
+  [3, true],
+  [4, true],
+  [5, true],
+  [6, false],
+])("validates invitation palette %s", (palette, valid) => {
+  const dto = Object.assign(new AppearanceDto(), { palette });
+  expect(validateSync(dto).some((error) => error.property === "palette")).toBe(!valid);
+});

@@ -34,8 +34,8 @@ export function consumeDesign(storage: Storage, id: string, revision: number): S
       typeof value.eventDate !== "string" || !/^\d{4}-\d{2}-\d{2}$|^$/.test(value.eventDate) ||
       typeof a?.hosts !== "string" || a.hosts.length > 100 ||
       typeof a.message !== "string" || a.message.length > 180 ||
-      (a.font !== undefined && !["template", "serif", "sans"].includes(a.font)) ||
-      ![0, 1, 2].includes(a.palette) || !["top", "center", "bottom"].includes(a.placement) ||
+      (a.font !== undefined && !["template", "serif", "sans", "playfair", "poppins", "moul", "kantumruy"].includes(a.font)) ||
+      ![0, 1, 2, 3, 4, 5].includes(a.palette) || !["top", "center", "bottom"].includes(a.placement) ||
       !["small", "regular", "large"].includes(a.size) ||
       typeof a.motion !== "boolean" || typeof a.artwork !== "boolean") return;
     return value;

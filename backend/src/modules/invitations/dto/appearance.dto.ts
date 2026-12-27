@@ -1,3 +1,4 @@
+import { paletteIds, titleFonts } from "../appearance-options";
 import {
   IsArray,
   ArrayContains,
@@ -33,11 +34,11 @@ export class AppearanceDto {
   @MaxLength(180)
   message!: string;
 
-  @IsIn([0, 1, 2])
+  @IsIn(paletteIds)
   palette!: number;
 
   @ValidateIf((_, value) => value !== undefined)
-  @IsIn(["template", "serif", "sans"])
+  @IsIn(titleFonts)
   font?: string;
 
   @IsIn(["top", "center", "bottom"])

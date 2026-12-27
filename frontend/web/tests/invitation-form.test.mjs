@@ -5,6 +5,10 @@ import {
   formatInvitationTime,
   formatInvitationAddress,
   isInvitationPast,
+  detailProgress,
+  newActivity,
+  orderBySchedule,
+  eventCategoryNames,
   readInvitation,
 } from "../src/lib/invitation-form.ts";
 
@@ -142,4 +146,87 @@ test("collects the map pin and title font and rejects unrelated links", () => {
   for (const url of ["javascript:alert(1)", "https://maps.google.com.example.org/", "https://www.google.com/url?q=x"]) {
     assert.equal(readInvitation(form({ mapUrl: url })).errors.mapUrl, "invalid");
   }
+});
+
+test("details distinguish activity errors from the main venue and preview only safe maps", () => {
+  const fields = form({ address: "12 & 13", timeZone: "Asia/Phnom_Penh", activityId: "one" });
+  const progress = () => detailProgress(fields);
+  assert.equal(progress().event, false);
+  assert.equal(progress().place, true);
+  assert.equal(progress().map, "https://www.google.com/maps/search/?api=1&query=Hall%20A%2C%2012%20%26%2013");
+  fields.delete("activityId");
+  fields.set("mapUrl", "https://maps.app.goo.gl/AbC123");
+  assert.equal(progress().event, true);
+  assert.equal(progress().map, fields.get("mapUrl"));
+  fields.set("mapUrl", "https://maps.app.goo.gl.evil.test/AbC123");
+  assert.equal(progress().place, false);
+  assert.equal(progress().map, undefined);
+  fields.set("endTime", "10:00");
+  assert.equal(progress().event, false);
+});
+
+test("event choices use active admin categories in the returned order and the host language", () => {
+  const categories = [
+    { isActive: true, name: { en: "Wedding", km: "ពិធីមង្គលការ" } },
+    { isActive: false, name: { en: "Hidden", km: "លាក់" } },
+    { isActive: true, name: { en: "Birthday", km: "ខួបកំណើត" } },
+  ];
+  assert.deepEqual(eventCategoryNames(categories, "en"), ["Wedding", "Birthday"]);
+  assert.deepEqual(eventCategoryNames(categories, "km"), ["ពិធីមង្គលការ", "ខួបកំណើត"]);
+  assert.deepEqual(eventCategoryNames([], "en"), []);
+  const eventName = eventCategoryNames(categories, "km")[0];
+  const fields = form({ eventName });
+  assert.equal(readInvitation(fields).data.event.eventName, eventName);
+});
+
+test("dates use the event's local day for the main event and all programme items", () => {
+  const now = new Date("2027-01-01T17:05:00Z");
+  const fields = form({ eventDate: "2027-01-01", timeZone: "Asia/Phnom_Penh" });
+  assert.equal(readInvitation(fields, now).errors.eventDate, "past");
+  fields.set("timeZone", "America/New_York");
+  assert.deepEqual(readInvitation(fields, now).errors, {});
+  fields.set("timeZone", "Asia/Phnom_Penh");
+  fields.set("eventDate", "2027-01-02");
+  fields.set("activityId", "reception");
+  fields.set("reception.eventDate", "2027-01-01");
+  fields.set("reception.eventName", "Dinner");
+  fields.set("reception.venueName", "Hall");
+  fields.set("reception.startTime", "19:00");
+  assert.deepEqual(readInvitation(fields, now).errors, { "reception.eventDate": "past" });
+  fields.set("reception.eventDate", "2027-01-03");
+  assert.deepEqual(readInvitation(fields, now).errors, {});
+});
+
+test("PT-033 new activities inherit the main date and place, while duplicates keep their own details", () => {
+  const fields = form({ address: "St 200", province: "Phnom Penh", mapUrl: "https://maps.app.goo.gl/AbC123" });
+  const first = newActivity(fields);
+  assert.equal(first.eventName, "");
+  assert.equal(first.startTime, "");
+  assert.equal(first.eventDate, "2028-02-29");
+  assert.equal(first.venueName, "Hall A");
+  assert.equal(first.mapUrl, fields.get("mapUrl"));
+  fields.set("timeZone", "Asia/Phnom_Penh");
+  fields.append("activityId", first.id);
+  for (const [key, value] of Object.entries({ ...first, eventName: "Dinner", startTime: "18:00",
+    endTime: "19:30", venueName: "Garden", eventDate: "2028-03-01" })) {
+    fields.set(first.id + "." + key, value);
+  }
+  const duplicate = newActivity(fields, first.id);
+  assert.notEqual(duplicate.id, first.id);
+  assert.equal(duplicate.venueName, "Garden");
+  assert.equal(duplicate.endTime, "19:30");
+  assert.equal(duplicate.eventName, "Dinner");
+  assert.equal(duplicate.eventDate, "2028-03-01");
+  assert.equal(detailProgress(fields).activities[0].venueName, "Garden");
+});
+
+test("PT-033 sorting is optional, stable across days and puts incomplete activities last", () => {
+  const items = [
+    { id: "b", eventDate: "2028-03-01", startTime: "08:00" },
+    { id: "missing", eventDate: "2028-02-29", startTime: "" },
+    { id: "a", eventDate: "2028-02-29", startTime: "18:30" },
+    { id: "c", eventDate: "2028-03-01", startTime: "08:00" },
+  ];
+  assert.deepEqual(orderBySchedule(items).map(row => row.id), ["a", "b", "c", "missing"]);
+  assert.equal(items[0].id, "b");
 });

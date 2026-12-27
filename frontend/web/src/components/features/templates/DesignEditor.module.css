@@ -1,0 +1,155 @@
+.editor {
+  container-type: inline-size;
+  color: #48232d;
+  accent-color: #7c212a;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 23%, 265px);
+  align-items: start;
+  gap: 16px 22px;
+}
+.workspace > :not(.preview) { grid-column: 1; }
+.heading, .footer, .history, .guide, .history button, .tools button, .toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.heading, .footer { justify-content: space-between; flex-wrap: wrap; }
+.guide, .tools button span, .panel legend span {
+  background: #fff6e5;
+  border: 1px solid #edd5ac;
+  color: #88541b;
+  border-radius: 999px;
+}
+.guide, .history button {
+  min-height: 40px;
+  padding: 6px 11px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.history { gap: 0; flex-wrap: wrap; }
+.history button { border-radius: 10px; }
+.history button:disabled { opacity: .45; }
+.guide:hover, .history button:enabled:hover, .tools button:hover { background: #fcf1e3; }
+.tools, .panel, .preview {
+  border: 1px solid #e9ddcb;
+  border-radius: 16px;
+  background: #fff;
+}
+.tools {
+  padding: 5px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+.tools button {
+  color: #59493e;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+  justify-content: center;
+  border-radius: 11px;
+}
+.tools button span {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+}
+.tools button[aria-pressed="true"] {
+  color: white;
+  background: linear-gradient(110deg, #96343d, #62161b);
+}
+.panel { padding: 20px; font-size: 14px; font-weight: 600; }
+.panel fieldset { min-width: 0; }
+.panel legend {
+  margin-bottom: 16px;
+  color: #7b1b26;
+  font-size: 16px;
+  line-height: 2;
+}
+.panel legend span { padding: 3px 10px; font-size: 12px; margin-left: 6px; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 45%), 1fr));
+  gap: 10px;
+}
+.cards label {
+  position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  padding: 12px 10px 10px;
+  border-radius: 11px;
+  border: 1px solid #e5dacc;
+  color: #67574c;
+  font-size: 12px;
+  font-weight: 500;
+}
+.cards label:hover { border-color: #c29559; }
+.cards label:has(:checked) {
+  color: #864b0e;
+  box-shadow: inset 0 0 0 1px #bc802d, 0 3px 10px #90531513;
+  border-color: #bc802d;
+  background: #fffcf6;
+}
+.cards label > small { display: block; padding-right: 18px; font-size: inherit; }
+.cards label > svg { position: absolute; bottom: 12px; right: 8px; display: none; }
+.cards label:has(:checked) > svg { display: block; }
+.cards label:has(:focus-visible), .editor button:focus-visible { outline: 3px solid #085955; outline-offset: 2px; }
+.swatch, .specimen { display: flex; height: 38px; margin-bottom: 10px; }
+.swatch { border: 1px solid #0002; border-radius: 7px; overflow: hidden; }
+.swatch span { flex: 1; }
+.specimen {
+  align-items: center;
+  font: 500 21px/1.65 Georgia, "Noto Serif Khmer", serif;
+  color: #761e27;
+}
+.toggle { justify-content: space-between; min-height: 56px; border-top: 1px solid #eee4d9; }
+.toggle input { width: 21px; height: 21px; }
+.preview {
+  position: sticky;
+  top: 122px;
+  grid-column: 2;
+  grid-row: 1 / span 5;
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  padding: 16px 12px;
+  background: linear-gradient(155deg, #fffefa, #fbf0dc);
+}
+.phone {
+  width: min(100%, clamp(150px, calc(53dvh - 150px), 215px));
+  border: 5px solid #241b19;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 12px 22px #512f2229, 0 2px 4px #512f2240;
+}
+@container (max-width: 920px) {
+  .tools button { flex-direction: column; gap: 3px; padding: 5px 0; font-size: 12px; }
+}
+@container (max-width: 740px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .preview {
+    position: static;
+    grid-row: 2;
+    grid-column: 1;
+    grid-template-columns: minmax(0, 120px) 1fr;
+    align-items: center;
+    padding: 12px;
+    gap: 10px;
+  }
+  .phone { border-radius: 19px; border-width: 3px; }
+  .phone button span { padding: 8px; font-size: 11px; }
+  .panel { padding: 14px; }
+  .tools button { font-size: clamp(10px, 3.4cqi, 13px); overflow-wrap: anywhere; }
+  .cards label { padding: 9px; font-size: 12px; }
+  .specimen { font-size: clamp(15px, 5.3cqi, 20px); }
+  .cards label > svg { bottom: 10px; }
+  .footer { justify-content: center; }
+  @media (min-height: 820px) {
+    .preview { position: sticky; top: 110px; z-index: 1; }
+    .panel :is(input, select, textarea, button) { scroll-margin-top: 370px; }
+  }
+}

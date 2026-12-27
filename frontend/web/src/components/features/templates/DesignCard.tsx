@@ -5,11 +5,12 @@ import type { Locale } from "@/i18n/config";
 import { formatInvitationDate } from "@/lib/invitation-form";
 import { coverMonogram } from "@/lib/published-invitation";
 import { artwork } from "@/lib/templates/builtins";
-import { defaults, type Appearance, type BuiltIn } from "@/lib/templates/builtins/types";
+import { defaults, titleFonts, type Appearance, type BuiltIn } from "@/lib/templates/builtins/types";
 import styles from "./DesignCard.module.css";
 import envelope from "./Envelope.module.css";
 
-export const paletteFilters = ["none", "hue-rotate(80deg)", "hue-rotate(218deg)"];
+export const paletteFilters = ["none", "hue-rotate(80deg)", "hue-rotate(218deg)",
+  "hue-rotate(310deg)", "sepia(65%)", "grayscale(1)"] as const;
 
 export type CardProps = {
   design: BuiltIn;
@@ -35,9 +36,9 @@ export function DesignCard({ design, locale, title, date, appearance = defaults 
         backgroundImage: appearance.artwork ? 'url("' + artwork(design) + '")' : undefined,
         filter: paletteFilters[palette],
       }}>
-      <span className={styles.copy} data-placement={placement} data-font={appearance.font}>
+      <span className={styles.copy} data-placement={placement}>
         <span className={styles.heading} style={{ color: accent }}>{design.heading[locale]}</span>
-        <span className={styles.title} style={{ fontSize: fontSize + "cqw" }}>{title}</span>
+        <span className={styles.title} style={{ fontSize: fontSize + "cqw", fontFamily: titleFonts[appearance.font ?? "template"] }}>{title}</span>
         {hosts && <span className={styles.hosts}>{hosts}</span>}
         <span className={styles.divider} style={{ color: accent }} aria-hidden="true" />
         {date && <span className={styles.date}>{formatInvitationDate(date, locale, "long")}</span>}
@@ -52,13 +53,13 @@ function Envelope({ design, title, date, locale, guest, appearance = defaults }:
   const { paper, ink, accent } = design.theme;
   return (
     <div className={envelope.cover} lang={locale} data-art={appearance.artwork}
-      data-placement={appearance.placement} data-font={appearance.font} data-size={appearance.size}
+      data-placement={appearance.placement} data-size={appearance.size}
       style={{ "--paper": paper, "--ink": ink, "--accent": accent, filter: paletteFilters[appearance.palette] } as CSSProperties}>
       <div className={envelope.frame} aria-hidden><i /><i /><i /><i /></div>
       <div className={envelope.copy}>
         <div className={envelope.crest} aria-hidden />
         <p>{design.heading[locale]}</p>
-        <h1>{title}</h1>
+        <h1 style={{ fontFamily: titleFonts[appearance.font ?? "template"] }}>{title}</h1>
         {appearance.hosts && <strong>{appearance.hosts}</strong>}
         {date && <time dateTime={date}>{formatInvitationDate(date, locale, "long")}</time>}
         {appearance.message && <p className={envelope.message}>{appearance.message}</p>}

@@ -182,6 +182,7 @@ export const en = {
     required: "This field is required.",
     invalid: "Enter a valid date or time.",
     order: "Choose a time after the start time.",
+    past: "Choose today or a future date.",
     requiredTemplate: "Choose a template.",
     unavailable: "This template is unavailable. Choose another one.",
     privateDraft: "Only you can see this draft.",

@@ -12,7 +12,13 @@ export class InvitationsService {
   }
 
   validateEventWindow(event: InvitationEventDto) {
+    const today = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: event.timeZone ?? "Asia/Phnom_Penh",
+    }).format(new Date());
     for (const item of [event, ...(event.activities ?? [])]) {
+      if (item.eventDate < today) {
+        throw new BadRequestException("Choose today or a future date for each event");
+      }
       if (item.endTime && item.endTime <= item.startTime) {
         throw new BadRequestException("End time must be after start time");
       }

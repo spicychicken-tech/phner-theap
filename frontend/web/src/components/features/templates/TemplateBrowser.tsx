@@ -149,7 +149,7 @@ export function TemplateBrowser({
         {visible.map((design) => (
           <li className={styles.card} key={design.id}>
             <TemplatePreview template={design} locale={locale} className={styles.open}
-              selectTemplate={localizePath(locale, "/invitations/create/" + encodeURIComponent(design.id))}
+              selectTemplate={localizePath(locale, "/invitations?new=1&template=" + encodeURIComponent(design.id))}
               studioHref={builtInFor(design) ? localizePath(locale, `/studio/${design.id}`) : `/${locale}/editor/demo?template=${encodeURIComponent(design.id)}&title=${encodeURIComponent(design.name[locale])}&palette=${encodeURIComponent(design.style)}`}>
               <span className={styles.button}>
                 <span aria-hidden="true" className="contents"><Cover item={design} locale={locale} /></span>

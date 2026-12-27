@@ -2,7 +2,7 @@
 
 import { Calendar, Clock, MapPin, Sparkles } from "lucide-react";
 import type { Locale } from "@/i18n/config";
-import { formatInvitationDate } from "@/lib/invitation-form";
+import { formatInvitationAddress, formatInvitationDate, formatInvitationTime, type EventDetails } from "@/lib/invitation-form";
 
 import type { InvitationDraft } from "@/lib/invitations";
 import { artwork, builtInFor } from "@/lib/templates/builtins";
@@ -17,6 +17,7 @@ interface PhonePreviewProps {
   eventDate?: string;
   startTime?: string;
   venueName?: string;
+  showDetails?: boolean;
   onOpenDesign?: () => void;
 }
 
@@ -29,6 +30,21 @@ export function daysUntilEvent(eventDate?: string): number | null {
   return Math.ceil((target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
 }
 
+export function EventSummary({ event }: { event: EventDetails }) {
+  const location = [event.venueName, formatInvitationAddress(event)].filter(Boolean).join(", ");
+  return (
+    <div className="mt-3 space-y-1.5 text-xs font-medium text-[#654b40]">
+      {event.startTime && <p className="flex items-center justify-center gap-2">
+        <Clock size={14} aria-hidden />{formatInvitationTime(event)}
+      </p>}
+      {location && <p className="flex items-center justify-center gap-2">
+        <MapPin size={14} aria-hidden className="shrink-0" />
+        <span className="line-clamp-2 text-left [overflow-wrap:anywhere]">{location}</span>
+      </p>}
+    </div>
+  );
+}
+
 export function InvitationStudioPhonePreview({
   draft,
   locale,
@@ -37,6 +53,7 @@ export function InvitationStudioPhonePreview({
   eventDate,
   startTime,
   venueName,
+  showDetails,
   onOpenDesign,
 }: PhonePreviewProps) {
   const isKhmer = locale === "km";
@@ -113,6 +130,7 @@ export function InvitationStudioPhonePreview({
       </div>
       )}
 
+      {showDetails && draft && design && <EventSummary event={draft.event} />}
       {onOpenDesign ? (
         <button
           type="button"
@@ -123,48 +141,6 @@ export function InvitationStudioPhonePreview({
           <span aria-hidden="true">›</span>
         </button>
       ) : null}
-    </div>
-  );
-}
-
-export function SetupProgressRing({
-  completed,
-  total,
-}: {
-  completed: number;
-  total: number;
-}) {
-  const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-  const radius = 22;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (pct / 100) * circumference;
-
-  return (
-    <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
-      <svg className="h-14 w-14 -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
-        <circle
-          cx="28"
-          cy="28"
-          r={radius}
-          fill="none"
-          stroke="#e9e1d5"
-          strokeWidth="5"
-        />
-        <circle
-          cx="28"
-          cy="28"
-          r={radius}
-          fill="none"
-          stroke="#0b4c4b"
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-        />
-      </svg>
-      <span className="absolute text-xs font-bold text-[#231d18]">
-        {completed}/{total}
-      </span>
     </div>
   );
 }

@@ -1,15 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
+import { CalendarDays, Copy, List, MapPin, MoonStar, Navigation, Route, Sun, Sunrise, Sunset } from "lucide-react";
+import type { BuiltIn } from "@/lib/templates/builtins/types";
+import styles from "./Programme.module.css";
 import type { Locale } from "@/i18n/config";
 import {
+  defaultEventZone,
   formatInvitationAddress,
   formatInvitationDate,
   formatInvitationTime,
   type Activity,
 } from "@/lib/invitation-form";
 
-export function VenueActions({ destination, locale, mapUrl }: { mapUrl?: string; destination: string; locale: Locale }) {
+export function VenueActions({ destination, locale, mapUrl, compact }: { mapUrl?: string; destination: string; locale: Locale; compact?: boolean }) {
   const km = locale === "km";
   const [notice, setNotice] = useState("");
   async function copyAddress() {
@@ -22,16 +26,19 @@ export function VenueActions({ destination, locale, mapUrl }: { mapUrl?: string;
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 text-sm text-[#87364b]">
-      <button type="button" className="min-h-11 underline" onClick={copyAddress}>
-        {km ? "ចម្លងអាសយដ្ឋាន" : "Copy address"}
+    <div className={compact ? styles.actions : "flex flex-wrap items-center gap-x-4 text-sm text-[#87364b]"}>
+      <button type="button" className={compact ? undefined : "min-h-11 underline"} onClick={copyAddress}
+        title={km ? "ចម្លងអាសយដ្ឋាន" : "Copy address"}>
+        {compact && <Copy size={15} aria-hidden />}
+        <span className={compact ? "sr-only" : undefined}>{km ? "ចម្លងអាសយដ្ឋាន" : "Copy address"}</span>
       </button>
       <a
-        className="py-3 font-semibold underline"
+        className={compact ? undefined : "py-3 font-semibold underline"}
         href={mapUrl || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`}
         target="_blank"
         rel="noopener noreferrer"
       >
+        {compact && <Navigation size={14} aria-hidden />}
         {km ? "ទិសដៅ" : "Directions"}
       </a>
       <span role="status">{notice}</span>
@@ -39,28 +46,61 @@ export function VenueActions({ destination, locale, mapUrl }: { mapUrl?: string;
   );
 }
 
-export function Programme({ activities, locale, timeZone }: {
+export function Programme({ activities, locale, timeZone = defaultEventZone, design }: {
   activities?: Activity[];
   locale: Locale;
   timeZone?: string;
+  design?: BuiltIn;
 }) {
+  const [agenda, setAgenda] = useState(false);
   if (!activities?.length) return null;
+  const km = locale === "km";
+  const theme = design?.theme;
+  const dark = theme && parseInt(theme.paper.slice(1, 3), 16) < 150;
   return (
-    <section className="rounded-2xl border border-[#efe2e5] bg-white p-5 text-left text-[#48232d]">
-      <h2 className="text-lg font-bold">{locale === "km" ? "កម្មវិធី" : "Programme"}</h2>
-      <p className="mb-2 text-sm text-[#775e65]">{timeZone}</p>
-      <ol className="divide-y divide-[#efe2e5]">
-        {activities.map((item) => {
+    <section className={styles.programme} lang={locale} data-mode={agenda ? "agenda" : "roadmap"}
+      style={theme ? {
+        "--deep": dark ? theme.paper : theme.ink,
+        "--pale": dark ? "#fff9ed" : theme.paper,
+        "--accent": theme.accent,
+      } as CSSProperties : undefined}>
+      <h2>{km ? "កម្មវិធី" : "Programme"}</h2>
+      <p className={styles.zone}>{timeZone.replaceAll("_", " ")}</p>
+      <div className={styles.modes} role="group" aria-label={km ? "ទម្រង់កម្មវិធី" : "Programme view"}>
+        <button type="button" aria-pressed={!agenda} onClick={() => setAgenda(false)}>
+          <Route size={16} aria-hidden />{km ? "តាមលំដាប់" : "Roadmap"}
+        </button>
+        <button type="button" aria-pressed={agenda} onClick={() => setAgenda(true)}>
+          <List size={16} aria-hidden />{km ? "បញ្ជី" : "Agenda"}
+        </button>
+      </div>
+      <ol>
+        {activities.map((item, index) => {
           const address = formatInvitationAddress(item);
+          const hour = Number(item.startTime.slice(0, 2));
+          const Icon = hour < 5 || hour >= 19 ? MoonStar : hour < 10 ? Sunrise : hour < 17 ? Sun : Sunset;
           return (
-            <li key={item.id} className="wrap-anywhere pt-4 pb-1">
-              <p className="text-sm font-medium text-[#87364b]">
-                {formatInvitationDate(item.eventDate, locale, "long")} · {formatInvitationTime(item)}
-              </p>
-              <h3 className="my-1 font-semibold">{item.eventName}</h3>
-              <p className="text-sm">{item.venueName}</p>
-              {address && <p className="text-sm text-[#62484f]">{address}</p>}
-              <VenueActions mapUrl={item.mapUrl} locale={locale} destination={[item.venueName, address].filter(Boolean).join(", ")} />
+            <li key={item.id}>
+              {item.eventDate && activities[index - 1]?.eventDate !== item.eventDate && (
+                <div className={styles.day}>
+                  <CalendarDays size={16} aria-hidden />
+                  <time dateTime={item.eventDate}>{formatInvitationDate(item.eventDate, locale, "long")}</time>
+                </div>
+              )}
+              <div className={styles.stop}>
+                <span className={styles.marker} aria-hidden>{String(index + 1).padStart(2, "0")}</span>
+                <div className={styles.time}>
+                  <Icon size={17} aria-hidden />
+                  {item.startTime ? formatInvitationTime(item) : "—"}
+                </div>
+                <div className={styles.place}>
+                  <h3>{item.eventName || (km ? "សកម្មភាព" : "Activity")}</h3>
+                  {item.venueName && <p><MapPin size={15} aria-hidden />{item.venueName}</p>}
+                  {address && <p>{address}</p>}
+                  {(item.venueName || address) && <VenueActions compact mapUrl={item.mapUrl} locale={locale}
+                    destination={[item.venueName, address].filter(Boolean).join(", ")} />}
+                </div>
+              </div>
             </li>
           );
         })}

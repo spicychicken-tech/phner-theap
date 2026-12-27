@@ -18,16 +18,12 @@ import { DesignCard } from "./DesignCard";
 
 export function SectionEditor({
   locale,
-  design,
   value,
   onChange,
-  sample,
 }: {
   locale: Locale;
-  design: BuiltIn;
   value: Appearance;
   onChange: (sections: SectionId[]) => void;
-  sample: boolean;
 }) {
   const km = locale === "km";
   const visible = value.sections ?? defaultSections;
@@ -38,11 +34,6 @@ export function SectionEditor({
     programme: km ? "កម្មវិធី" : "Programme",
     share: km ? "តំណ និងកូដ QR" : "Link & QR",
   };
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [details, setDetails] = useState<InvitationDetails>();
-  const preview = details && guestInvitation("", details);
-  const [phone, setPhone] = useState(true);
-
   function move(index: number, offset: number) {
     const next = [...visible];
     const [id] = next.splice(index, 1);
@@ -50,31 +41,9 @@ export function SectionEditor({
     onChange(next);
   }
 
-  function open(form: HTMLFormElement | null) {
-    if (!form || !dialog.current) return;
-    const { data } = readInvitation(new FormData(form));
-    const { event } = data;
-    event.eventName ||= sample ? design.sample[locale] : km ? "ឈ្មោះកម្មវិធី" : "Event name";
-    event.venueName ||= km ? "ទីកន្លែង" : "Venue";
-    if (sample) {
-      event.startTime = design.programme[0].startTime;
-      event.venueName = km ? "រាជធានីភ្នំពេញ" : "Phnom Penh";
-      event.activities = design.programme.map(({ name, startTime }, index) => ({
-        id: String(index),
-        eventName: name[locale],
-        startTime,
-        eventDate: event.eventDate,
-        venueName: event.venueName,
-      }));
-    }
-    setDetails({ ...data, templateId: design.id, appearance: value });
-    dialog.current.showModal();
-    dialog.current.scrollTop = 0;
-  }
-
   const iconButton = "grid size-10 place-items-center rounded-lg hover:bg-[#f2e7e3] disabled:opacity-25";
   return (
-    <section className="min-w-0 space-y-3 border-t border-[#decfd0] pt-4 sm:col-span-2">
+    <section className="min-w-0 space-y-3">
       <h3 className="font-semibold">{km ? "ផ្នែកក្នុងធៀប" : "Guest page sections"}</h3>
       <ol className="divide-y divide-[#efe2e5] rounded-xl border border-[#decfd0] bg-white text-sm">
         {[...visible, ...hidden].map((id, index) => {
@@ -133,9 +102,49 @@ export function SectionEditor({
           ? "ព័ត៌មានកម្មវិធីត្រូវតែបង្ហាញ។ កម្មវិធីទទេនឹងត្រូវបានលាក់។"
           : "Event details are required. Empty programmes are hidden automatically."}
       </p>
+    </section>
+  );
+}
+
+export function DesignPreview({ design, locale, value, sample }: {
+  design: BuiltIn;
+  locale: Locale;
+  value: Appearance;
+  sample: boolean;
+}) {
+  const km = locale === "km";
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [details, setDetails] = useState<InvitationDetails>();
+  const preview = details && guestInvitation("", details);
+  const [phone, setPhone] = useState(true);
+
+  function open(form: HTMLFormElement | null) {
+    if (!form || !dialog.current) return;
+    const { data } = readInvitation(new FormData(form));
+    const { event } = data;
+    event.eventName ||= sample ? design.sample[locale] : km ? "ឈ្មោះកម្មវិធី" : "Event name";
+    event.venueName ||= km ? "ទីកន្លែង" : "Venue";
+    if (sample) {
+      event.startTime = design.programme[0].startTime;
+      event.venueName = km ? "រាជធានីភ្នំពេញ" : "Phnom Penh";
+      event.activities = design.programme.map(({ name, startTime }, index) => ({
+        id: String(index),
+        eventName: name[locale],
+        startTime,
+        eventDate: event.eventDate,
+        venueName: event.venueName,
+      }));
+    }
+    setDetails({ ...data, templateId: design.id, appearance: value });
+    dialog.current.showModal();
+    dialog.current.scrollTop = 0;
+  }
+
+  return (
+    <>
       <button
         type="button"
-        className="min-h-11 rounded-full bg-[#48232d] px-5 text-sm font-semibold text-white"
+        className="min-h-11 rounded-full border border-[#d9c6a9] bg-white px-4 text-xs font-semibold text-[#761f26] hover:bg-[#fff6e8]"
         onClick={(e) => open(e.currentTarget.form)}
       >
         {km ? "មើលធៀបពេញ" : "Preview full invitation"}
@@ -206,6 +215,6 @@ export function SectionEditor({
           </div>
         )}
       </dialog>
-    </section>
+    </>
   );
 }

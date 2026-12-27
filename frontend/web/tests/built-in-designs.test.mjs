@@ -69,6 +69,21 @@ test("studio transfers only once to its exact design and rejects malformed data"
   assert.equal(consumeDesign(storage, data.id, 1), undefined);
   transferDesign(storage, data);
   assert.equal(consumeDesign(storage, data.id, 2), undefined);
+  for (const font of ["playfair", "poppins", "moul", "kantumruy", "invalid"]) {
+    const form = new FormData();
+    form.set("font", font);
+    form.set("palette", "5");
+    form.set("placement", "center");
+    form.set("size", "regular");
+    const { appearance } = readInvitation(form).data;
+    transferDesign(storage, { ...data, appearance });
+    const received = consumeDesign(storage, data.id, 1);
+    if (font === "invalid") assert.equal(received, undefined);
+    else {
+      assert.equal(received.appearance.font, font);
+      assert.equal(received.appearance.palette, 5);
+    }
+  }
   transferDesign(storage, { ...data, appearance: { ...data.appearance, palette: 20 } });
   assert.equal(consumeDesign(storage, data.id, 1), undefined);
 });
