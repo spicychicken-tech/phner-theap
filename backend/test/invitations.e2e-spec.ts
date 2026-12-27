@@ -383,13 +383,16 @@ describe("PT-021 host invitation form", () => {
       .set(auth())
       .expect(200, { invitationId: id, premium: true, sandbox: true });
 
-    await request(server)
+    const published = await request(server)
       .patch(`${path}/${id}/publish`)
       .set("Cookie", cookie)
       .set("Origin", trustedOrigin)
-      .expect(200, { id, status: "published" });
+      .expect(200);
 
     const publishedDoc = await drafts.findOne({ _id });
+    const slug: unknown = publishedDoc?.slug;
+    expect(slug).toMatch(/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/);
+    expect(published.body).toStrictEqual({ id, status: "published", slug });
     expect(publishedDoc?.status).toBe("published");
     expect(publishedDoc?.publishedAt).toBeInstanceOf(Date);
 
@@ -397,7 +400,14 @@ describe("PT-021 host invitation form", () => {
       .get(`${path}?status=published`)
       .set(auth())
       .expect(200, [
-        { id, templateId: input.templateId, status: "published", ...updatedPayload, premium: true },
+        {
+          id,
+          templateId: input.templateId,
+          status: "published",
+          slug,
+          ...updatedPayload,
+          premium: true,
+        },
       ]);
     await request(server).get(`${path}?status=draft`).set(auth()).expect(200, []);
 
