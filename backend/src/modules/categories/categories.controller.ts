@@ -1,6 +1,19 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import { Roles } from "../../common/decorators/roles.decorator";
+import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
+import { RolesGuard } from "../../common/guards/roles.guard";
+import { InvitationOriginGuard } from "../invitations/invitation-origin.guard";
 import { CategoriesService } from "./categories.service";
 import { CreateCategoryDto } from "./dto/create-category.dto";
 import { QueryCategoriesDto } from "./dto/query-categories.dto";
@@ -11,6 +24,7 @@ import { UpdateCategoryDto } from "./dto/update-category.dto";
 @ApiTags("Admin Categories")
 @ApiBearerAuth()
 @Roles("admin")
+@UseGuards(JwtAuthGuard, RolesGuard, InvitationOriginGuard)
 @Controller("admin/categories")
 export class AdminCategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}

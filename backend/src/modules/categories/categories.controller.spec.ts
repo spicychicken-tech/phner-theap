@@ -1,5 +1,9 @@
 import { Reflector } from "@nestjs/core";
 import { Test, TestingModule } from "@nestjs/testing";
+import { ConfigService } from "@nestjs/config";
+import { getModelToken } from "@nestjs/mongoose";
+import { TokenService } from "../auth/token.service";
+import { User } from "../../database/schemas";
 import { ROLES_KEY } from "../../common/decorators/roles.decorator";
 import { AdminCategoriesController, CategoriesController } from "./categories.controller";
 import { CategoriesService } from "./categories.service";
@@ -25,6 +29,9 @@ describe("Categories Controllers", () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AdminCategoriesController, CategoriesController],
       providers: [
+        { provide: ConfigService, useValue: {} },
+        { provide: TokenService, useValue: {} },
+        { provide: getModelToken(User.name), useValue: {} },
         {
           provide: CategoriesService,
           useValue: mockCategoriesService,

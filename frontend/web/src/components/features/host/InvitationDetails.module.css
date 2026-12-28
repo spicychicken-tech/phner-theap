@@ -90,6 +90,7 @@
 .fields :is(input, select)[aria-invalid=true], .programme input[aria-invalid=true] { border-color: #b42335; }
 .details :is(button, summary, a, input, select, textarea):focus-visible { outline: 2px solid #17685f; outline-offset: 2px; }
 .programme { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 10px; }
+.zone { display: block; font-size: 14px; font-weight: 600; }
 .programme summary { cursor: pointer; font-weight: 600; font-size: 14px; min-height: 42px; }
 .programme summary svg { flex-shrink: 0; }
 .programme summary svg:last-child { margin-left: auto; }
@@ -119,6 +120,9 @@
   .footer button { flex: auto; font-size: 12px; padding: 8px; gap: 4px; }
 }
 @container (min-width: 601px) {
+  .zone { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .zone input { flex: 1; margin-top: 0; max-width: 330px; }
+  .zone span, .programme .fields > div:has(input[type=url]) { grid-column: span 6; flex-basis: 100%; }
   .fields > div { grid-column: span 3; }
   .fields > div:has(input[type=date], input[type=time]) { grid-column: span 2; }
 }

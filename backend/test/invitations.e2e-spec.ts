@@ -7,6 +7,7 @@ import type { Server } from "node:http";
 import { Connection, Types } from "mongoose";
 import request from "supertest";
 import { AuthModule } from "../src/modules/auth/auth.module";
+import { CategoriesModule } from "../src/modules/categories/categories.module";
 import { TokenService } from "../src/modules/auth/token.service";
 import { InvitationsModule } from "../src/modules/invitations/invitations.module";
 
@@ -59,6 +60,7 @@ describe("PT-021 host invitation form", () => {
           serverSelectionTimeoutMS: 2000,
         }),
         AuthModule,
+        CategoriesModule,
         InvitationsModule,
       ],
     }).compile();
@@ -93,6 +95,37 @@ describe("PT-021 host invitation form", () => {
   afterAll(async () => {
     if (db?.name === database) await db.dropDatabase();
     await app?.close();
+  });
+
+  it("PT-025 restricts category management to admins and keeps active categories public", async () => {
+    const route = "/api/v1/admin/categories";
+    const name = { en: "Festival", km: "ពិធីបុណ្យ" };
+    await request(server).get(route).expect(401);
+    await request(server).post(route).set(auth()).send({ name }).expect(403);
+    await request(server).post(route).set(auth(admin)).send({}).expect(400);
+    const created = await request(server).post(route).set(auth(admin)).send({ name }).expect(201);
+    const { _id } = created.body as { _id: string };
+    const url = route + "/" + _id;
+    await request(server)
+      .patch(url)
+      .set(auth(admin))
+      .send({ name: { ...name, en: "Festivals" } })
+      .expect(200);
+    await request(server)
+      .patch(route + "/reorder")
+      .set(auth(admin))
+      .send({ orderedIds: [_id] })
+      .expect(200);
+    const visible = await request(server).get("/api/v1/categories").expect(200);
+    const { data } = visible.body as { data: Array<{ _id: string }> };
+    expect(data.find((item) => item._id === _id)).toMatchObject({
+      slug: "festival",
+      sortOrder: 1,
+      name: { en: "Festivals", km: name.km },
+    });
+    await request(server).delete(url).set(auth()).expect(403);
+    await request(server).delete(url).set(auth(admin)).expect(200);
+    await request(server).get(url).set(auth(admin)).expect(404);
   });
 
   it("publishes, edits, hides and retires an admin template across both catalogs", async () => {
@@ -143,6 +176,20 @@ describe("PT-021 host invitation form", () => {
       .set(auth(admin))
       .send({ ...draft, revision: 0 })
       .expect(409);
+    // PT-025 / PT-030: a hidden category overrides template visibility.
+    const visibility = "/api/v1/admin/categories/" + draft.categoryId + "/status";
+    await request(server).patch(visibility).set(auth(admin)).send({ isActive: false }).expect(200);
+    try {
+      await request(server).get(detail).expect(404);
+      await request(server)
+        .put(route + "/" + id)
+        .set(auth(admin))
+        .send({ ...draft, status: "active", revision: 1 })
+        .expect(400);
+    } finally {
+      await request(server).patch(visibility).set(auth(admin)).send({ isActive: true }).expect(200);
+    }
+    await request(server).get(detail).expect(200);
     await request(server)
       .put(route + "/" + id)
       .set(auth(admin))
@@ -307,6 +354,7 @@ describe("PT-021 host invitation form", () => {
         endTime: "21:30",
         venueName: "Diamond Hall",
         province: "Phnom Penh",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=11.556422,104.92821",
       },
     };
 
@@ -383,13 +431,19 @@ describe("PT-021 host invitation form", () => {
       .set(auth())
       .expect(200, { invitationId: id, premium: true, sandbox: true });
 
-    await request(server)
+    const published = await request(server)
       .patch(`${path}/${id}/publish`)
       .set("Cookie", cookie)
       .set("Origin", trustedOrigin)
-      .expect(200, { id, status: "published" });
+      .expect(200);
 
     const publishedDoc = await drafts.findOne({ _id });
+    const slug: unknown = publishedDoc?.slug;
+    expect(slug).toMatch(/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/);
+    expect(published.body).toStrictEqual({ id, status: "published", slug });
+    const guestPath = "/api/v1/guest/invitations/" + String(slug);
+    const guest = await request(server).get(guestPath).expect(200);
+    expect(guest.body).toMatchObject({ event: { mapUrl: updatedPayload.event.mapUrl } });
     expect(publishedDoc?.status).toBe("published");
     expect(publishedDoc?.publishedAt).toBeInstanceOf(Date);
 
@@ -397,7 +451,14 @@ describe("PT-021 host invitation form", () => {
       .get(`${path}?status=published`)
       .set(auth())
       .expect(200, [
-        { id, templateId: input.templateId, status: "published", ...updatedPayload, premium: true },
+        {
+          id,
+          templateId: input.templateId,
+          status: "published",
+          slug,
+          ...updatedPayload,
+          premium: true,
+        },
       ]);
     await request(server).get(`${path}?status=draft`).set(auth()).expect(200, []);
 
@@ -412,6 +473,7 @@ describe("PT-021 host invitation form", () => {
     const unpublishedDoc = await drafts.findOne({ _id });
     expect(unpublishedDoc?.status).toBe("draft");
     expect(unpublishedDoc?.publishedAt).toBeUndefined();
+    await request(server).get(guestPath).expect(404);
 
     await request(server)
       .get(`${path}?status=draft`)
