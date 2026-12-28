@@ -49,9 +49,14 @@ export function TemplateForm({
   const t = (en: string, km: string) => (locale === "km" ? km : en);
   const dialog = useRef<HTMLDialogElement>(null);
   const [url, setUrl] = useState(template?.previewImage ?? "");
+  const [category, setCategory] = useState(template?.categoryId ?? "");
+  const canPublish = categories.some(c => c._id === category && c.isActive);
+  const [status, setStatus] = useState(template?.status ?? "draft");
   const [design, setDesign] = useState<EditorDesign>(() =>
     template?.design ?? makeTemplate(TEMPLATE_PALETTES[0])
   );
+  // A new canvas would replace the built-in guest view even on a metadata-only edit.
+  const hasCanvas = !template?.designRevision || !!template.design;
   const [premium, setPremium] = useState(!!template?.priceCents);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -73,7 +78,7 @@ export function TemplateForm({
         {
           method: template ? "PUT" : "POST",
           body: JSON.stringify({
-            design,
+            ...(hasCanvas && { design }),
             name: { en: value("en"), km: value("km") },
             categoryId: value("category"),
             style: value("style"),
@@ -142,14 +147,15 @@ export function TemplateForm({
             required
             className={field}
             name="category"
-            defaultValue={template?.categoryId ?? ""}
+            value={category}
+            onChange={e => setCategory(e.target.value)}
           >
             <option disabled value="">
               {t("Select a category", "ជ្រើសរើសប្រភេទពិធី")}
             </option>
             {categories.map((c) => (
               <option key={c._id} value={c._id}>
-                {c.name[locale]}
+                {c.name[locale]}{!c.isActive && t(" (hidden)", " (លាក់)")}
               </option>
             ))}
           </select>
@@ -219,24 +225,28 @@ export function TemplateForm({
         )}
         <label>
           {t("Status", "ស្ថានភាព")}
-          <select className={field} name="status" defaultValue={template?.status ?? "draft"}>
+          <select className={field} name="status" value={status}
+            onChange={e => setStatus(e.target.value === "active" ? "active" : "draft")}>
             <option value="draft">{t("Draft", "ព្រាង")}</option>
-            <option value="active">
+            <option value="active" disabled={!canPublish}>
               {t("Active · visible to Hosts", "សកម្ម · បង្ហាញដល់ម្ចាស់កម្មវិធី")}
             </option>
           </select>
+          {category && !canPublish && <span className="text-xs text-amber-900">
+            {t("Choose an active category to publish, or save as a draft.", "ជ្រើសប្រភេទសកម្មដើម្បីបង្ហាញ ឬរក្សាទុកជាព្រាង។")}
+          </span>}
         </label>
         {error && (
           <p role="alert" className="text-red-700 sm:col-span-2">
             {error}
           </p>
         )}
-        <TemplateDesigner design={design} onChange={setDesign} t={t} />
+        {hasCanvas && <TemplateDesigner design={design} onChange={setDesign} t={t} />}
         <footer className="flex justify-end gap-3 border-t border-[#DCE6DF] pt-4 sm:col-span-2">
           <button type="button" className={field} disabled={busy} onClick={close}>
             {t("Cancel", "បោះបង់")}
           </button>
-          <button className={primary} disabled={busy}>
+          <button className={primary} disabled={busy || (status === "active" && !canPublish)}>
             <Save size={16} />
             {t("Save template", "រក្សាទុកគំរូ")}
           </button>

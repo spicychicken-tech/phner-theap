@@ -120,10 +120,12 @@ test("an unmatched route outside the supported locales renders the branded fallb
 });
 
 for (const locale of ["en", "km"]) {
-  test(`/${locale} exposes the saved invitation list`, async () => {
+  test(`/${locale} keeps the saved invitation list private before session verification`, async () => {
     const response = await fetch(new URL(`/${locale}/invitations`, baseUrl));
     assert.equal(response.status, 200);
-    assert.ok((await response.text()).includes("Choose a saved invitation"));
+    const html = await response.text();
+    assert.ok(html.includes(locale === "km" ? "កំពុងពិនិត្យសម័យគណនី" : "Checking session"));
+    assert.doesNotMatch(html, /Choose a saved invitation|ជ្រើសរើសធៀបដែលបានរក្សាទុក/);
   });
 
   test(`/${locale} orders never show a sample purchase`, async () => {

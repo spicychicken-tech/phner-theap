@@ -4,9 +4,10 @@ import { useState, type CSSProperties } from "react";
 import { CalendarDays, Copy, List, MapPin, MoonStar, Navigation, Route, Sun, Sunrise, Sunset } from "lucide-react";
 import type { BuiltIn } from "@/lib/templates/builtins/types";
 import styles from "./Programme.module.css";
+import { CardMap } from "./CardMap";
+import { directionsUrl } from "@/lib/venue-map";
 import type { Locale } from "@/i18n/config";
 import {
-  defaultEventZone,
   formatInvitationAddress,
   formatInvitationDate,
   formatInvitationTime,
@@ -16,6 +17,8 @@ import {
 export function VenueActions({ destination, locale, mapUrl, compact }: { mapUrl?: string; destination: string; locale: Locale; compact?: boolean }) {
   const km = locale === "km";
   const [notice, setNotice] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  if (!destination && !mapUrl) return null;
   async function copyAddress() {
     try {
       await navigator.clipboard.writeText(destination);
@@ -27,14 +30,20 @@ export function VenueActions({ destination, locale, mapUrl, compact }: { mapUrl?
 
   return (
     <div className={compact ? styles.actions : "flex flex-wrap items-center gap-x-4 text-sm text-[#87364b]"}>
-      <button type="button" className={compact ? undefined : "min-h-11 underline"} onClick={copyAddress}
+      {compact && (
+        <button type="button" aria-expanded={expanded} title={km ? "ផែនទី" : "Map"}
+          aria-label={km ? "ផែនទី" : "Map"} onClick={() => setExpanded(!expanded)}>
+          <MapPin size={16} />
+        </button>
+      )}
+      {destination && <button type="button" className={compact ? undefined : "min-h-11 underline"} onClick={copyAddress}
         title={km ? "ចម្លងអាសយដ្ឋាន" : "Copy address"}>
         {compact && <Copy size={15} aria-hidden />}
         <span className={compact ? "sr-only" : undefined}>{km ? "ចម្លងអាសយដ្ឋាន" : "Copy address"}</span>
-      </button>
+      </button>}
       <a
         className={compact ? undefined : "py-3 font-semibold underline"}
-        href={mapUrl || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`}
+        href={directionsUrl(destination, mapUrl)}
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -42,14 +51,14 @@ export function VenueActions({ destination, locale, mapUrl, compact }: { mapUrl?
         {km ? "ទិសដៅ" : "Directions"}
       </a>
       <span role="status">{notice}</span>
+      {(!compact || expanded) && <CardMap destination={destination} mapUrl={mapUrl} locale={locale} />}
     </div>
   );
 }
 
-export function Programme({ activities, locale, timeZone = defaultEventZone, design }: {
+export function Programme({ activities, locale, design }: {
   activities?: Activity[];
   locale: Locale;
-  timeZone?: string;
   design?: BuiltIn;
 }) {
   const [agenda, setAgenda] = useState(false);
@@ -65,7 +74,6 @@ export function Programme({ activities, locale, timeZone = defaultEventZone, des
         "--accent": theme.accent,
       } as CSSProperties : undefined}>
       <h2>{km ? "កម្មវិធី" : "Programme"}</h2>
-      <p className={styles.zone}>{timeZone.replaceAll("_", " ")}</p>
       <div className={styles.modes} role="group" aria-label={km ? "ទម្រង់កម្មវិធី" : "Programme view"}>
         <button type="button" aria-pressed={!agenda} onClick={() => setAgenda(false)}>
           <Route size={16} aria-hidden />{km ? "តាមលំដាប់" : "Roadmap"}
@@ -97,7 +105,7 @@ export function Programme({ activities, locale, timeZone = defaultEventZone, des
                   <h3>{item.eventName || (km ? "សកម្មភាព" : "Activity")}</h3>
                   {item.venueName && <p><MapPin size={15} aria-hidden />{item.venueName}</p>}
                   {address && <p>{address}</p>}
-                  {(item.venueName || address) && <VenueActions compact mapUrl={item.mapUrl} locale={locale}
+                  {(item.venueName || address || item.mapUrl) && <VenueActions compact mapUrl={item.mapUrl} locale={locale}
                     destination={[item.venueName, address].filter(Boolean).join(", ")} />}
                 </div>
               </div>

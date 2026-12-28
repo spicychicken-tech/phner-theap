@@ -20,6 +20,8 @@ import {
 } from "@/lib/preview-devices";
 import { phoneFrame, previewCardWidth, tabletFrame } from "@/lib/phone-frame";
 import { ReadOnlyCard } from "./ReadOnlyCard";
+import { formatInvitationAddress } from "@/lib/invitation-form";
+import { VenueActions } from "../invitation/Programme";
 
 function MonitorFrame({ width, height }: { width: number; height: number }) {
   const center = width / 2;
@@ -411,6 +413,8 @@ export function DevicePreview({
                     <p className="mt-0.5 break-words text-[11px] text-[#5a6478]">
                       {invitation.event.venueName}
                     </p>
+                    <VenueActions locale={locale} mapUrl={invitation.event.mapUrl}
+                      destination={[invitation.event.venueName, formatInvitationAddress(invitation.event)].filter(Boolean).join(", ")} />
                     <div
                       className={`mt-3 flex flex-wrap gap-2 ${
                         isDesktopLayout ? "justify-start" : "justify-center"

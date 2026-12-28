@@ -13,11 +13,10 @@ import { Programme } from "../invitation/Programme";
 import styles from "./ProgrammeEditor.module.css";
 
 export function ProgrammeEditor({
-  locale, design, zone, rows, live, hidden, onChange, children,
+  locale, design, rows, live, hidden, onChange, children,
 }: {
   locale: Locale;
   design?: BuiltIn;
-  zone: string;
   rows: Activity[];
   live?: Activity[];
   hidden?: boolean;
@@ -27,6 +26,7 @@ export function ProgrammeEditor({
   const t = (en: string, km: string) => locale === "km" ? km : en;
   const [expanded, setExpanded] = useState("");
   const preview = useRef<HTMLDialogElement>(null);
+  const [previewing, setPreviewing] = useState(false);
   const group = useId();
   const atLimit = rows.length >= 50;
   const byId = new Map(live?.map(item => [item.id, item]));
@@ -57,7 +57,7 @@ export function ProgrammeEditor({
   }
 
   function remove(item: Activity) {
-    if ((item.eventName || item.startTime) && !window.confirm(t(
+    if (!window.confirm(t(
       "Remove this activity from the programme?", "ដកសកម្មភាពនេះចេញពីកម្មវិធីមែនទេ?"
     ))) return;
     onChange(rows.filter(row => row.id !== item.id));
@@ -73,7 +73,10 @@ export function ProgrammeEditor({
           </button>
         )}
         {rows.length > 0 && (
-          <button type="button" aria-haspopup="dialog" onClick={() => preview.current?.showModal()}>
+          <button type="button" aria-haspopup="dialog" onClick={() => {
+            setPreviewing(true);
+            preview.current?.showModal();
+          }}>
             <Eye size={16} />{t("Preview programme", "មើលកម្មវិធី")}
           </button>
         )}
@@ -91,7 +94,8 @@ export function ProgrammeEditor({
               : t("Add ceremonies, meals or other activities.", "បន្ថែមពិធី អាហារ ឬសកម្មភាពផ្សេងៗ។")}</p>
           </div>
           {design && <button type="button" onClick={({ currentTarget }) => {
-            const data = new FormData(currentTarget.form!);
+            if (!currentTarget.form) return;
+            const data = new FormData(currentTarget.form);
             onChange(design.programme.map(({ name, startTime }) => ({
               ...newActivity(data), eventName: name[locale], startTime,
             })));
@@ -116,7 +120,7 @@ export function ProgrammeEditor({
             <li key={id} className={styles.row}>
               <input type="hidden" name="activityId" value={id} />
               <div className={styles.summary}>
-                <button type="button" className={styles.toggle} aria-expanded={open}
+                <button type="button" className={styles.toggle} aria-expanded={open} id={group + id + "-toggle"}
                   aria-controls={group + id} onClick={() => setExpanded(open ? "" : id)}>
                   <span className={styles.number}>{index + 1}</span>
                   <span className="min-w-0">
@@ -138,7 +142,10 @@ export function ProgrammeEditor({
               <fieldset id={group + id} data-activity-fields hidden={!open}>
                 <legend className="sr-only">{label}</legend>
                 {children(row)}
-                <button type="button" className={styles.done} onClick={() => setExpanded("")}>
+                <button type="button" className={styles.done} onClick={() => {
+                  setExpanded("");
+                  document.getElementById(group + id + "-toggle")?.focus();
+                }}>
                   {t("Done", "រួចរាល់")}
                 </button>
               </fieldset>
@@ -154,10 +161,11 @@ export function ProgrammeEditor({
           t("Starts with your event date and venue.", "ប្រើកាលបរិច្ឆេទ និងទីកន្លែងរបស់ពិធី។")}</small>
       </div>
       <dialog ref={preview} className={styles.preview} aria-label={t("Programme preview", "មើលកម្មវិធី")}
+        onClose={() => setPreviewing(false)}
         onKeyDown={event => { if (event.key === "Escape") event.stopPropagation(); }}>
         <button type="button" className={styles.close} aria-label={t("Close", "បិទ")}
           onClick={() => preview.current?.close()}><X size={18} /></button>
-        <Programme activities={activities} locale={locale} timeZone={zone} design={design} />
+        {previewing && <Programme activities={activities} locale={locale} design={design} />}
       </dialog>
     </div>
   );

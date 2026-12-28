@@ -15,6 +15,7 @@ export interface EditableInvitationEvent {
   venueName: string;
   address?: string;
   province?: string;
+  mapUrl?: string;
 }
 
 export interface EditableInvitation {

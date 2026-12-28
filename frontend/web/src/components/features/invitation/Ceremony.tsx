@@ -102,7 +102,7 @@ export function Ceremony({ invitation, design, locale, guestDisplayName, share }
     details: (
       <section>
         <h2>{formatInvitationDate(eventDate, locale, "long")}</h2>
-        <p>{time} · {timeZone}</p>
+        <p>{time}</p>
         <Calendar day={eventDate} locale={locale} />
         <Countdown target={target} locale={locale} />
         <div className={styles.venue}>
@@ -119,7 +119,7 @@ export function Ceremony({ invitation, design, locale, guestDisplayName, share }
         </div>
       </section>
     ),
-    programme: <Programme activities={invitation.activities} locale={locale} timeZone={timeZone} />,
+    programme: <Programme activities={invitation.activities} locale={locale} />,
     share,
   };
   const weddingSample = invitation.status === "draft" && ["emerald-silk", "ivory-vow"].includes(design.id);
