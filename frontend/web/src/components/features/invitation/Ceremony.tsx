@@ -69,12 +69,13 @@ function WeddingPhotos({ km }: { km: boolean }) {
   );
 }
 
-export function Ceremony({ invitation, design, locale, guestDisplayName, share }: {
+export function Ceremony({ invitation, design, locale, guestDisplayName, share, rsvp }: {
   invitation: GuestInvitation;
   design: BuiltIn;
   locale: Locale;
   guestDisplayName: string;
   share: ReactNode;
+  rsvp?: ReactNode;
 }) {
   const km = locale === "km";
   const title = km ? invitation.titleKm : invitation.titleEn;
@@ -135,6 +136,7 @@ export function Ceremony({ invitation, design, locale, guestDisplayName, share }
       </div>
       <div className={styles.body}>
         {(appearance?.sections ?? defaultSections).map(id => sections[id] && <div key={id}>{sections[id]}</div>)}
+        {rsvp && <div key="rsvp">{rsvp}</div>}
       </div>
     </article>
   );

@@ -11,6 +11,7 @@ import { HealthModule } from "./modules/health/health.module";
 import { InvitationsModule } from "./modules/invitations/invitations.module";
 import { FontsModule } from "./modules/fonts/fonts.module";
 import { GuestsModule } from "./modules/guests/guests.module";
+import { RsvpModule } from "./modules/rsvp/rsvp.module";
 import { UsersModule } from "./modules/users/users.module";
 import googleFontsConfig from "./config/google-fonts.config";
 
@@ -38,6 +39,7 @@ import googleFontsConfig from "./config/google-fonts.config";
     HealthModule,
     InvitationsModule,
     GuestsModule,
+    RsvpModule,
     FontsModule,
     CategoriesModule,
     OrdersModule,

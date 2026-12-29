@@ -9,14 +9,18 @@ import { LotusEnvelope } from "../templates/LotusEnvelope";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Check, Copy, Download, QrCode } from "lucide-react";
 import { downloadQrPng, InvitationQrCode } from "@/components/ui/InvitationQrCode";
 import { CambodiaFlagIcon, UkFlagIcon } from "@/components/ui/LocaleFlags";
 import { localizePath, type Locale } from "@/i18n/config";
 import type { GuestInvitation } from "@/lib/published-invitation";
+import { fetchGuestRsvp, type GuestRsvpStateResponse } from "@/lib/rsvp";
+import { GuestRsvpSection } from "./GuestRsvpSection";
 import { InvitationSections } from "./InvitationSections";
 import { InvitationShareModal } from "./InvitationShareModal";
+
+const LIVE_SLUG_REGEX = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 
 export function GuestInvitationView({
   designRef,
@@ -32,11 +36,41 @@ export function GuestInvitationView({
   const design = designRef && resolveDesign([royalLotus], designRef);
   const searchParams = useSearchParams();
   const guestParam = searchParams.get("guest")?.trim() || searchParams.get("g")?.trim() || "";
+  const tokenParam = searchParams.get("token")?.trim() || "";
+  const isLive = LIVE_SLUG_REGEX.test(invitation.slug);
   const isKhmer = locale === "km";
 
   const sharing = invitation.appearance?.sections?.includes("share") ?? true;
   const [shareOpen, setShareOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [rsvpState, setRsvpState] = useState<GuestRsvpStateResponse | null>(null);
+  const [loadedRsvpKey, setLoadedRsvpKey] = useState("");
+  const [rsvpLoadError, setRsvpLoadError] = useState(false);
+  const rsvpRequestKey = isLive ? `${invitation.slug}:${tokenParam}` : "";
+
+  useEffect(() => {
+    if (!isLive) return;
+    const controller = new AbortController();
+    let cancelled = false;
+    fetchGuestRsvp(invitation.slug, tokenParam, controller.signal)
+      .then((state) => {
+        if (cancelled || controller.signal.aborted) return;
+        setRsvpState(state);
+        setLoadedRsvpKey(`${invitation.slug}:${tokenParam}`);
+        setRsvpLoadError(false);
+      })
+      .catch((err) => {
+        if (cancelled || controller.signal.aborted) return;
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setRsvpLoadError(true);
+      });
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [isLive, invitation.slug, tokenParam]);
+
+  const rsvpLoading = isLive && loadedRsvpKey !== rsvpRequestKey && !rsvpLoadError;
 
   const origin = useSyncExternalStore(
     () => () => {},
@@ -44,18 +78,29 @@ export function GuestInvitationView({
     () => "http://localhost:3000"
   );
 
-  const guestDisplayName = guestParam || (isKhmer ? "ភ្ញៀវកិត្តិយស" : "Honored Guest");
+  const guestDisplayName =
+    rsvpState?.guest?.fullName ||
+    guestParam ||
+    (isKhmer ? "ភ្ញៀវកិត្តិយស" : "Honored Guest");
 
   const invitePathWithGuest = useMemo(() => {
     const base = localizePath(locale, `/invite/${invitation.slug}`);
-    return guestParam ? `${base}?guest=${encodeURIComponent(guestParam)}` : base;
-  }, [locale, invitation.slug, guestParam]);
+    const query = new URLSearchParams();
+    if (guestParam) query.set("guest", guestParam);
+    if (tokenParam) query.set("token", tokenParam);
+    const qs = query.toString();
+    return qs ? `${base}?${qs}` : base;
+  }, [locale, invitation.slug, guestParam, tokenParam]);
 
   const fullInviteUrl = `${origin}${invitePathWithGuest}`;
 
   const switchLocaleHref = (targetLocale: Locale) => {
     const base = localizePath(targetLocale, `/invite/${invitation.slug}`);
-    return guestParam ? `${base}?guest=${encodeURIComponent(guestParam)}` : base;
+    const query = new URLSearchParams();
+    if (guestParam) query.set("guest", guestParam);
+    if (tokenParam) query.set("token", tokenParam);
+    const qs = query.toString();
+    return qs ? `${base}?${qs}` : base;
   };
 
   async function handleCopyLink() {
@@ -176,6 +221,26 @@ export function GuestInvitationView({
           design={builtIn}
           locale={locale}
           guestDisplayName={guestDisplayName}
+          rsvp={
+            <GuestRsvpSection
+              key={`${invitation.slug}:${tokenParam}:${rsvpState?.guest?.fullName ?? ""}:${rsvpState?.response?.id ?? "none"}`}
+              slug={invitation.slug}
+              locale={locale}
+              isLive={isLive}
+              token={tokenParam}
+              initialGuestName={guestParam}
+              rsvpState={rsvpState}
+              loading={rsvpLoading}
+              loadError={rsvpLoadError}
+              onSubmitted={(saved) =>
+                setRsvpState((prev) => ({
+                  mode: prev?.mode ?? (tokenParam ? "guest" : "open"),
+                  guest: prev?.guest ?? null,
+                  response: saved,
+                }))
+              }
+            />
+          }
           share={
             sharing && (
               <section className="rounded-3xl border border-[#efd7dc] bg-white p-6 shadow-2xs sm:p-7">
