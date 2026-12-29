@@ -42,4 +42,4 @@ export default async function AboutPage({ params }: { params: LocaleParams }) {
 }
 ```
 
-From `frontend/web`, run `npm run typecheck` to check message keys. With the site running on port 3000, run `npm run test:locales` to check the English and Khmer home pages, the default redirect, and the response to an unsupported locale.
+From `frontend/web`, run `npm run typecheck` to check message keys. With the site running on port 3000, run `npm run test:locales` to check the localized pages, redirects, signed-out privacy, saved invitation selector, venue picker, map-free cover and the pin and directions inside the opened card. The browser tests use Chrome and the Playwright package installed by `npm ci` in `backend`. They use synthetic invitation data and block external map requests. Run `node --experimental-strip-types --test tests/*.test.mjs` for the complete web suite.

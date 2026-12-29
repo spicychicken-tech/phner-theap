@@ -7,10 +7,11 @@
     "build": "next build",
     "start": "next start -p 3000",
     "lint": "eslint",
-    "test:locales": "node --test tests/locales.test.mjs",
+    "test:locales": "node --test tests/locales.test.mjs tests/host-map.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "leaflet": "^1.9.4",
     "lucide-react": "^0.511.0",
     "next": "16.4.6",
     "react": "19.3.0",
@@ -18,6 +19,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/leaflet": "^1.9.21",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

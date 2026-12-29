@@ -4,8 +4,10 @@ import { DesignEditor } from "../templates/DesignEditor";
 import type { BuiltIn } from "@/lib/templates/builtins/types";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Programme } from "../invitation/Programme";
+import { ProgrammeEditor } from "./ProgrammeEditor";
+import { VenuePicker } from "./VenuePicker";
 import styles from "./InvitationDetails.module.css";
-import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, ExternalLink, Lightbulb, ListOrdered, LockKeyhole, Mail, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, ExternalLink, Lightbulb, Route, LockKeyhole, Mail, MapPin } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import {
@@ -14,6 +16,7 @@ import {
   formatInvitationAddress,
   formatInvitationDate,
   formatInvitationTime,
+  type Activity,
   type EventDetails,
   type FormErrors,
   type InvitationDetails,
@@ -181,7 +184,7 @@ function EventFields({
         return (
           <div key={name} className="min-w-0">
             <label id={field + "-label"} htmlFor={field} className="text-sm font-semibold">
-              {copy[name]}
+              {prefix && name === "eventName" ? (km ? "ឈ្មោះសកម្មភាព" : "Activity name") : copy[name]}
               {optional && (
                 <span className="ml-1 text-xs font-normal text-[#775e65]">{copy.optional}</span>
               )}
@@ -215,6 +218,7 @@ function EventFields({
                   : copy[error]}
               </p>
             )}
+            {name === "mapUrl" && <VenuePicker locale={locale} field={field} />}
             {timed && <ScheduleShortcuts field={field} type={name} value={value} today={today} start={schedule.startTime} locale={locale} />}
           </div>
         );
@@ -228,8 +232,14 @@ export function focusInvitationError(form: HTMLFormElement) {
   if (!field) return;
   const part = field.closest<HTMLElement>("[data-details-part]");
   if (part?.hidden) form.querySelector<HTMLButtonElement>(`[data-part="${part.dataset.detailsPart}"]`)?.click();
+  revealField(field);
+}
+
+function revealField(field: HTMLElement) {
   const programme = field.closest("details");
   if (programme) programme.open = true;
+  const activity = field.closest<HTMLFieldSetElement>("[data-activity-fields]");
+  if (activity?.hidden) activity.parentElement?.querySelector<HTMLButtonElement>("button[aria-expanded]")?.click();
   requestAnimationFrame(() => field.focus());
 }
 
@@ -259,18 +269,10 @@ export function InvitationEventForm({
   defaultValues?: Partial<InvitationDetails>;
 }) {
   const km = locale === "km";
-  const [initial, setInitial] = useState(defaultValues?.event?.activities);
-  const [ids, setIds] = useState(() => initial?.map(({ id }) => id) ?? []);
+  const [rows, setRows] = useState<Activity[]>(() => defaultValues?.event?.activities ?? []);
   const [zones, setZones] = useState<string[]>([]);
   const [zone, setZone] = useState(defaultValues?.event?.timeZone ?? defaultEventZone);
   const today = useEventToday(zone.trim() || defaultEventZone);
-
-  function move(index: number, offset: number) {
-    const next = [...ids];
-    const [moved] = next.splice(index, 1);
-    next.splice(index + offset, 0, moved);
-    setIds(next);
-  }
 
   const copy = getMessages(locale).invitation;
   const t = (en: string, kh: string) => km ? kh : en;
@@ -279,7 +281,7 @@ export function InvitationEventForm({
   const [messageTarget, setMessageTarget] = useState<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState<ReturnType<typeof detailProgress>>();
   const root = useRef<HTMLDivElement>(null);
-  const previousIds = useRef(ids);
+  const previousRows = useRef(rows);
   const programmeChanged = useEffectEvent((form: HTMLFormElement) => onProgrammeChange?.(form));
 
   useEffect(() => {
@@ -294,15 +296,15 @@ export function InvitationEventForm({
     };
     form.addEventListener("input", scheduleRefresh);
     // Reordering or removing an activity does not emit a native input event.
-    if (previousIds.current !== ids) {
-      previousIds.current = ids;
+    if (previousRows.current !== rows) {
+      previousRows.current = rows;
       programmeChanged(form);
     }
     return () => {
       cancelAnimationFrame(frame);
       form.removeEventListener("input", scheduleRefresh);
     };
-  }, [ids, panel, design?.id, today]);
+  }, [rows, panel, design?.id, today]);
 
   const steps = [
     {
@@ -336,9 +338,7 @@ export function InvitationEventForm({
       '[data-details-part]:not([hidden]) input:is([type=date], [type=time])[aria-invalid=true]'
     );
     if (invalid) {
-      const programme = invalid.closest("details");
-      if (programme) programme.open = true;
-      invalid.focus();
+      revealField(invalid);
       return;
     }
     selectPart(index + 1);
@@ -394,13 +394,13 @@ export function InvitationEventForm({
             <EventFields today={today} locale={locale} fields={eventFields} errors={errors} defaultValues={defaultValues} />
             <details className={styles.programme}>
               <summary>
-                <ListOrdered size={18} />
-                <span>{t("Programme", "កម្មវិធី")} ({ids.length}) · {t("Time zone", "តំបន់ពេលវេលា")}</span>
+                <Route size={18} />
+                <span>{t("Programme", "កម្មវិធី")} ({rows.length}) · {t("Time zone", "តំបន់ពេលវេលា")}</span>
                 <span className="min-w-0 truncate text-xs font-normal text-[#716359]">{zone.replaceAll("_", " ")}</span>
                 <ChevronDown size={16} />
               </summary>
               <div className="space-y-4 pt-4">
-                <label className="block text-sm font-semibold">
+                <label className={styles.zone}>
                   {km ? "តំបន់ពេលវេលាសម្រាប់កម្មវិធីទាំងមូល" : "Time zone for all events"}
                   <input
                     name="timeZone"
@@ -427,68 +427,26 @@ export function InvitationEventForm({
                     </span>
                   )}
                 </label>
-                {design && !ids.length && (
-                  <button type="button" className="mr-3 text-sm font-semibold underline"
-                    onClick={({ currentTarget }) => {
-                      if (!currentTarget.form) return;
-                      const form = new FormData(currentTarget.form);
-                      const rows = design.programme.map(({ name, startTime }) => ({
-                        id: crypto.randomUUID(),
-                        eventName: name[locale],
-                        startTime,
-                        eventDate: String(form.get("eventDate") ?? ""),
-                        venueName: String(form.get("venueName") ?? ""),
-                        address: String(form.get("address") ?? ""),
-                        mapUrl: String(form.get("mapUrl") ?? ""),
-                        province: String(form.get("province") ?? ""),
-                      }));
-                      setInitial(rows);
-                      setIds(rows.map(row => row.id));
-                    }}>
-                    {km ? "ប្រើកម្មវិធីគំរូ" : "Use suggested programme"}
-                  </button>
-                )}
-                {ids.map((id, index) => (
-                  <fieldset key={id} className="min-w-0 space-y-3 rounded-2xl border border-[#efe2e5] p-4">
-                    <legend className="px-2 font-semibold">{km ? "សកម្មភាព" : "Activity"} {index + 1}</legend>
-                    <input type="hidden" name="activityId" value={id} />
-                    <div className="flex flex-wrap gap-4 text-sm font-medium text-[#8c354d] [&_button]:min-h-10 [&_button:disabled]:opacity-40">
-                      <button type="button" disabled={!index} onClick={() => move(index, -1)}>
-                        {km ? "ឡើងលើ" : "Move up"}
-                      </button>
-                      <button type="button" disabled={index === ids.length - 1} onClick={() => move(index, 1)}>
-                        {km ? "ចុះក្រោម" : "Move down"}
-                      </button>
-                      <button type="button" onClick={() => setIds(ids.filter((key) => key !== id))}>
-                        {km ? "ដកចេញ" : "Remove"}
-                      </button>
-                    </div>
-                    <EventFields
-                      locale={locale}
-                      errors={errors}
-                      today={today}
-                      prefix={id + "."}
-                      defaultValues={{ event: initial?.find((activity) => activity.id === id) }}
-                      fields={[...eventFields.slice(1), ...locationFields]}
-                    />
-                  </fieldset>
-                ))}
-                <button
-                  type="button"
-                  disabled={ids.length >= 50}
-                  onClick={() => setIds([...ids, crypto.randomUUID()])}
-                  className="min-h-11 rounded-full border border-[#48232d] px-4 text-sm font-semibold disabled:opacity-50"
+                <ProgrammeEditor
+                  locale={locale} design={design} rows={rows} onChange={setRows}
+                  live={progress?.activities} hidden={progress?.programmeHidden}
                 >
-                  {km ? "+ បន្ថែមសកម្មភាព" : "+ Add activity"}
-                </button>
+                  {row => (
+                    <EventFields
+                      locale={locale} errors={errors} today={today}
+                      prefix={row.id + "."} defaultValues={{ event: row }}
+                      fields={[eventFields[1], locationFields[0], ...eventFields.slice(2), ...locationFields.slice(1)]}
+                    />
+                  )}
+                </ProgrammeEditor>
               </div>
             </details>
           </div>
           <div data-details-part="1" hidden={index !== 1}>
             <EventFields locale={locale} fields={locationFields} errors={errors} defaultValues={defaultValues} />
             <div className={styles.map}>
-              <p>{t("Paste a Google Maps share link for an exact pin, or leave it blank to search by venue and address.",
-                "បិទភ្ជាប់តំណពី Google Maps សម្រាប់ទីតាំងជាក់លាក់ ឬទុកទទេដើម្បីស្វែងរកតាមឈ្មោះ និងអាសយដ្ឋាន។")}</p>
+              <p>{t("Choose Pick on map to place an exact pin inside the invitation. Without coordinates, the map searches by venue and address.",
+                "ចុច «ជ្រើសទីតាំងលើផែនទី» ដើម្បីដាក់សញ្ញាសម្គាល់ទីតាំងជាក់លាក់ក្នុងធៀប។ បើគ្មានកូអរដោនេ ផែនទីនឹងស្វែងរកតាមឈ្មោះទីតាំង និងអាសយដ្ឋាន។")}</p>
               {progress?.map && <a href={progress.map} target="_blank" rel="noopener noreferrer">
                 {t("View map", "មើលផែនទី")} <ExternalLink size={14} />
               </a>}
@@ -570,7 +528,7 @@ export function InvitationReview({
           {locale === "km" ? "កម្មវិធីត្រូវបានលាក់ពីភ្ញៀវ" : "Your programme is saved privately and hidden from guests."}
         </p>
       ) : (
-        <Programme activities={event.activities} locale={locale} timeZone={event.timeZone} />
+        <Programme activities={event.activities} locale={locale} />
       )}
       <p role="status" className="flex items-center gap-2 text-[13px] leading-5 text-[#775e65]">
         <LockKeyhole size={15} className="shrink-0" aria-hidden />

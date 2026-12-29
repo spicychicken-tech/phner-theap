@@ -89,7 +89,6 @@ export function InvitationSections({
               <p className="text-xs font-semibold text-[#8c5d69]">{isKhmer ? "ម៉ោងកម្មវិធី" : "Time"}</p>
               <p className="text-sm font-semibold text-[#48232d]">
                 {isKhmer ? invitation.timeRangeKm : invitation.timeRangeEn}
-                {invitation.timeZone && <span className="block text-xs">{invitation.timeZone}</span>}
               </p>
             </div>
           </div>
@@ -120,11 +119,11 @@ export function InvitationSections({
             <ExternalLink size={12} aria-hidden="true" />
           </a>
         </div>
-        <VenueActions locale={locale} destination={invitation.mapsQuery} />
+        <VenueActions locale={locale} destination={invitation.mapsQuery} mapUrl={invitation.mapUrl} />
       </section>
     ),
     programme: (
-      <Programme activities={invitation.activities} locale={locale} timeZone={invitation.timeZone} />
+      <Programme activities={invitation.activities} locale={locale} />
     ),
     share,
   };

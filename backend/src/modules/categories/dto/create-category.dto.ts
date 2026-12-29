@@ -4,6 +4,7 @@ import {
   IsBoolean,
   IsInt,
   IsNotEmpty,
+  IsObject,
   IsOptional,
   IsString,
   Matches,
@@ -79,6 +80,7 @@ export class CreateCategoryDto {
     description: "Bilingual category display name",
     type: BilingualTextDto,
   })
+  @IsObject()
   @ValidateNested()
   @Type(() => BilingualTextDto)
   name!: BilingualTextDto;
