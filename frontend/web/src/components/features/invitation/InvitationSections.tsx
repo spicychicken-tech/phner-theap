@@ -23,6 +23,7 @@ export function InvitationSections({
   locale,
   guestDisplayName,
   share,
+  rsvp,
   design,
 }: {
   design?: BuiltIn;
@@ -30,9 +31,10 @@ export function InvitationSections({
   locale: Locale;
   guestDisplayName: string;
   share: ReactNode;
+  rsvp?: ReactNode;
 }) {
   if (design) {
-    return <Ceremony {...{ invitation, locale, guestDisplayName, share, design }} />;
+    return <Ceremony {...{ invitation, locale, guestDisplayName, share, rsvp, design }} />;
   }
   const isKhmer = locale === "km";
   const mapsUrl = invitation.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -131,6 +133,7 @@ export function InvitationSections({
       {(invitation.appearance?.sections ?? defaultSections).map((id) => (
         <Fragment key={id}>{sections[id]}</Fragment>
       ))}
+      {rsvp}
     </div>
   );
 }

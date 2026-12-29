@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Calendar,
   Check,
+  ChevronDown,
   Copy,
   ExternalLink,
   Eye,
@@ -29,6 +30,7 @@ import { localizePath } from "@/i18n/config";
 import { ApiError } from "@/lib/api-client";
 import { addInvitation } from "@/lib/cart";
 import { getInvitationGuests, type InvitationGuestListResponse } from "@/lib/guests";
+import { getHostRsvpReport, type HostRsvpReport } from "@/lib/rsvp";
 import {
   readInvitation,
   type FormErrors,
@@ -54,6 +56,7 @@ import { getMessages } from "@/i18n/messages";
 import { HostCreateInvitationView } from "./HostCreateInvitationView";
 import { artwork, builtInFor } from "@/lib/templates/builtins";
 import { TemplatePreview } from "../templates/TemplatePreview";
+import { HostRsvpPanel } from "./HostRsvpPanel";
 import styles from "./InvitationStudio.module.css";
 import detailsStyles from "./InvitationDetails.module.css";
 
@@ -169,6 +172,9 @@ function SavedInvitations() {
   const [copiedPublicUrl, setCopiedPublicUrl] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [guestData, setGuestData] = useState<InvitationGuestListResponse | null>(null);
+  const [rsvpData, setRsvpData] = useState<HostRsvpReport | null>(null);
+  const [rsvpError, setRsvpError] = useState("");
+  const [rsvpRefreshNonce, setRsvpRefreshNonce] = useState(0);
 
   const [editErrors, setEditErrors] = useState<FormErrors>({});
   const [unsaved, setUnsaved] = useState<InvitationDraft>();
@@ -203,15 +209,30 @@ function SavedInvitations() {
   useEffect(() => {
     if (user.role !== "host" || !activeInvitation?.draft) return;
     const controller = new AbortController();
-    getInvitationGuests(activeInvitation.id, { signal: controller.signal })
-      .then(setGuestData)
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setGuestData(null);
-        }
-      });
+    Promise.allSettled([
+      getInvitationGuests(activeInvitation.id, { signal: controller.signal }),
+      getHostRsvpReport(activeInvitation.id, controller.signal),
+    ]).then(([guestResult, rsvpResult]) => {
+      if (controller.signal.aborted) return;
+      if (guestResult.status === "fulfilled") {
+        setGuestData(guestResult.value);
+      } else {
+        setGuestData(null);
+      }
+      if (rsvpResult.status === "fulfilled") {
+        setRsvpData(rsvpResult.value);
+        setRsvpError("");
+      } else {
+        setRsvpData(null);
+        setRsvpError(
+          isKhmer
+            ? "មិនអាចទាញយកទិន្នន័យ RSVP បានទេ។"
+            : "Could not load RSVP report for this invitation."
+        );
+      }
+    });
     return () => controller.abort();
-  }, [activeInvitation?.draft, activeInvitation?.id, user.role]);
+  }, [activeInvitation?.draft, activeInvitation?.id, isKhmer, rsvpRefreshNonce, user.role]);
 
   const filteredProjects = useMemo(() => {
     const q = projectSearch.trim().toLowerCase();
@@ -255,6 +276,8 @@ function SavedInvitations() {
     setAutoSaveId(undefined);
     setActiveTab("overview");
     setGuestData(null);
+    setRsvpData(null);
+    setRsvpError("");
     setFeedback(null);
     router.replace(localizePath(locale, `/invitations?id=${encodeURIComponent(id)}`), {
       scroll: true,
@@ -525,7 +548,7 @@ function SavedInvitations() {
     { id: "design", label: isKhmer ? "ការរចនា" : "Design" },
     { id: "guests", label: isKhmer ? "ភ្ញៀវ" : "Guests", count: totalGuests },
     { id: "share", label: isKhmer ? "ចែករំលែក" : "Share" },
-    { id: "rsvp", label: "RSVP", count: maxAttendees },
+    { id: "rsvp", label: "RSVP", count: rsvpData?.totals.attendingSeats ?? maxAttendees },
   ];
 
   const editing = unsaved && unsaved.id === draft?.id ? unsaved : draft;
@@ -543,11 +566,18 @@ function SavedInvitations() {
             <Sparkles size={16} aria-hidden />
             {isKhmer ? "ស្ទូឌីយោធៀបអញ្ជើញ" : "Invitation studio"}
           </span>
-          <select aria-label={isKhmer ? "ជ្រើសរើសធៀបដែលបានរក្សាទុក" : "Choose a saved invitation"}
-            className="min-h-11 max-w-full rounded-xl border border-[#e2d3b7] bg-white px-3 text-sm font-semibold sm:max-w-64"
-            value={activeInvitation.id} onChange={event => selectProject(event.target.value)}>
-            {invitations.map(item => <option key={item.id} value={item.id}>{isKhmer ? item.titleKm : item.titleEn}</option>)}
-          </select>
+          <div className="relative">
+            <select aria-label={isKhmer ? "ជ្រើសរើសធៀបដែលបានរក្សាទុក" : "Choose a saved invitation"}
+              className="min-h-11 max-w-full cursor-pointer appearance-none rounded-xl border border-[#e2d3b7] bg-white py-2 pr-10 pl-3.5 text-sm font-semibold sm:max-w-64"
+              value={activeInvitation.id} onChange={event => selectProject(event.target.value)}>
+              {invitations.map(item => <option key={item.id} value={item.id}>{isKhmer ? item.titleKm : item.titleEn}</option>)}
+            </select>
+            <ChevronDown
+              size={16}
+              aria-hidden
+              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#746a61]"
+            />
+          </div>
         </label>
         <Link href={newHref} onNavigate={event => { if (!canLeave()) event.preventDefault(); }} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#721f24] px-5 text-sm font-semibold text-white hover:bg-[#56181d]">
           <Plus size={16} aria-hidden />{isKhmer ? "បង្កើតធៀបថ្មី" : "New invitation"}
@@ -1109,46 +1139,15 @@ function SavedInvitations() {
 
       {/* TAB 6: RSVP */}
       {activeTab === "rsvp" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-3xl bg-gradient-to-br from-[#721f24] to-[#4a1216] p-6 text-white shadow-sm">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#f0d18f]">
-                {isKhmer ? "ទស្សនិកជន និងការចូលមើល" : "AUDIENCE"}
-              </p>
-              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase">
-                LIVE
-              </span>
-            </div>
-            <p className="mt-4 font-[var(--font-display)] text-4xl font-bold">{maxAttendees}</p>
-            <p className="mt-1 text-xs text-white/80">
-              {isKhmer ? "ចំនួនភ្ញៀវរំពឹងទុកសរុប" : "Confirmed / invited seat capacity"}
-            </p>
-          </div>
-
-          <div className="rounded-3xl border border-[#e9e1d5] bg-[#fdfaf4] p-6 shadow-sm">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#865b20]">
-              {isKhmer ? "របាយការណ៍ឆ្លើយតប RSVP" : "GUEST RESPONSE REPORT"}
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-[#e9e1d5] bg-white p-3">
-                <p className="text-xs text-[#746a61]">{isKhmer ? "ភ្ញៀវសរុប" : "Total guests"}</p>
-                <p className="mt-1 text-xl font-bold text-[#231d18]">{totalGuests}</p>
-              </div>
-              <div className="rounded-2xl border border-[#e9e1d5] bg-white p-3">
-                <p className="text-xs text-[#746a61]">{isKhmer ? "អ្នករួមដំណើរ" : "Plus-ones"}</p>
-                <p className="mt-1 text-xl font-bold text-[#0b4c4b]">{totalPlusOnes}</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setActiveTab("guests")}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#721f24] px-5 py-2 text-xs font-bold uppercase tracking-wide text-white hover:bg-[#5c181c]"
-            >
-              {isKhmer ? "ទៅកាន់បញ្ជីភ្ញៀវ" : "Go to guests"}
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+        <HostRsvpPanel
+          locale={locale}
+          report={rsvpData}
+          loading={Boolean(activeInvitation.draft && !rsvpData && !rsvpError)}
+          error={rsvpError}
+          onRefresh={() => setRsvpRefreshNonce((prev) => prev + 1)}
+          onGoToGuests={() => setActiveTab("guests")}
+          onOpenShare={() => setActiveTab("share")}
+        />
       ) : null}
 
       {/* Bottom Project Switcher ("YOUR INVITATIONS · All projects") */}

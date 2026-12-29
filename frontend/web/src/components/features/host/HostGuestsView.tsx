@@ -35,6 +35,7 @@ import {
   type ImportGuestsResponse,
 } from "@/lib/guests";
 import { getInvitationDrafts, type InvitationDraft } from "@/lib/invitations";
+import { getHostRsvpReport, type HostRsvpReport } from "@/lib/rsvp";
 import { CreateInvitationLink } from "./CreateInvitationLink";
 import { GuestFormModal } from "./GuestFormModal";
 import { GuestImportModal } from "./GuestImportModal";
@@ -61,6 +62,7 @@ export function HostGuestsView() {
   const [groups, setGroups] = useState<GuestGroupItem[]>([]);
   const [guests, setGuests] = useState<GuestItem[]>([]);
   const [summary, setSummary] = useState<GuestSummary>(EMPTY_SUMMARY);
+  const [rsvpReport, setRsvpReport] = useState<HostRsvpReport | null>(null);
   const [loadedInvitationId, setLoadedInvitationId] = useState("");
   const [guestLoadFailed, setGuestLoadFailed] = useState(false);
 
@@ -111,10 +113,16 @@ export function HostGuestsView() {
     async (invitationId: string) => {
       if (!invitationId) return;
       try {
-        const data = await getInvitationGuests(invitationId);
+        const [data, report] = await Promise.all([
+          getInvitationGuests(invitationId),
+          getHostRsvpReport(invitationId).catch(() => null),
+        ]);
         setGroups(data.groups);
         setGuests(data.guests);
         setSummary(data.summary);
+        if (report) {
+          setRsvpReport(report);
+        }
         setLoadedInvitationId(invitationId);
         setGuestLoadFailed(false);
         setError("");
@@ -133,12 +141,16 @@ export function HostGuestsView() {
     if (!selectedInvitationId) return;
     const controller = new AbortController();
     let cancelled = false;
-    getInvitationGuests(selectedInvitationId, { signal: controller.signal })
-      .then((data) => {
+    Promise.all([
+      getInvitationGuests(selectedInvitationId, { signal: controller.signal }),
+      getHostRsvpReport(selectedInvitationId, controller.signal).catch(() => null),
+    ])
+      .then(([data, report]) => {
         if (cancelled || controller.signal.aborted) return;
         setGroups(data.groups);
         setGuests(data.guests);
         setSummary(data.summary);
+        setRsvpReport(report);
         setLoadedInvitationId(selectedInvitationId);
         setGuestLoadFailed(false);
         setError("");
@@ -172,6 +184,7 @@ export function HostGuestsView() {
 
   function handleSelectInvitation(nextId: string) {
     setSelectedInvitationId(nextId);
+    setRsvpReport(null);
     setGuestLoadFailed(false);
     setActiveGroupFilter("all");
     setSearchQuery("");
@@ -751,6 +764,9 @@ export function HostGuestsView() {
                 {visibleGuests.map((guest) => {
                   const isBusy = busyGuestId === guest.id;
                   const groupLabel = guest.groupId ? groupNameMap.get(guest.groupId) : null;
+                  const guestActivity = rsvpReport?.whoOpened.find(
+                    (entry) => entry.guestId === guest.id
+                  );
                   return (
                     <article
                       key={guest.id}
@@ -771,6 +787,20 @@ export function HostGuestsView() {
                               {groupLabel}
                             </span>
                           )}
+                          {guestActivity?.rsvpStatus === "attending" ? (
+                            <span className="text-xs font-medium text-[#23714e]">
+                              · {isKhmer ? `ចូលរួម (${guestActivity.attendeeCount})` : `Attending (${guestActivity.attendeeCount})`}
+                            </span>
+                          ) : guestActivity?.rsvpStatus === "declined" ? (
+                            <span className="text-xs font-medium text-[#721f24]">
+                              · {isKhmer ? "បដិសេធ" : "Declined"}
+                            </span>
+                          ) : null}
+                          {guestActivity?.opened ? (
+                            <span className="text-xs text-[#746a61]">
+                              · {isKhmer ? `បានបើក ${guestActivity.openCount}x` : `Opened ${guestActivity.openCount}x`}
+                            </span>
+                          ) : null}
                         </div>
 
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6b5359]">

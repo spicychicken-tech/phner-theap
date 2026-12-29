@@ -59,5 +59,5 @@ async function LiveInvitation({ slug, locale }: { slug: string; locale: Locale }
   if (!data.design && !data.templateDesign && builtInFor(designRef)) {
     return <GuestInvitationView invitation={guestInvitation(slug, data)} designRef={designRef} locale={locale} />;
   }
-  return <PublishedCard invitation={data} />;
+  return <PublishedCard invitation={data} slug={slug} locale={locale} />;
 }
