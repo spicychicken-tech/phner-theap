@@ -8,8 +8,7 @@ import { royalLotus } from "@/lib/templates/catalog";
 import { LotusEnvelope } from "../templates/LotusEnvelope";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Check, Copy, Download, QrCode } from "lucide-react";
 import { downloadQrPng, InvitationQrCode } from "@/components/ui/InvitationQrCode";
 import { CambodiaFlagIcon, UkFlagIcon } from "@/components/ui/LocaleFlags";
@@ -19,6 +18,11 @@ import { fetchGuestRsvp, type GuestRsvpStateResponse } from "@/lib/rsvp";
 import { GuestRsvpSection } from "./GuestRsvpSection";
 import { InvitationSections } from "./InvitationSections";
 import { InvitationShareModal } from "./InvitationShareModal";
+
+function subscribeToUrlSearch(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
 
 export function GuestInvitationView({
   designRef,
@@ -32,9 +36,18 @@ export function GuestInvitationView({
   const [opened, setOpened] = useState(false);
   const builtIn = designRef && builtInFor(designRef);
   const design = designRef && resolveDesign([royalLotus], designRef);
-  const searchParams = useSearchParams();
-  const guestParam = searchParams.get("guest")?.trim() || searchParams.get("g")?.trim() || "";
-  const tokenParam = searchParams.get("token")?.trim() || "";
+  const rawSearch = useSyncExternalStore(
+    subscribeToUrlSearch,
+    () => window.location.search,
+    () => ""
+  );
+  const { guestParam, tokenParam } = useMemo(() => {
+    const params = new URLSearchParams(rawSearch);
+    return {
+      guestParam: params.get("guest")?.trim() || params.get("g")?.trim() || "",
+      tokenParam: params.get("token")?.trim() || "",
+    };
+  }, [rawSearch]);
   const isLive = isPublicSlug(invitation.slug);
   const isKhmer = locale === "km";
 
