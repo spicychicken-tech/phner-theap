@@ -331,7 +331,8 @@ export function HostCreateInvitationView({
                   details={preview}
                   className="mx-auto block w-full max-w-[232px] cursor-pointer">
                   <span className="block overflow-hidden rounded-[26px] border-[5px] border-[#291d16] shadow-lg">
-                    <DesignCard design={shown} title={title} date={date} locale={locale} appearance={appearance} />
+                    <DesignCard design={shown} title={title} date={date} locale={locale} appearance={appearance}
+                      heading={preview ? undefined : shown.heading[locale]} />
                   </span>
                   <span className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#721f24]">
                     <Eye size={16} aria-hidden />{step === "template" ? (km ? "មើលជាមុន" : "Preview") : (km ? "មើលជាភ្ញៀវ" : "Preview as guest")}

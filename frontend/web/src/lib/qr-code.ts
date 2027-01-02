@@ -137,6 +137,11 @@ function totalDataCodewords(spec: VersionSpec): number {
   );
 }
 
+export function canEncodeQr(text: string) {
+  const largest = VERSION_SPECS[VERSION_SPECS.length - 1];
+  return new TextEncoder().encode(text).length <= totalDataCodewords(largest) - 3;
+}
+
 function pickVersion(byteLength: number): VersionSpec {
   for (const spec of VERSION_SPECS) {
     const charCountBits = spec.version <= 9 ? 8 : 16;
@@ -384,12 +389,12 @@ function writeFormatBits(modules: boolean[][], size: number, mask: number) {
   const format = computeFormatBits(mask);
   const bitAt = (i: number) => ((format >>> i) & 1) === 1;
 
-  // Top-left horizontal & vertical
-  for (let i = 0; i <= 5; i++) modules[8][i] = bitAt(i);
-  modules[8][7] = bitAt(6);
+  // The low bits run down column 8, then left along row 8, skipping timing cells.
+  for (let i = 0; i <= 5; i++) modules[i][8] = bitAt(i);
+  modules[7][8] = bitAt(6);
   modules[8][8] = bitAt(7);
-  modules[7][8] = bitAt(8);
-  for (let i = 9; i < 15; i++) modules[14 - i][8] = bitAt(i);
+  modules[8][7] = bitAt(8);
+  for (let i = 9; i < 15; i++) modules[8][14 - i] = bitAt(i);
 
   // Bottom-left & top-right
   for (let i = 0; i < 8; i++) modules[8][size - 1 - i] = bitAt(i);

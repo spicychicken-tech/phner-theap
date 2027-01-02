@@ -131,7 +131,7 @@ export function Ceremony({ invitation, design, locale, guestDisplayName, share, 
     } as CSSProperties}>
       <div className={styles.hero}>
         {weddingSample && <WeddingPhotos km={km} />}
-        <p>{design.heading[locale]}</p>
+        <p>{km ? invitation.categoryKm : invitation.categoryEn}</p>
         <h1>{title}</h1>
       </div>
       <div className={styles.body}>

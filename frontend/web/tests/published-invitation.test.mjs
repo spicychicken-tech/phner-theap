@@ -1,6 +1,31 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { guestInvitation, isPublicSlug } from "../src/lib/published-invitation.ts";
+import { guestInvitation, isPublicSlug, sampleTemplateInvitation } from "../src/lib/published-invitation.ts";
+import { collection } from "../src/lib/templates/builtins/collection.ts";
+
+test("PT-036 separates the template sample, private project title and public wedding details", () => {
+  const design = collection.find(item => item.id === "crimson-courtyard");
+  const template = { id: design.id, name: design.name, ceremony: design.heading };
+  const sample = sampleTemplateInvitation(template, "en", design);
+  assert.equal(sample.categoryEn, "House blessing");
+  assert.equal(sample.categoryKm, design.heading.km);
+
+  const snapshot = {
+    templateId: design.id,
+    title: "My private planning notes",
+    event: { eventName: "Wedding", eventDate: "2028-02-29", startTime: "09:00", venueName: "Hall" },
+    appearance: { hosts: "Dara & Lina" },
+  };
+  const live = guestInvitation("slug", snapshot);
+  assert.deepEqual([live.categoryEn, live.categoryKm], ["Invitation", "លិខិតអញ្ជើញ"]);
+  assert.deepEqual([live.titleEn, live.titleKm], ["Wedding", "Wedding"]);
+  assert.equal(live.hostsEn, "Dara & Lina");
+  assert.doesNotMatch(JSON.stringify(live), /planning notes|House blessing|ពិធីឡើងគេហដ្ឋានថ្មី/);
+  assert.deepEqual(guestInvitation("slug", { ...snapshot, title: "Renamed" }), live);
+  const edited = guestInvitation("slug", { ...snapshot, appearance: { hosts: "ដារ៉ា និង លីណា" } });
+  assert.equal(edited.hostsKm, "ដារ៉ា និង លីណា");
+  assert.equal(edited.hostsEn, edited.hostsKm);
+});
 
 test("published links only accept generated UUIDs", () => {
   assert.ok(isPublicSlug("229e28db-061e-4e9c-b07c-37cf7d087ae0"));

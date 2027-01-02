@@ -50,7 +50,8 @@ export function TemplatePreview({ template, locale, details, children, className
   const design = builtInFor(template);
   const invitation = details ? guestInvitation(template.id, details) : sampleTemplateInvitation(template, previewLocale, design);
   const title = previewLocale === "km" ? invitation.titleKm : invitation.titleEn;
-  const card = { locale: previewLocale, title, date: invitation.eventDate, appearance: invitation.appearance };
+  const heading = previewLocale === "km" ? invitation.categoryKm : invitation.categoryEn;
+  const card = { locale: previewLocale, heading, title, date: invitation.eventDate, appearance: invitation.appearance };
   const showDetails = (show: boolean) => {
     setOpenedCover(show);
     requestAnimationFrame(() => {

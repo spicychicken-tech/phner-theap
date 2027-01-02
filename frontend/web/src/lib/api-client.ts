@@ -1,7 +1,7 @@
 import type { ApiHealthResponse } from "@/types";
+import { requestUrl } from "./dev-network";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1";
+export { API_BASE_URL } from "./dev-network";
 
 export class ApiError extends Error {
   constructor(
@@ -17,7 +17,7 @@ export async function apiFetch<T>(
   path: string,
   init?: RequestInit
 ): Promise<T> {
-  const url = `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  const url = requestUrl(path, typeof window === "undefined" ? "" : window.location.hostname);
   const response = await fetch(url, {
     ...init,
     credentials: "include",

@@ -203,13 +203,13 @@ export class InvitationDraftsService {
   }
 
   async publishedCard(slug: string) {
-    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(slug)) {
+    if (!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(slug)) {
       throw new NotFoundException("Invitation not found");
     }
     const record = await this.invitations
       .findOne({ slug, status: "published", deletedAt: null })
       .select(
-        "templateId title event appearance design templateSnapshot.design templateSnapshot.designRevision"
+        "templateId event appearance design templateSnapshot.design templateSnapshot.designRevision"
       )
       .lean()
       .exec();
@@ -222,7 +222,7 @@ export class InvitationDraftsService {
     const { endTime, address, province, mapUrl, timeZone, activities } = record.event;
     return {
       templateId: record.templateId,
-      title: designRevision ? eventName : record.title,
+      title: eventName,
       event: {
         eventName,
         eventDate,

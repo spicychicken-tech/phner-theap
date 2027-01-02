@@ -3,14 +3,20 @@ import type { BuiltIn } from "@/lib/templates/builtins/types";
 import { Fragment, type ReactNode } from "react";
 import { Calendar, Clock, ExternalLink, MapPin, Sparkles } from "lucide-react";
 import type { Locale } from "@/i18n/config";
+import { formatInvitationDate } from "@/lib/invitation-form";
 import type { GuestInvitation } from "@/lib/published-invitation";
 import { defaultSections, type SectionId } from "@/lib/templates/builtins/types";
 import { Programme, VenueActions } from "./Programme";
 
 function formatLongDate(isoDate: string, locale: Locale): string {
-  const date = new Date(`${isoDate}T00:00:00`);
+  const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return isoDate;
-  return date.toLocaleDateString(locale === "km" ? "km-KH" : "en-US", {
+  if (locale === "km") {
+    const days = ["អាទិត្យ", "ចន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"];
+    return `${days[date.getUTCDay()]} ${formatInvitationDate(isoDate, locale, "long")}`;
+  }
+  return date.toLocaleDateString("en-US", {
+    timeZone: "UTC",
     weekday: "long",
     year: "numeric",
     month: "long",

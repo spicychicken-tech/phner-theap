@@ -9,18 +9,16 @@ import { LotusEnvelope } from "../templates/LotusEnvelope";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Check, Copy, Download, QrCode } from "lucide-react";
 import { downloadQrPng, InvitationQrCode } from "@/components/ui/InvitationQrCode";
 import { CambodiaFlagIcon, UkFlagIcon } from "@/components/ui/LocaleFlags";
 import { localizePath, type Locale } from "@/i18n/config";
-import type { GuestInvitation } from "@/lib/published-invitation";
+import { isPublicSlug, type GuestInvitation } from "@/lib/published-invitation";
 import { fetchGuestRsvp, type GuestRsvpStateResponse } from "@/lib/rsvp";
 import { GuestRsvpSection } from "./GuestRsvpSection";
 import { InvitationSections } from "./InvitationSections";
 import { InvitationShareModal } from "./InvitationShareModal";
-
-const LIVE_SLUG_REGEX = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 
 export function GuestInvitationView({
   designRef,
@@ -37,7 +35,7 @@ export function GuestInvitationView({
   const searchParams = useSearchParams();
   const guestParam = searchParams.get("guest")?.trim() || searchParams.get("g")?.trim() || "";
   const tokenParam = searchParams.get("token")?.trim() || "";
-  const isLive = LIVE_SLUG_REGEX.test(invitation.slug);
+  const isLive = isPublicSlug(invitation.slug);
   const isKhmer = locale === "km";
 
   const sharing = invitation.appearance?.sections?.includes("share") ?? true;
@@ -83,16 +81,8 @@ export function GuestInvitationView({
     guestParam ||
     (isKhmer ? "ភ្ញៀវកិត្តិយស" : "Honored Guest");
 
-  const invitePathWithGuest = useMemo(() => {
-    const base = localizePath(locale, `/invite/${invitation.slug}`);
-    const query = new URLSearchParams();
-    if (guestParam) query.set("guest", guestParam);
-    if (tokenParam) query.set("token", tokenParam);
-    const qs = query.toString();
-    return qs ? `${base}?${qs}` : base;
-  }, [locale, invitation.slug, guestParam, tokenParam]);
-
-  const fullInviteUrl = `${origin}${invitePathWithGuest}`;
+  // A guest may re-share the invitation, never their personal RSVP credentials.
+  const fullInviteUrl = origin + localizePath(locale, `/invite/${invitation.slug}`);
 
   const switchLocaleHref = (targetLocale: Locale) => {
     const base = localizePath(targetLocale, `/invite/${invitation.slug}`);
@@ -309,7 +299,6 @@ export function GuestInvitationView({
           titleEn={invitation.titleEn}
           titleKm={invitation.titleKm}
           defaultLocale={locale}
-          initialGuestName={guestParam}
         />
       )}
     </div>

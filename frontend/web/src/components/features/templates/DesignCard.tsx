@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import type { Locale } from "@/i18n/config";
 import { formatInvitationDate } from "@/lib/invitation-form";
-import { coverMonogram } from "@/lib/published-invitation";
+import { coverMonogram, invitationLabel } from "@/lib/published-invitation";
 import { artwork } from "@/lib/templates/builtins";
 import { defaults, titleFonts, type Appearance, type BuiltIn } from "@/lib/templates/builtins/types";
 import styles from "./DesignCard.module.css";
@@ -15,16 +15,17 @@ export const paletteFilters = ["none", "hue-rotate(80deg)", "hue-rotate(218deg)"
 export type CardProps = {
   design: BuiltIn;
   locale: Locale;
+  heading?: string;
   title: string;
   date: string;
   appearance?: Appearance;
 };
 
 export function sampleCard(design: BuiltIn, locale: Locale): CardProps {
-  return { design, locale, title: design.sample[locale], date: "2027-12-18" };
+  return { design, locale, heading: design.heading[locale], title: design.sample[locale], date: "2027-12-18" };
 }
 
-export function DesignCard({ design, locale, title, date, appearance = defaults }: CardProps) {
+export function DesignCard({ design, locale, heading = invitationLabel[locale], title, date, appearance = defaults }: CardProps) {
   const { paper, ink, accent } = design.theme;
   const { hosts, message, palette, placement, size } = appearance;
   const fontSize = title.length > 55 ? 5 : title.length > 26 ? 7 : size === "small" ? 8 : size === "large" ? 12 : 10;
@@ -37,7 +38,7 @@ export function DesignCard({ design, locale, title, date, appearance = defaults 
         filter: paletteFilters[palette],
       }}>
       <span className={styles.copy} data-placement={placement}>
-        <span className={styles.heading} style={{ color: accent }}>{design.heading[locale]}</span>
+        <span className={styles.heading} style={{ color: accent }}>{heading}</span>
         <span className={styles.title} style={{ fontSize: fontSize + "cqw", fontFamily: titleFonts[appearance.font ?? "template"] }}>{title}</span>
         {hosts && <span className={styles.hosts}>{hosts}</span>}
         <span className={styles.divider} style={{ color: accent }} aria-hidden="true" />
@@ -48,7 +49,7 @@ export function DesignCard({ design, locale, title, date, appearance = defaults 
   );
 }
 
-function Envelope({ design, title, date, locale, guest, appearance = defaults }: CardProps & { guest?: string }) {
+function Envelope({ design, title, date, locale, heading = invitationLabel[locale], guest, appearance = defaults }: CardProps & { guest?: string }) {
   const km = locale === "km";
   const { paper, ink, accent } = design.theme;
   return (
@@ -58,7 +59,7 @@ function Envelope({ design, title, date, locale, guest, appearance = defaults }:
       <div className={envelope.frame} aria-hidden><i /><i /><i /><i /></div>
       <div className={envelope.copy}>
         <div className={envelope.crest} aria-hidden />
-        <p>{design.heading[locale]}</p>
+        <p>{heading}</p>
         <h1 style={{ fontFamily: titleFonts[appearance.font ?? "template"] }}>{title}</h1>
         {appearance.hosts && <strong>{appearance.hosts}</strong>}
         {date && <time dateTime={date}>{formatInvitationDate(date, locale, "long")}</time>}
