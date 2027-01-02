@@ -1,4 +1,5 @@
 import { Ceremony } from "./Ceremony";
+import { GuestFiles } from "./InvitationFiles";
 import type { BuiltIn } from "@/lib/templates/builtins/types";
 import { Fragment, type ReactNode } from "react";
 import { Calendar, Clock, ExternalLink, MapPin, Sparkles } from "lucide-react";
@@ -138,6 +139,7 @@ export function InvitationSections({
       {(invitation.appearance?.sections ?? defaultSections).map((id) => (
         <Fragment key={id}>{sections[id]}</Fragment>
       ))}
+      <GuestFiles files={invitation.files} locale={locale} slug={invitation.slug} />
       {rsvp}
     </div>
   );

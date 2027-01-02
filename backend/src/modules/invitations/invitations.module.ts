@@ -2,6 +2,7 @@ import { TemplatesModule } from "../templates/templates.module";
 import { Module } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
 import { OrdersModule } from "../orders/orders.module";
+import { UploadsModule } from "../uploads/uploads.module";
 import { Invitation, InvitationSchema } from "./invitation.schema";
 import { InvitationDraftsService } from "./invitation-drafts.service";
 import { GuestCardsController, InvitationsController } from "./invitations.controller";
@@ -11,6 +12,7 @@ import { PreviewController } from "./preview.controller";
 
 @Module({
   imports: [
+    UploadsModule,
     TemplatesModule,
     MongooseModule.forFeature([{ name: Invitation.name, schema: InvitationSchema }]),
     OrdersModule,

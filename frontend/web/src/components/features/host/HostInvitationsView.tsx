@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { InvitationUploads } from "./InvitationUploads";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
@@ -27,7 +28,8 @@ import {
 } from "lucide-react";
 import { InvitationShareModal } from "@/components/features/invitation/InvitationShareModal";
 import { localizePath } from "@/i18n/config";
-import { ApiError } from "@/lib/api-client";
+import { ApiError, apiFetch } from "@/lib/api-client";
+import type { InvitationFile } from "@/lib/invitation-files";
 import { addInvitation } from "@/lib/cart";
 import { getInvitationGuests, type InvitationGuestListResponse } from "@/lib/guests";
 import { getHostRsvpReport, type HostRsvpReport } from "@/lib/rsvp";
@@ -60,7 +62,7 @@ import { HostRsvpPanel } from "./HostRsvpPanel";
 import styles from "./InvitationStudio.module.css";
 import detailsStyles from "./InvitationDetails.module.css";
 
-type StudioTab = "overview" | "details" | "design" | "guests" | "share" | "rsvp";
+type StudioTab = "overview" | "details" | "design" | "files" | "guests" | "share" | "rsvp";
 
 interface HostInvitationItem {
   draft?: InvitationDraft;
@@ -161,7 +163,7 @@ function SavedInvitations() {
   const [invitations, setInvitations] = useState<HostInvitationItem[]>(user.role === "host" ? [] : DEMO_INVITATIONS);
   const [loadFailed, setLoadFailed] = useState(false);
   const [activeTab, setActiveTab] = useState<StudioTab>(
-    requestedTab && ["overview", "details", "design", "guests", "share", "rsvp"].includes(requestedTab)
+    requestedTab && ["overview", "details", "design", "files", "guests", "share", "rsvp"].includes(requestedTab)
       ? requestedTab
       : "overview"
   );
@@ -172,6 +174,7 @@ function SavedInvitations() {
   const [copiedPublicUrl, setCopiedPublicUrl] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [guestData, setGuestData] = useState<InvitationGuestListResponse | null>(null);
+  const [invitationFiles, setInvitationFiles] = useState<InvitationFile[] | null>(null);
   const [rsvpData, setRsvpData] = useState<HostRsvpReport | null>(null);
   const [rsvpError, setRsvpError] = useState("");
   const [rsvpRefreshNonce, setRsvpRefreshNonce] = useState(0);
@@ -212,12 +215,21 @@ function SavedInvitations() {
     Promise.allSettled([
       getInvitationGuests(activeInvitation.id, { signal: controller.signal }),
       getHostRsvpReport(activeInvitation.id, controller.signal),
-    ]).then(([guestResult, rsvpResult]) => {
+      apiFetch<InvitationFile[]>(
+        `/host/invitations/${encodeURIComponent(activeInvitation.id)}/files`,
+        { cache: "no-store", signal: controller.signal }
+      ),
+    ]).then(([guestResult, rsvpResult, filesResult]) => {
       if (controller.signal.aborted) return;
       if (guestResult.status === "fulfilled") {
         setGuestData(guestResult.value);
       } else {
         setGuestData(null);
+      }
+      if (filesResult.status === "fulfilled") {
+        setInvitationFiles(filesResult.value);
+      } else {
+        setInvitationFiles(null);
       }
       if (rsvpResult.status === "fulfilled") {
         setRsvpData(rsvpResult.value);
@@ -276,6 +288,7 @@ function SavedInvitations() {
     setAutoSaveId(undefined);
     setActiveTab("overview");
     setGuestData(null);
+    setInvitationFiles(null);
     setRsvpData(null);
     setRsvpError("");
     setFeedback(null);
@@ -500,6 +513,7 @@ function SavedInvitations() {
   const isPremium = activeInvitation.draft ? Boolean(activeInvitation.draft.premium) : true;
   const daysLeft = daysUntilEvent(activeInvitation.eventDate);
   const totalGuests = guestData?.summary.totalGuests ?? 0;
+  const totalFiles = invitationFiles?.length ?? 0;
   const maxAttendees = guestData?.summary.maxAttendees ?? activeInvitation.rsvpAttending;
   const totalPlusOnes = guestData?.summary.totalPlusOnes ?? 0;
   const groupCount = guestData?.summary.groupCount ?? 0;
@@ -546,6 +560,7 @@ function SavedInvitations() {
     { id: "overview", label: isKhmer ? "ទិដ្ឋភាពទូទៅ" : "Overview" },
     { id: "details", label: isKhmer ? "ព័ត៌មានពិធី" : "Details" },
     { id: "design", label: isKhmer ? "ការរចនា" : "Design" },
+    ...(draft ? [{ id: "files" as const, label: isKhmer ? "ឯកសារ" : "Files", count: totalFiles }] : []),
     { id: "guests", label: isKhmer ? "ភ្ញៀវ" : "Guests", count: totalGuests },
     { id: "share", label: isKhmer ? "ចែករំលែក" : "Share" },
     { id: "rsvp", label: "RSVP", count: rsvpData?.totals.attendingSeats ?? maxAttendees },
@@ -691,7 +706,10 @@ function SavedInvitations() {
 
       <nav aria-label={isKhmer ? "ផ្ទាំងគ្រប់គ្រងធៀបអញ្ជើញ" : "Invitation studio tabs"} className={styles.tabs}>
         {tabs.map((tab, index) => {
-          const done = checklist.find(step => step.id === tab.id)?.done || (tab.id === "share" && isPublished);
+          const done =
+            checklist.find((step) => step.id === tab.id)?.done ||
+            (tab.id === "files" && totalFiles > 0) ||
+            (tab.id === "share" && isPublished);
           return (
             <button key={tab.id} type="button" aria-current={activeTab === tab.id ? "page" : undefined}
               onClick={() => setActiveTab(tab.id)}>
@@ -703,6 +721,17 @@ function SavedInvitations() {
           );
         })}
       </nav>
+
+      {draft && activeTab === "files" && (
+        <InvitationUploads
+          key={"files-" + draft.id}
+          id={draft.id}
+          locale={locale}
+          published={isPublished}
+          initialFiles={invitationFiles}
+          onFilesChange={setInvitationFiles}
+        />
+      )}
 
       {/* TAB 1: OVERVIEW */}
       {activeTab === "overview" ? (

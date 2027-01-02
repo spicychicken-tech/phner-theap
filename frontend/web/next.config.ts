@@ -32,10 +32,13 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const devRsvpApi = localRsvpApi(API_BASE_URL, process.env.NODE_ENV);
     return {
-      beforeFiles: devRsvpApi ? [{
+      beforeFiles: [{
+        source: "/api/v1/guest/invitations/:slug([a-f0-9-]{36})/files/:file([a-f0-9-]{36})",
+        destination: `${API_BASE_URL}/guest/invitations/:slug/files/:file`,
+      }, ...(devRsvpApi ? [{
         source: "/api/v1/guest/invitations/:slug([a-f0-9-]{36})/rsvp",
         destination: `${devRsvpApi}/guest/invitations/:slug/rsvp`,
-      }] : [],
+      }] : [])],
       fallback: [
         {
           source: `/:locale(${locales.join("|")})/:missing+`,

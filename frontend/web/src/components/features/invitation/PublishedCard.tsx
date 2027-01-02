@@ -12,6 +12,8 @@ import {
 import { fetchGuestRsvp, type GuestRsvpStateResponse } from "@/lib/rsvp";
 import { ReadOnlyCard } from "../editor/ReadOnlyCard";
 import { GuestRsvpSection } from "./GuestRsvpSection";
+import { GuestFiles } from "./InvitationFiles";
+import type { InvitationFile } from "@/lib/invitation-files";
 import { Programme, VenueActions } from "./Programme";
 
 export function PublishedCard({
@@ -25,7 +27,7 @@ export function PublishedCard({
     EditableInvitation,
     "templateId" | "title" | "design" | "templateDesign"
   > &
-    Pick<InvitationDetails, "event">;
+    Pick<InvitationDetails, "event"> & { files?: InvitationFile[] };
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -89,6 +91,7 @@ export function PublishedCard({
           />
         </section>
         <Programme locale={locale} activities={event.activities} />
+        {slug && <GuestFiles slug={slug} files={invitation.files} locale={locale} />}
         {slug && (
           <div className="mt-4">
             <GuestRsvpSection

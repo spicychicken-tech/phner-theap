@@ -209,7 +209,7 @@ export class InvitationDraftsService {
     const record = await this.invitations
       .findOne({ slug, status: "published", deletedAt: null })
       .select(
-        "templateId event appearance design templateSnapshot.design templateSnapshot.designRevision"
+        "templateId event appearance design files templateSnapshot.design templateSnapshot.designRevision"
       )
       .lean()
       .exec();
@@ -223,6 +223,7 @@ export class InvitationDraftsService {
     return {
       templateId: record.templateId,
       title: eventName,
+      ...(record.files?.length && { files: record.files }),
       event: {
         eventName,
         eventDate,
