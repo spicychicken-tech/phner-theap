@@ -180,8 +180,23 @@ export class InvitationDesign {
   pageAnimationSpeed?: number;
 }
 
+@Schema({ _id: false, id: false })
+export class InvitationFile {
+  @Prop({ required: true })
+  id!: string;
+
+  @Prop({ required: true, enum: ["image/webp", "application/pdf", "text/plain"] })
+  mimeType!: string;
+
+  @Prop({ required: true })
+  sizeBytes!: number;
+}
+
 @Schema({ collection: "invitations", timestamps: true, autoCreate: false })
 export class Invitation {
+  @Prop({ type: [SchemaFactory.createForClass(InvitationFile)], default: undefined })
+  files?: InvitationFile[];
+
   @Prop({ type: MongoSchema.Types.ObjectId, required: true, immutable: true })
   hostId!: Types.ObjectId;
 

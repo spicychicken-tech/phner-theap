@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import type { Server } from "node:http";
 import { Connection, Types } from "mongoose";
 import request from "supertest";
+import sharp from "sharp";
 import { AuthModule } from "../src/modules/auth/auth.module";
 import { CategoriesModule } from "../src/modules/categories/categories.module";
 import { TokenService } from "../src/modules/auth/token.service";
@@ -378,6 +379,74 @@ describe("PT-021 host invitation form", () => {
     await db.collection("invitations").deleteOne({ _id: new Types.ObjectId(id) });
   });
 
+  it("PT-028 protects draft uploads, validates their contents and removes files", async () => {
+    const created = await request(server).post(path).set(auth()).send(input).expect(201);
+    const { id } = created.body as { id: string };
+    const url = path + "/" + id + "/files";
+    await request(server).get(url).expect(401);
+    await request(server).get(url).set(auth(admin)).expect(403);
+    await request(server).get(url).set(auth(otherHost)).expect(404);
+    await request(server).get(url).set(auth()).expect(200, []);
+    const text = Buffer.from("កម្មវិធី · 18:00");
+    await request(server)
+      .post(url)
+      .set(auth(otherHost))
+      .attach("file", text, "plan.txt")
+      .expect(404);
+    await request(server)
+      .post(url)
+      .set("Cookie", "phner_theap_token=" + auth().Authorization.slice(7))
+      .set("Origin", "https://untrusted.example")
+      .attach("file", text, "plan.txt")
+      .expect(403);
+    await request(server).post(url).set(auth()).attach("file", text, "fake.jpg").expect(400);
+    await request(server).post(url).set(auth()).attach("file", text, "fake.pdf").expect(400);
+    await request(server)
+      .post(url)
+      .set(auth())
+      .attach("file", Buffer.alloc(5 * 1024 * 1024 + 1), "big.png")
+      .expect(413);
+    const uploaded = await request(server)
+      .post(url)
+      .set(auth())
+      .attach("file", text, "private-name.txt")
+      .expect(201);
+    const file = uploaded.body as { id: string };
+    expect(file.id).toMatch(/^[a-f0-9-]{36}$/);
+    expect(file).toEqual({
+      id: file.id,
+      mimeType: "text/plain",
+      sizeBytes: text.length,
+    });
+    const download = url + "/" + file.id;
+    await request(server).get(download).set(auth(otherHost)).expect(404);
+    await request(server).delete(download).set(auth(otherHost)).expect(404);
+    await request(server)
+      .get(download)
+      .set(auth())
+      .expect("Content-Disposition", /^attachment/)
+      .expect(200, text.toString());
+    await request(server).delete(download).set(auth()).expect(204);
+    await request(server).get(download).set(auth()).expect(404);
+    // Concurrent requests cannot go past the cap or leave an unattached file.
+    const uploads = await Promise.all(
+      Array.from({ length: 9 }, () =>
+        request(server).post(url).set(auth()).attach("file", text, "plan.txt")
+      )
+    );
+    expect(uploads.filter((r) => r.status === 201)).toHaveLength(8);
+    expect(uploads.filter((r) => r.status === 409)).toHaveLength(1);
+    const stored = await request(server).get(url).set(auth()).expect(200);
+    for (const item of stored.body as { id: string }[]) {
+      await request(server)
+        .delete(url + "/" + item.id)
+        .set(auth())
+        .expect(204);
+    }
+    expect(await db.collection("invitation_file_data").countDocuments()).toBe(0);
+    await db.collection("invitations").deleteOne({ _id: new Types.ObjectId(id) });
+  });
+
   it("saves edits, publishes, and unpublishes an invitation only for its owner (PT-027)", async () => {
     const drafts = db.collection("invitations");
     const cookie = "phner_theap_token=" + auth().Authorization.slice(7);
@@ -479,6 +548,16 @@ describe("PT-021 host invitation form", () => {
       .set(auth())
       .expect(200, { invitationId: id, premium: true, sandbox: true });
 
+    const photo = await sharp({ create: { width: 24, height: 18, channels: 3, background: "red" } })
+      .withMetadata()
+      .png()
+      .toBuffer();
+    const uploaded = await request(server)
+      .post(`${path}/${id}/files`)
+      .set(auth())
+      .attach("file", photo, "private.png")
+      .expect(201);
+    const file = uploaded.body as { id: string };
     const published = await request(server)
       .patch(`${path}/${id}/publish`)
       .set("Cookie", cookie)
@@ -491,6 +570,19 @@ describe("PT-021 host invitation form", () => {
     expect(published.body).toStrictEqual({ id, status: "published", slug });
     const guestPath = "/api/v1/guest/invitations/" + String(slug);
     const guest = await request(server).get(guestPath).expect(200);
+    expect(guest.body).toMatchObject({ files: [file] });
+    const photoPath = guestPath + "/files/" + file.id;
+    const publicPhoto = await request(server)
+      .get(photoPath)
+      .expect(200)
+      .expect("Content-Type", "image/webp")
+      .expect("Cache-Control", /no-store/);
+    const info = await sharp(publicPhoto.body as Buffer).metadata();
+    expect(info).toMatchObject({ format: "webp", width: 24, height: 18 });
+    expect(info.exif).toBeUndefined();
+    await request(server)
+      .get(guestPath + "/files/" + randomUUID())
+      .expect(404);
     expect(guest.headers["cache-control"]).toBe("no-store");
     expect(guest.body).toMatchObject({ title: updatedPayload.event.eventName });
     for (const key of ["hostId", "_id", "draftDesign", "templateSnapshot", "slug"]) {
@@ -526,6 +618,7 @@ describe("PT-021 host invitation form", () => {
     const unpublishedDoc = await drafts.findOne({ _id });
     expect(unpublishedDoc?.status).toBe("draft");
     expect(unpublishedDoc?.publishedAt).toBeUndefined();
+    await request(server).get(photoPath).expect(404);
     await request(server).get(guestPath).expect(404);
 
     await request(server)
@@ -542,6 +635,9 @@ describe("PT-021 host invitation form", () => {
       .expect(200, { id, status: "published", slug });
     const reopened = await request(server).get(guestPath).expect(200);
     expect(reopened.body).toMatchObject({ event: updatedPayload.event });
+    await request(server).get(photoPath).expect(200);
+    await request(server).delete(`${path}/${id}/files/${file.id}`).set(auth()).expect(204);
+    await request(server).get(photoPath).expect(404);
 
     // Soft-deleted invitations cannot be published or unpublished
     await drafts.updateOne({ _id }, { $set: { deletedAt: new Date() } });

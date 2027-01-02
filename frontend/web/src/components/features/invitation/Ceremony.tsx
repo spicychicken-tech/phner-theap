@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { GuestFiles } from "./InvitationFiles";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { CalendarPlus, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import type { Locale } from "@/i18n/config";
@@ -136,6 +137,7 @@ export function Ceremony({ invitation, design, locale, guestDisplayName, share, 
       </div>
       <div className={styles.body}>
         {(appearance?.sections ?? defaultSections).map(id => sections[id] && <div key={id}>{sections[id]}</div>)}
+        <GuestFiles files={invitation.files} locale={locale} slug={invitation.slug} />
         {rsvp && <div key="rsvp">{rsvp}</div>}
       </div>
     </article>

@@ -3,16 +3,18 @@ import type { SampleInvitation } from "./sample-invitations";
 import type { Locale } from "@/i18n/config";
 import type { TemplateChoice } from "./invitations";
 import type { BuiltIn } from "./templates/builtins/types";
+import type { InvitationFile } from "./invitation-files";
 
 export type PublishedSnapshot = Pick<InvitationDetails, "templateId" | "event" | "appearance"> & {
   designRevision?: number;
+  files?: InvitationFile[];
 };
 
 export function isPublicSlug(slug: string) {
   return /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(slug);
 }
 
-export type GuestInvitation = SampleInvitation & Pick<InvitationDetails["event"], "activities" | "timeZone" | "mapUrl"> & Pick<InvitationDetails, "appearance">;
+export type GuestInvitation = SampleInvitation & Pick<InvitationDetails["event"], "activities" | "timeZone" | "mapUrl"> & Pick<PublishedSnapshot, "appearance" | "files">;
 
 // Hosts can use any artwork for any event. Only a sample inherits its template's ceremony.
 export const invitationLabel = { en: "Invitation", km: "លិខិតអញ្ជើញ" };
@@ -38,11 +40,12 @@ export function sampleTemplateInvitation(template: TemplateChoice, locale: Local
   };
 }
 
-export function guestInvitation(slug: string, { event, appearance }: PublishedSnapshot): GuestInvitation {
+export function guestInvitation(slug: string, { event, appearance, files }: PublishedSnapshot): GuestInvitation {
   const time = [event.startTime, event.endTime].filter(Boolean).join(" – ");
   const address = [event.address, event.province].filter(Boolean).join(", ");
   return {
     slug,
+    ...(files?.length && { files }),
     appearance,
     timeZone: event.timeZone,
     activities: event.activities,
