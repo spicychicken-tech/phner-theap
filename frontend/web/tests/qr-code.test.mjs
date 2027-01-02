@@ -1,6 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { generateQrMatrix, renderQrSvgString } from "../src/lib/qr-code.ts";
+import { canEncodeQr, generateQrMatrix, renderQrSvgString } from "../src/lib/qr-code.ts";
+
+test("PT-036 both copies of QR format information agree on live invitation URLs", () => {
+  const base = "https://phnertheap.com/km/invite/7b403ac4-5c2d-4552-8bb2-af21abf32ac3";
+  for (const url of [base, base + "?guest=" + encodeURIComponent("សុភា និងក្រុមគ្រួសារ")]) {
+    const { modules: m, size } = generateQrMatrix(url);
+    const first = [0, 1, 2, 3, 4, 5, 7, 8].map(r => m[r][8])
+      .concat([7, 5, 4, 3, 2, 1, 0].map(c => m[8][c]));
+    const second = Array.from({ length: 15 }, (_, i) =>
+      i < 8 ? m[8][size - 1 - i] : m[size - 15 + i][8]);
+    assert.deepEqual(first, second);
+  }
+  assert.equal(canEncodeQr("x".repeat(287)), true);
+  assert.equal(canEncodeQr(base + "?guest=" + encodeURIComponent("ក".repeat(60))), false);
+});
 
 function assertFinderPattern(modules, top, left) {
   for (let r = 0; r < 7; r++) {

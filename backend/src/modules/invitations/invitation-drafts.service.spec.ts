@@ -105,6 +105,7 @@ describe("InvitationDraftsService (PT-027)", () => {
     const result = await service.publishedCard(slug);
     expect(findOneMock).toHaveBeenCalledWith({ slug, status: "published", deletedAt: null });
     expect(result.design).toEqual(design);
+    expect(result.title).toBe(baseEvent.eventName);
     expect(result).not.toHaveProperty("draftDesign");
     expect(result).not.toHaveProperty("hostId");
     expect(result).not.toHaveProperty("templateSnapshot");

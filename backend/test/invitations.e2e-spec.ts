@@ -443,6 +443,11 @@ describe("PT-021 host invitation form", () => {
     expect(published.body).toStrictEqual({ id, status: "published", slug });
     const guestPath = "/api/v1/guest/invitations/" + String(slug);
     const guest = await request(server).get(guestPath).expect(200);
+    expect(guest.headers["cache-control"]).toBe("no-store");
+    expect(guest.body).toMatchObject({ title: updatedPayload.event.eventName });
+    for (const key of ["hostId", "_id", "draftDesign", "templateSnapshot", "slug"]) {
+      expect(guest.body).not.toHaveProperty(key);
+    }
     expect(guest.body).toMatchObject({ event: { mapUrl: updatedPayload.event.mapUrl } });
     expect(publishedDoc?.status).toBe("published");
     expect(publishedDoc?.publishedAt).toBeInstanceOf(Date);
@@ -482,8 +487,17 @@ describe("PT-021 host invitation form", () => {
         { id, templateId: input.templateId, status: "draft", ...updatedPayload, premium: true },
       ]);
 
+    // PT-036 printed QR codes must still work after the host republishes.
+    await request(server)
+      .patch(`${path}/${id}/publish`)
+      .set(auth())
+      .expect(200, { id, status: "published", slug });
+    const reopened = await request(server).get(guestPath).expect(200);
+    expect(reopened.body).toMatchObject({ event: updatedPayload.event });
+
     // Soft-deleted invitations cannot be published or unpublished
     await drafts.updateOne({ _id }, { $set: { deletedAt: new Date() } });
+    await request(server).get(guestPath).expect(404);
     await request(server).patch(`${path}/${id}/publish`).set(auth()).expect(404);
     await request(server).patch(`${path}/${id}/unpublish`).set(auth()).expect(404);
   });

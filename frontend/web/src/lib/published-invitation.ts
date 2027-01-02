@@ -14,6 +14,9 @@ export function isPublicSlug(slug: string) {
 
 export type GuestInvitation = SampleInvitation & Pick<InvitationDetails["event"], "activities" | "timeZone" | "mapUrl"> & Pick<InvitationDetails, "appearance">;
 
+// Hosts can use any artwork for any event. Only a sample inherits its template's ceremony.
+export const invitationLabel = { en: "Invitation", km: "លិខិតអញ្ជើញ" };
+
 export function sampleTemplateInvitation(template: TemplateChoice, locale: Locale, design?: BuiltIn): GuestInvitation {
   const title = design?.sample ?? template.name;
   const eventDate = "2027-12-18";
@@ -44,8 +47,8 @@ export function guestInvitation(slug: string, { event, appearance }: PublishedSn
     timeZone: event.timeZone,
     activities: event.activities,
     status: "published",
-    categoryEn: "Invitation",
-    categoryKm: "លិខិតអញ្ជើញ",
+    categoryEn: invitationLabel.en,
+    categoryKm: invitationLabel.km,
     titleEn: event.eventName,
     titleKm: event.eventName,
     hostsEn: appearance?.hosts ?? "",

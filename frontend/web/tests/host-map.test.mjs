@@ -45,20 +45,32 @@ for (const locale of ["en", "km"]) {
     await page.goto(new URL("/" + locale + "/invitations?tab=details", base).href);
     const label = locale === "km" ? "ជ្រើសរើសធៀបដែលបានរក្សាទុក" : "Choose a saved invitation";
     assert.equal(await page.getByRole("combobox", { name: label }).inputValue(), draft.id);
+    const editNames = locale === "km" ? "កែឈ្មោះដែលភ្ញៀវឃើញ" : "Edit the names guests see";
+    await page.getByRole("button", { name: editNames }).click();
+    await page.locator('input[name="hosts"]').fill("Dara & Lina");
     await page.locator('[data-part="1"]').click();
     const preview = page.locator('aside:visible').filter({ has: page.locator('button[aria-haspopup="dialog"]') }).first();
     const modal = page.locator("dialog[open]");
+    const heading = locale === "km" ? "លិខិតអញ្ជើញ" : "Invitation";
+    const checkPublicCopy = async section => {
+      assert.equal(await section.locator("h1").textContent(), draft.event.eventName);
+      assert.equal(await section.getByText(heading, { exact: true }).count(), 1);
+      assert.ok((await section.textContent()).includes("Dara & Lina"));
+      assert.ok(!(await section.textContent()).includes(draft.title));
+    };
     const openInvitation = async () => {
       assert.equal(await preview.locator("[data-card-map]").count(), 0);
       await preview.locator('button[aria-haspopup="dialog"]').click();
       const open = modal.getByRole("button", { name: locale === "km" ? "បើកធៀប" : "Open invitation" });
       await open.waitFor();
+      await checkPublicCopy(modal);
       assert.equal(await modal.locator("[data-card-map], iframe, .leaflet-container").count(), 0);
       await open.click();
     };
     await openInvitation();
     const article = modal.locator("article");
     await article.locator('[data-mode="roadmap"]').waitFor();
+    await checkPublicCopy(article);
     assert.doesNotMatch(await article.innerText(), /Asia\/Phnom[ _]Penh/);
     const calendar = await article.locator('a[href*="calendar.google.com"]').getAttribute("href");
     assert.equal(new URL(calendar).searchParams.get("ctz"), draft.event.timeZone);

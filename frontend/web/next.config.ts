@@ -1,8 +1,18 @@
+import { networkInterfaces } from "node:os";
 import path from "path";
 import type { NextConfig } from "next";
 import { defaultLocale, locales, localizePath } from "./src/i18n/config";
+import { API_BASE_URL, isLanAddress, localRsvpApi } from "./src/lib/dev-network";
 
 const nextConfig: NextConfig = {
+  // Next dev checks the browser's hostname when a phone opens a LAN QR link.
+  allowedDevOrigins: process.env.NODE_ENV === "development"
+    ? Object.values(networkInterfaces()).flatMap((addresses) =>
+        (addresses ?? [])
+          .filter(({ family, internal, address }) => family === "IPv4" && !internal && isLanAddress(address))
+          .map(({ address }) => address)
+      )
+    : [],
   async redirects() {
     return [
       {
@@ -20,7 +30,12 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
+    const devRsvpApi = localRsvpApi(API_BASE_URL, process.env.NODE_ENV);
     return {
+      beforeFiles: devRsvpApi ? [{
+        source: "/api/v1/guest/invitations/:slug([a-f0-9-]{36})/rsvp",
+        destination: `${devRsvpApi}/guest/invitations/:slug/rsvp`,
+      }] : [],
       fallback: [
         {
           source: `/:locale(${locales.join("|")})/:missing+`,

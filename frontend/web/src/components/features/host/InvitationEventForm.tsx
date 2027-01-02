@@ -143,6 +143,7 @@ function EventFields({
   fields,
   prefix = "",
   defaultValues,
+  onEditNames,
 }: {
   locale: Locale;
   errors: FormErrors;
@@ -150,6 +151,7 @@ function EventFields({
   today?: string;
   prefix?: string;
   defaultValues?: Partial<InvitationDetails>;
+  onEditNames?: () => void;
 }) {
   const { invitation: copy } = getMessages(locale);
   const km = locale === "km";
@@ -209,7 +211,16 @@ function EventFields({
               />
             )}
             {hint && !error && <small id={field + "-hint"}>{hint}</small>}
-            {!prefix && name === "title" && <small>{locale === "km" ? "សម្រាប់តែអ្នក" : "Only you see this title."}</small>}
+            {!prefix && name === "title" && (
+              <small>
+                {km ? "ចំណងជើងនេះសម្រាប់តែអ្នក។" : "Only you see this title."}{" "}
+                {onEditNames && (
+                  <button type="button" className="font-semibold text-[#761f27] underline" onClick={onEditNames}>
+                    {km ? "កែឈ្មោះដែលភ្ញៀវឃើញ" : "Edit the names guests see"}
+                  </button>
+                )}
+              </small>
+            )}
             {!prefix && name === "eventName" && <small>{locale === "km" ? "បង្ហាញលើធៀប" : "Shown on the invitation."}</small>}
             {error && (
               <p role="alert" id={field + "-error"} className="mt-1 text-sm text-red-700">
@@ -322,8 +333,8 @@ export function InvitationEventForm({
         "ជ្រើសរើសទីតាំងក្នុង Google Maps ចុចចែករំលែក រួចចម្លងតំណ។ ផ្ទៀងផ្ទាត់ទីតាំងមុនផ្ញើធៀប។"),
     },
     ...(design ? [{
-      label: t("Message", "សារ"), hint: t("Optional", "មិនចាំបាច់"),
-      title: t("Welcome message", "សារស្វាគមន៍"), icon: Mail, done: progress?.message,
+      label: t("Names & message", "ឈ្មោះ និងសារ"), hint: t("Optional", "មិនចាំបាច់"),
+      title: t("Host names and welcome message", "ឈ្មោះម្ចាស់កម្មវិធី និងសារស្វាគមន៍"), icon: Mail, done: progress?.message,
       description: t("A personal note for your guests", "សារផ្ទាល់ខ្លួនសម្រាប់ភ្ញៀវ"),
       help: t("Write in English, Khmer or both. This text also appears in Design. Leave the message blank to use the standard greeting.",
         "សរសេរជាភាសាខ្មែរ អង់គ្លេស ឬទាំងពីរ។ សារនេះក៏បង្ហាញក្នុងការរចនាដែរ។ ទុកទទេដើម្បីប្រើសារដើម។"),
@@ -391,7 +402,11 @@ export function InvitationEventForm({
           </div>
           {guide && <p className={styles.tip}>{current.help}</p>}
           <div data-details-part="0" hidden={index !== 0}>
-            <EventFields today={today} locale={locale} fields={eventFields} errors={errors} defaultValues={defaultValues} />
+            <EventFields today={today} locale={locale} fields={eventFields} errors={errors} defaultValues={defaultValues}
+              onEditNames={design ? () => {
+                selectPart(2);
+                requestAnimationFrame(() => root.current?.querySelector<HTMLInputElement>('[name="hosts"]')?.focus());
+              } : undefined} />
             <details className={styles.programme}>
               <summary>
                 <Route size={18} />

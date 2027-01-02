@@ -31,6 +31,13 @@ const localizedPages = [
 ];
 
 for (const { locale, alternate, title, navigation, heading, footer } of localizedPages) {
+  test(`/${locale} renders the guest weekday and date in the selected language`, async () => {
+    const response = await fetch(new URL(`/${locale}/invite/sokha-dara-wedding`, baseUrl));
+    assert.equal(response.status, 200);
+    const date = locale === "km" ? "អាទិត្យ 14 កុម្ភៈ 2027" : "Sunday, February 14, 2027";
+    assert.ok((await response.text()).includes(date));
+  });
+
   test(`/${locale} separates invitation creation from template browsing`, async () => {
     const response = await fetch(new URL(`/${locale}`, baseUrl));
     const html = await response.text();

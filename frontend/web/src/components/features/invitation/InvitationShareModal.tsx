@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/InvitationQrCode";
 import { CambodiaFlagIcon, UkFlagIcon } from "@/components/ui/LocaleFlags";
 import { localizePath, type Locale } from "@/i18n/config";
+import { canEncodeQr } from "@/lib/qr-code";
 
 export interface InvitationShareModalProps {
   open: boolean;
@@ -68,7 +69,7 @@ function InvitationShareModalContent({
     const base = localizePath(targetLocale, `/invite/${slug}`);
     const trimmedGuest = guestName.trim();
     if (!trimmedGuest) return base;
-    return `${base}?guest=${encodeURIComponent(trimmedGuest)}`;
+    return `${base}?${new URLSearchParams({ guest: trimmedGuest })}`;
   }, [targetLocale, slug, guestName]);
 
   const shareUrl = useMemo(() => {
@@ -77,6 +78,7 @@ function InvitationShareModalContent({
     }
     return `${window.location.origin}${relativeInvitePath}`;
   }, [relativeInvitePath]);
+  const qrAvailable = canEncodeQr(shareUrl);
 
   async function handleCopy() {
     try {
@@ -99,7 +101,7 @@ function InvitationShareModalContent({
         aria-modal="true"
         aria-labelledby="share-qr-dialog-title"
         onClick={(event) => event.stopPropagation()}
-        className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-[#efe2e5] bg-white shadow-2xl"
+        className="relative max-h-[95dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#efe2e5] bg-white shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[#f2e6e9] bg-[#fffaf9] px-6 py-5">
@@ -132,7 +134,7 @@ function InvitationShareModalContent({
         <div className="space-y-5 p-6">
           {/* QR Preview */}
           <div className="flex flex-col items-center justify-center rounded-2xl border border-[#f2e6e9] bg-gradient-to-b from-[#fffaf9] to-white px-4 py-5 text-center">
-            <InvitationQrCode
+            {qrAvailable ? <InvitationQrCode
               value={shareUrl}
               size={208}
               label={
@@ -140,8 +142,10 @@ function InvitationShareModalContent({
                   ? `កូដ QR សម្រាប់ ${titleKm}`
                   : `QR code for ${titleEn}`
               }
-            />
-            <p className="mt-3 text-xs text-[#6b5359]">
+            /> : <p role="status" className="text-sm text-[#48232d]">
+              {isKhmer ? "សូមកាត់ឈ្មោះភ្ញៀវឱ្យខ្លី ឬចម្លងតំណ។" : "Shorten the guest name to make a QR code, or copy the link."}
+            </p>}
+            <p hidden={!qrAvailable} className="mt-3 text-xs text-[#6b5359]">
               {isKhmer
                 ? "ស្កេនកូដ QR នេះដោយកាមេរ៉ាទូរសព្ទ ដើម្បីបើកទំព័រធៀបអញ្ជើញភ្លាមៗ។"
                 : "Scan with any phone camera to open this guest invitation page."}
@@ -241,6 +245,7 @@ function InvitationShareModalContent({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                disabled={!qrAvailable}
                 onClick={() => downloadQrPng(shareUrl, `${slug}-qr.png`)}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e6d5d9] bg-white px-3.5 py-2 text-xs font-medium text-[#48232d] transition hover:border-[#48232d]"
               >
@@ -249,6 +254,7 @@ function InvitationShareModalContent({
               </button>
               <button
                 type="button"
+                disabled={!qrAvailable}
                 onClick={() => downloadQrSvg(shareUrl, `${slug}-qr.svg`)}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e6d5d9] bg-white px-3.5 py-2 text-xs font-medium text-[#48232d] transition hover:border-[#48232d]"
               >

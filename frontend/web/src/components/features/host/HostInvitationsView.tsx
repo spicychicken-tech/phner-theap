@@ -435,7 +435,7 @@ function SavedInvitations() {
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: isKhmer ? activeInvitation.titleKm : activeInvitation.titleEn,
+          title: displayCategory,
           url: publicUrl,
         });
         return;
@@ -1087,7 +1087,7 @@ function SavedInvitations() {
 
           <div className="mt-4 flex flex-wrap gap-2">
             <a
-              href={`https://t.me/share/url?url=${encodeURIComponent(publicUrl)}&text=${encodeURIComponent(displayTitle)}`}
+              href={`https://t.me/share/url?url=${encodeURIComponent(publicUrl)}&text=${encodeURIComponent(displayCategory)}`}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border border-[#e9e1d5] bg-white px-4 py-2 text-xs font-semibold text-[#231d18] hover:border-[#b68638]/60"
@@ -1095,7 +1095,7 @@ function SavedInvitations() {
               Telegram
             </a>
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(`${displayTitle} ${publicUrl}`)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(`${displayCategory} ${publicUrl}`)}`}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border border-[#e9e1d5] bg-white px-4 py-2 text-xs font-semibold text-[#231d18] hover:border-[#b68638]/60"
@@ -1239,8 +1239,8 @@ function SavedInvitations() {
         <InvitationShareModal
           open
           slug={activeInvitation.slug}
-          titleEn={activeInvitation.titleEn}
-          titleKm={activeInvitation.titleKm}
+          titleEn={activeInvitation.categoryEn}
+          titleKm={activeInvitation.categoryKm}
           defaultLocale={locale}
           onClose={() => setShareOpen(false)}
         />
