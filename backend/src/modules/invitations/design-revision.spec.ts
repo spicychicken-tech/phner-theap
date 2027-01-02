@@ -22,7 +22,7 @@ function setup(id: string, designRevision?: unknown) {
       title: "Wedding",
       event: {
         eventName: "Wedding",
-        eventDate: "2027-01-01",
+        eventDate: `${new Date().getUTCFullYear() + 1}-01-01`,
         startTime: "12:00",
         venueName: "Hall",
       },

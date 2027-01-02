@@ -335,6 +335,49 @@ describe("PT-021 host invitation form", () => {
     await db.collection("invitations").deleteOne({ _id: inserted.insertedId });
   });
 
+  it("PT-033 validates, saves, reorders and clears a multi-day programme", async () => {
+    const first = { ...event, id: randomUUID(), eventName: "ពិធីព្រឹក", startTime: "08:00" };
+    const second = {
+      ...event,
+      id: randomUUID(),
+      eventName: "Dinner",
+      eventDate: "2028-03-01",
+      venueName: "Garden",
+    };
+    const programme = { ...event, timeZone: "Asia/Phnom_Penh", activities: [second, first] };
+    const create = (details: object) =>
+      request(server)
+        .post(path)
+        .set(auth())
+        .send({ ...input, event: details });
+    await create({ ...event, activities: [first] }).expect(400);
+    await create({ ...programme, activities: [first, first] }).expect(400);
+    await create({ ...programme, activities: [{ ...first, endTime: "07:00" }] }).expect(400);
+    await create({
+      ...programme,
+      activities: Array.from({ length: 51 }, () => ({ ...first, id: randomUUID() })),
+    }).expect(400);
+    const created = await create(programme).expect(201);
+    const { id } = created.body as { id: string };
+    const url = path + "/" + id;
+    const get = async () =>
+      (await request(server).get(url).set(auth()).expect(200)).body as {
+        event: typeof programme;
+      };
+    expect((await get()).event).toEqual(programme);
+    const save = (details: object) =>
+      request(server)
+        .patch(url)
+        .set(auth())
+        .send({ title: input.title, event: details })
+        .expect(200);
+    await save({ ...programme, activities: [first, second] });
+    expect((await get()).event.activities).toEqual([first, second]);
+    await save(event);
+    expect((await get()).event).not.toHaveProperty("activities");
+    await db.collection("invitations").deleteOne({ _id: new Types.ObjectId(id) });
+  });
+
   it("saves edits, publishes, and unpublishes an invitation only for its owner (PT-027)", async () => {
     const drafts = db.collection("invitations");
     const cookie = "phner_theap_token=" + auth().Authorization.slice(7);
@@ -353,6 +396,11 @@ describe("PT-021 host invitation form", () => {
         ...event,
         endTime: "21:30",
         venueName: "Diamond Hall",
+        timeZone: "Asia/Phnom_Penh",
+        activities: [
+          { ...event, id: randomUUID(), eventName: "Arrival" },
+          { ...event, id: randomUUID(), eventName: "Dinner", eventDate: "2028-03-01" },
+        ],
         province: "Phnom Penh",
         mapUrl: "https://www.google.com/maps/search/?api=1&query=11.556422,104.92821",
       },

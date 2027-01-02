@@ -10,7 +10,7 @@ const draft = {
   event: {
     eventName: "Wedding", venueName: "Garden", eventDate: "2035-01-01", startTime: "17:00",
     timeZone: "Asia/Phnom_Penh",
-    activities: [{ id: "dinner", eventName: "Dinner", eventDate: "2035-01-01", startTime: "18:00", venueName: "Garden" }],
+    activities: [{ id: "030a7924-f9af-489c-ab55-85255c024b2b", eventName: "Dinner", eventDate: "2035-01-01", startTime: "18:00", venueName: "Garden" }],
   },
 };
 
@@ -88,5 +88,28 @@ for (const locale of ["en", "km"]) {
     const icon = await marker.boundingBox();
     assert.ok(Math.abs(icon.x + icon.width / 2 - (map.x + map.width / 2)) <= 1);
     assert.ok(Math.abs(icon.y + icon.height - (map.y + map.height / 2)) <= 1);
+    await page.keyboard.press("Escape");
+
+    // PT-033 exercise the programme inside the same saved invitation and preview.
+    await page.locator('[data-part="0"]').click();
+    const programme = page.locator("details").filter({ has: page.locator('[name="timeZone"]') });
+    await programme.locator("summary").click();
+    await programme.getByRole("button", { name: locale === "km" ? "បន្ថែមសកម្មភាព" : "Add activity" }).click();
+    const fields = programme.locator("[data-activity-fields]:visible");
+    await fields.locator('[name$=".eventName"]').fill("ពិធីព្រឹក");
+    await fields.locator('[name$=".eventDate"]').fill("2035-01-02");
+    await fields.locator('[name$=".startTime"]').fill("08:00");
+    await fields.locator('[name$=".venueName"]').fill("Hall B");
+    await programme.locator('button[title="' + (locale === "km" ? "ឡើងលើ" : "Move up") + '"]:enabled').click();
+    await programme.getByRole("button", { name: locale === "km" ? "មើលកម្មវិធី" : "Preview programme" }).click();
+    const list = modal.locator('[data-mode] ol');
+    assert.deepEqual(await list.locator("h3").allTextContents(), ["ពិធីព្រឹក", "Dinner"]);
+    assert.deepEqual(await list.locator("time").evaluateAll(times => times.map(t => t.dateTime)), ["2035-01-02", "2035-01-01"]);
+    assert.ok((await list.innerText()).includes("Hall B"));
+    await page.keyboard.press("Escape");
+    await programme.getByRole("button", { name: locale === "km" ? "តម្រៀបតាមពេលវេលា" : "Sort by time" }).click();
+    const ids = await programme.locator('[name="activityId"]').evaluateAll(inputs => inputs.map(input => input.value));
+    assert.equal(ids[0], draft.event.activities[0].id);
+    assert.match(ids[1], /^[a-f0-9-]{36}$/);
   });
 }
